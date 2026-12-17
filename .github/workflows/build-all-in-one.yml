@@ -5,7 +5,7 @@ on:
     branches: [main, slop]
     tags: ['v*']
   schedule:
-    - cron: '0 2 * * *'
+    - cron: '0 2 * * *'  # 2:00 UTC ежедневно
   workflow_dispatch:
     inputs:
       version:
@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
+      is_prerelease: ${{ steps.ver.outputs.is_prerelease }}
     steps:
       - uses: actions/checkout@v4
       - id: ver
@@ -35,12 +36,17 @@ jobs:
         run: |
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             V="${GITHUB_REF#refs/tags/v}"
+            IS_PRE="false"
+            [[ "$V" == *"-"* ]] && IS_PRE="true"
           elif [[ -n "${{ github.event.inputs.version }}" ]]; then
             V="${{ github.event.inputs.version }}"
+            IS_PRE="true"
           else
             V="nightly-$(git rev-parse --short HEAD)"
+            IS_PRE="true"
           fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
 
   build-linux:
     name: Linux (deb/rpm/appimage)
@@ -213,7 +219,12 @@ jobs:
 
   release:
     name: Create GitHub Release
-    if: startsWith(github.ref, 'refs/tags/v')
+    # Запускать при: workflow_dispatch, schedule, push в main, push тега v*
+    # НЕ запускать при push в slop
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
     needs: [build-linux, build-windows, build-android-arm, build-android-x86]
     runs-on: ubuntu-latest
     permissions:
@@ -223,6 +234,7 @@ jobs:
         with:
           path: artifacts
           merge-multiple: true
+
       - name: Flatten & checksum
         run: |
           mkdir -p release
@@ -231,9 +243,23 @@ jobs:
           cd release
           sha256sum * > SHA256SUMS.txt
           ls -lh
+
+      - name: Determine release type
+        id: release_type
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            echo "tag_name=${GITHUB_REF#refs/tags/}" >> "$GITHUB_OUTPUT"
+            echo "release_name=Release ${{ needs.version.outputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag_name=nightly-${{ needs.version.outputs.version }}" >> "$GITHUB_OUTPUT"
+            echo "release_name=Nightly ${{ needs.version.outputs.version }}" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.release_type.outputs.tag_name }}
+          name: ${{ steps.release_type.outputs.release_name }}
           files: release/*
-          generate_release_notes: true
+          generate_release_notes: ${{ startsWith(github.ref, 'refs/tags/v') }}
           draft: false
-          prerelease: ${{ contains(github.ref, '-') }}
+          prerelease: ${{ needs.version.outputs.is_prerelease == 'true' }}
