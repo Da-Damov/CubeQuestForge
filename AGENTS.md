@@ -45,3 +45,4 @@ reference/questforge-desktop.html и reference/questforge-mobile.html.
 - `reference/questforge-mobile.html` обязан быть синтаксически валидным JS: `REGISTRY_XML` — один шаблонный литерал строго между маркерами `QF-REGISTRY-BEGIN/END`; старые массивы PALETTE не оставлять.
 - Нативные выпадающие списки (`<select>`/`<option>`) обязаны следовать теме через `color-scheme` (dark по умолчанию, light в `[data-theme="light"]`).
 - Системные шаги `#start`, `#end`, `#end_dark_side` уникальны: их можно добавлять, перетаскивать и ставить в любое место как обычные шаги, но повторный id запрещён (палитра/дроп показывают «уже есть в квесте»).
+- `.btn` не растягивается по ширине (`flex:none`); компактные кнопки «＋» в футере дерева не получают `flex:1`.
