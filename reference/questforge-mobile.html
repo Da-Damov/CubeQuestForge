@@ -11,12 +11,12 @@
   --ok:#2FBF71;--warn:#FFAA00;--err:#FF4D6D;--info:#3D8BFF;
   --c-step:#FFAA00;--c-tpl:#FF7A1A;--c-option:#3D8BFF;--c-auto:#6E5BFF;--c-cond:#FF4D6D;--c-act:#2FBF71;
   --c-text:#00B8D4;--c-journal:#A855F7;--c-reward:#FFD500;--c-fx:#E452C8;
-  --shadow:0 -10px 34px rgba(0,0,0,.5);--zoom:1;
+  --shadow:0 -10px 34px rgba(0,0,0,.5);--zoom:1;color-scheme:dark;
 }
 [data-theme="light"]{
   --bg:#EFECE4;--sf:#FAF8F2;--sf2:#FFFFFF;--sf3:#ECE7DB;--line:#D6D0BF;--tx:#1B202B;--dim:#68718A;
   --canvas:#E9E5DA;--dot:#CFC8B4;--sel:#141821;--acc:#E89400;--accTx:#fff;--scrim:rgba(40,34,16,.35);
-  --shadow:0 -10px 28px rgba(80,64,24,.2);
+  --shadow:0 -10px 28px rgba(80,64,24,.2);color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
 *::-webkit-scrollbar{width:8px;height:8px}
@@ -27,9 +27,9 @@
 html,body{height:100%}
 body{font:14px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;width:100%;font-size:15px;color-scheme:dark}
-[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{color-scheme:light}
-select option{background:var(--sf3);color:var(--tx)}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;width:100%;font-size:15px;color-scheme:inherit}
+select option,select optgroup{background-color:var(--sf3);color:var(--tx)}
+[data-theme="light"] select option,[data-theme="light"] select optgroup{background-color:var(--sf3);color:var(--tx)}
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 [hidden]{display:none!important}
 .mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
