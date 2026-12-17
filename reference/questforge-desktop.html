@@ -491,6 +491,7 @@ let S,view="home",undoStack=[],redoStack=[],sel=null,selIds=new Set(),dragCtx=nu
 const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
 function setSel(id){sel=id?{type:"block",id}:null;selIds=new Set(id?[id]:[])}
 function clearSel(){sel=null;selIds.clear()}
+function pruneSel(){const q=activeQuest();selIds=new Set([...selIds].filter(id=>q&&findBlk(q.steps,id)));if(sel&&sel.type==="block"&&!selIds.has(sel.id))sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
 function seed(){
 const q1=Q("MyQuest.xml","Основной Квест","Wizard",[
 B("step",{id:"#start"},[B("intro",{},[],"Привет, [FFAA00]как дела[-]?"),B("desc",{},[],"[FFAA00]Рад[-] тебя снова видеть! Как дела?"),B("option",{to:"bad_mood_step",text:"[FF0000]Плохо[-]"}),B("option",{to:"good_mood_step",text:"[00FF00]Норм[-]"},[B("journal")])]),
@@ -543,10 +544,8 @@ return {projects:[p1,p2],pid:p1.id,qid:q1.id,theme:"dark"};
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.projects&&d.projects.length)return d}catch(e){}return null}
 function snap(){return JSON.stringify({projects:S.projects,pid:S.pid,qid:S.qid})}
-function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;
-const q=activeQuest();selIds=new Set([...selIds].filter(id=>q&&findBlk(q.steps,id)));
-if(sel&&sel.type==="block"&&!selIds.has(sel.id))sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
-function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
+function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;pruneSel()}
+function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();pruneSel();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
 function undo(){if(!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());save();renderAll();toast("Отменено")}
 function redo(){if(!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());save();renderAll();toast("Повторено")}
 function save(){const ind=$("#saveInd");if(ind){ind.textContent="Сохранение…";ind.classList.add("busy")}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ind){ind.textContent="Сохранено";ind.classList.remove("busy")}},250)}
@@ -1330,10 +1329,10 @@ for(const id of uids){const f=findBlk(q.steps,id);if(!f)return;
 if(parentUid&&(parentUid===id||isDesc(id,parentUid))){toast("Нельзя вложить блок в самого себя");return}
 if(!check(f.node.tag)){toast(`Нельзя вложить <${f.node.tag}> сюда`);return}}
 if(uids.length===1){const f0=findBlk(q.steps,uids[0]);if(arr===f0.arr&&(idx===f0.idx||idx===f0.idx+1))return}
-const nodes=uids.map(id=>findBlk(q.steps,id).node);
+const nodes=[],before=uids.reduce((c,id)=>{const f=findBlk(q.steps,id);if(!f)return c;if(f.arr===arr&&f.idx<idx)c++;nodes.push(f.node);return c},0);
 commit(()=>{for(const id of uids){const f=findBlk(q.steps,id);if(f)f.arr.splice(f.idx,1)}
-let ins=Math.min(idx,arr.length);for(const n of nodes){arr.splice(ins,0,n);ins++}});
-selIds=new Set(nodes.map(n=>n.id));sel={type:"block",id:nodes[nodes.length-1].id};renderAll();
+let ins=Math.min(Math.max(0,idx-before),arr.length);for(const n of nodes){arr.splice(ins,0,n);ins++}
+selIds=new Set(nodes.map(n=>n.id));sel={type:"block",id:nodes[nodes.length-1].id}});
 if(nodes.length>1)toast(`Перемещено блоков: ${nodes.length}`);
 });
 window.addEventListener("beforeunload",()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}});

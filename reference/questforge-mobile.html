@@ -800,8 +800,9 @@ function seed(){
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.projects&&d.projects.length)return d}catch(e){}return null}
 function snap(){return JSON.stringify({projects:S.projects,pid:S.pid,qid:S.qid})}
-function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;if(sel&&sel.type==="block"&&!findBlk(activeQuest()?.steps||[],sel.id))sel=null}
-function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
+function pruneSel(){if(sel&&sel.type==="block"&&!findBlk(activeQuest()?.steps||[],sel.id)){sel=null;closeSheet()}}
+function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;pruneSel()}
+function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();pruneSel();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
 function undo(){if(!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());save();renderAll();toast("Отменено")}
 function redo(){if(!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());save();renderAll();toast("Повторено")}
 function save(){const ind=$("#saveInd");if(ind){ind.textContent="Сохранение…";ind.classList.add("busy")}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ind){ind.textContent="Сохранено";ind.classList.remove("busy")}},250)}
@@ -907,7 +908,7 @@ function validate(){const P=[];const qs=allQuests(proj().tree);const titles=new 
    if(!hasText&&!closeFirst&&!TPL_COND[s.tag])add("warn",`Шаг ${sid}: нет текста и нет авто-опции #close первой — будет «пустой экран»`,q,s.id);
    if(sid==="#end"&&hasKill&&buttons.some(b=>b.attrs.to&&b.attrs.to!=="#close"&&b.attrs.to!=="#end"))add("warn","Кнопка «Назад» из #end при заданиях на убийство ломает счётчики квеста",q,s.id);
    const spawns={};walkBlk([s],n=>{if(n.tag==="spawn"){const m=n.attrs.mob;spawns[m]=(spawns[m]||0)+1}});
-   for(const m in spawns){if(spawns[m]>3)add("warn",`${m}: больше 3 за раз — остальные могут не apparaître`,q,s.id)}
+   for(const m in spawns){if(spawns[m]>3)add("warn",`${m}: больше 3 за раз — остальные могут не появиться`,q,s.id)}
    const killIdx=opts.findIndex(o=>o.children.some(c=>c.tag==="kill"));
    const exIdx=opts.findIndex(o=>o.children.some(c=>c.tag==="existmobs"&&c.children.some(i=>i.tag==="inverse")));
    if(exIdx>=0&&killIdx>=0&&exIdx<killIdx)add("warn","Авто-опция existmobs+inverse должна быть НИЖЕ опции с kill",q,s.id);
@@ -1211,7 +1212,7 @@ function toast(msg,act,fn){const id="t"+(++toastN);const el=document.createEleme
 const GUIDE=`<h4>Как добавить новый тег</h4><ol>
 <li>Открой константу <b>REGISTRY_XML</b> в этом файле — единственный источник правды.</li>
 <li>Добавь запись <b>&lt;tag name="mytag" ru="Название" category="act" family="node" kind="s"&gt;</b>.</li>
-<li>Атрибуты: <b>&lt;attr lt;attribute key="…" ru="…" type="text|number|decimal|select|item|mob|npc|recipe|quest|step|ui|color|sprite" required="true" default="…" options="a|b"/&gt;</b>.</li>
+<li>Атрибуты: <b>&lt;attribute key="…" ru="…" type="text|number|decimal|select|item|mob|npc|recipe|quest|step|ui|color|sprite" required="true" default="…" options="a|b"/&gt;</b>.</li>
 <li>Дети: <b>&lt;allowed&gt;tag1 tag2&lt;/allowed&gt;</b>.</li>
 <li><b>kind</b>: s — простой, c — контейнер. <b>family</b>: step | node | cond | param.</li>
 <li>Палитра, инспектор, XML и валидатор подхватят запись. <b>Код менять не нужно.</b></li></ol>
@@ -1241,7 +1242,15 @@ function newQuestNode(folderId){const used=new Set(allQuests(proj().tree).map(x=
  sel={type:"quest"};ui.mtab="canvas";closeSheet();renderAll();toast("Квест создан: "+f)}
 function makePresetNode(entry,q){const preset=entry.preset||{};const attrs=clone(preset.attrs||{});
  const kids=(preset.kids||[]).map(k=>{
-  if(k[0]==="__cond")return B(TPL_COND[entry.tag],entry.tag==="killstep"?{enemy:"Spider",count:"2"}:entry.tag==="craftstep"?{name:"Axe",type:"Table",count:"1"}:entry.tag==="consumestep"?{target:"Player",item:"Apple",count:"1"}:{item:"Apple",count:"3"});
+  if(k[0]==="__cond"){const ct=TPL_COND[entry.tag];const cd=TAGS[ct];const ca={};
+   if(cd)for(const a of cd.attrs){
+    if(a.k==="enemy")ca[a.k]=MOBS[0]||"";
+    else if(a.k==="item")ca[a.k]=ITEMS[0]||"";
+    else if(a.k==="name")ca[a.k]=RECIPES[0]||"";
+    else if(a.t==="number"||a.t==="decimal")ca[a.k]=a.k==="count"?(ct==="kill"?"2":"1"):(a.def||"1");
+    else if(a.def)ca[a.k]=a.def;
+   }
+   return B(ct,ca)}
   if(k[0]==="__rewards")return B("rewards",{},[B("reward",{mode:"exp",exp:"50"})]);
   return B(k[0],clone(k[1]||{}),[],k[2]||"")});
  if(STEP_TAGS.includes(entry.tag)&&!String(attrs.id||"").startsWith("#"))attrs.id=uniqStepId(q,attrs.id||"new_step");
@@ -1312,7 +1321,7 @@ document.addEventListener("click",e=>{
   case"blk-move":openMoveBlk(d.id);break;
   case"blk-move-pick":{const q=activeQuest();const f=findBlk(q.steps,d.node);if(!f)break;const n=f.node;
    commit(()=>{f.arr.splice(f.idx,1);
-    if(!d.parent){let i=d.idx!==""?+d.idx:q.steps.length;i=Math.min(i,q.steps.length);q.steps.splice(i,0,n)}
+    if(!d.parent){let i=d.idx!==""?+d.idx:q.steps.length;if(f.arr===q.steps&&f.idx<i)i--;i=Math.max(0,Math.min(i,q.steps.length));q.steps.splice(i,0,n)}
     else{const p=findBlk(q.steps,d.parent);if(p)p.node.children.push(n);else q.steps.push(n)}});
    closeModal();sel={type:"block",id:n.id};ui.mtab="canvas";renderAll();toast("Перемещено");break}
   case"zoom-in":ui.zoom=Math.min(1.4,+(ui.zoom+0.1).toFixed(2));renderCanvas();break;
