@@ -450,6 +450,7 @@ P.push({tag:name});
 return P;
 }
 const PALETTE=buildPalette();
+const ALL_CATS=[...new Set(Object.values(TAGS).map(d=>d.cat))];
 /*QF-DATA-BEGIN*/
 const NPC=[];
 const MOBS=[];
@@ -628,13 +629,15 @@ return new Blob([...chunks,...central,new Uint8Array(eo.buffer)],{type:"applicat
 function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const safeName=s=>s.replace(/[\\/:*?"<>|]/g,"_").trim()||"project";
 /* ══════════ ВАЛИДАТОР ══════════ */
-function validate(){const P=[];const qs=allQuests(proj().tree);const titles=new Set(qs.map(x=>x.q.title));
+let _valCache=null;
+function validate(){if(_valCache)return _valCache;const P=[];const qs=allQuests(proj().tree);const titles=new Set(qs.map(x=>x.q.title));
+const fileCounts=new Map();for(const{q}of qs)fileCounts.set(q.file,(fileCounts.get(q.file)||0)+1);
 const add=(sev,msg,q,u)=>P.push({sev,msg,q:q.id,file:q.file,uid:u});
 for(const{q}of qs){
 const ids=q.steps.map(s=>s.attrs.id);
 if(!q.title.trim())add("error","Пустой title квеста",q,null);
 if(!q.file.endsWith(".xml"))add("error","Имя файла должно заканчиваться на .xml",q,null);
-if(qs.filter(x=>x.q.file===q.file).length>1)add("error","Дубликат имени файла в проекте",q,null);
+if(fileCounts.get(q.file)>1)add("error","Дубликат имени файла в проекте",q,null);
 if(!ids.includes("#start"))add("error","Нет обязательного шага #start",q,null);
 if(!ids.includes("#end"))add("error","Нет обязательного шага #end",q,null);
 if(new Set(ids).size!==ids.length)add("error","Дубликаты id шагов",q,null);
@@ -687,7 +690,7 @@ else for(const c of[fr,to])for(const rq of["rotation","scale","position"])if(!c.
 if(n.tag==="reward"&&!a.mode)add("error","reward: не выбран тип награды",q,n.id);
 })}
 }
-return P}
+_valCache=P;return P}
 /* ══════════ РЕНДЕР БЛОКОВ ══════════ */
 function sum(n){const a=n.attrs,d=TAGS[n.tag];
 switch(n.tag){
@@ -757,7 +760,8 @@ ${d.text&&n.text?`<div class="btext">${paintText(n.text)}</div>`:""}</div></div>
 function renderCanvas(){const sc=$("#canvasScroll"),st=sc.scrollTop;const q=activeQuest();const cv=$("#canvas");
 cv.style.setProperty("--zoom",ui.zoom);$("#zoomLbl").textContent=Math.round(ui.zoom*100)+"%";
 if(!q){$("#crumb").innerHTML="";cv.innerHTML=`<div class="emptyBig"><h3>Квест не выбран</h3><p>Выбери квест в дереве проекта или создай новый — холст заполнится блоками.</p><button class="btn primary" data-act="new-quest">＋ Новый квест</button></div>`;return}
-$("#crumb").innerHTML=`<span>${esc(proj().name)}</span> ▸ ${questPath(q.id).map(esc).join(" ▸ ")}${questPath(q.id).length?" ▸":""} <b class="mono">${esc(q.file)}</b>`;
+const path=questPath(q.id);
+$("#crumb").innerHTML=`<span>${esc(proj().name)}</span> ▸ ${path.map(esc).join(" ▸ ")}${path.length?" ▸":""} <b class="mono">${esc(q.file)}</b>`;
 const chips=[`<span class="chip">${esc(npcRu(q.npc))}</span>`,`<span class="chip mono">${esc(q.file)}</span>`,`<span class="chip">${q.steps.length} шагов</span>`];
 if(q.daily)chips.push(`<span class="chip hot">daily</span>`);
 if(q.gate&&q.gate.quest)chips.push(`<span class="chip hot">после «${esc(q.gate.quest)}»</span>`);
@@ -772,14 +776,17 @@ const tq=ui.tq.trim().toLowerCase();
 const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" draggable="true" data-drag-node="${q.id}" data-node="${q.id}" data-drop="node" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${esc(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
 if(tq){const hits=qs.filter(x=>(x.q.title+" "+x.q.file).toLowerCase().includes(tq));
 body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;return}
-const folderRow=f=>{const folded=ui.folded.includes(f.id);const cnt=allQuests([f]).length;
+const counts=new Map();
+const countQ=n=>{if(n.type==="quest")return 1;if(n.type!=="folder")return 0;let c=0;for(const x of n.children)c+=countQ(x);counts.set(n.id,c);return c};
+p.tree.forEach(countQ);
+const folderRow=f=>{const folded=ui.folded.includes(f.id);const cnt=counts.get(f.id)||0;
 return`<div class="tnode" draggable="true" data-drag-node="${f.id}" data-node="${f.id}" data-drop="node" data-act="fold" data-id="${f.id}"><span class="caret">${folded?"▸":"▾"}</span>${folderIco}<span class="nm">${esc(f.name)}</span><span class="qbadge">${cnt}</span><span class="acts"><button data-act="node-rename" data-id="${f.id}" title="Переименовать">✎</button><button data-act="new-quest" data-id="${f.id}" title="Квест сюда">＋</button><button data-act="node-move" data-id="${f.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${f.id}" title="Удалить">✕</button></span></div>${folded?"":`<div class="tkids">${renderNodes(f.children)}</div>`}`};
 const renderNodes=arr=>{let a=[...arr];if(ui.tsort==="name")a.sort((x,y)=>(x.name||x.title||"").localeCompare(y.name||y.title||"","ru"));
 return a.map(n=>n.type==="folder"?folderRow(n):questRow(n)).join("")};
 body.innerHTML=(p.tree.length?renderNodes(p.tree):`<div class="emptyBig" style="margin:30px auto"><h3>Пустой проект</h3><p>Создай папку и первый квест — структура попадёт в экспорт как есть.</p></div>`)+`<div class="rootdrop" data-drop="root">⤓ Перетащи сюда, чтобы вынести в корень</div>`;
 body.scrollTop=st}
 /* PALETTE / INSPECTOR */
-function resolveTarget(tag){const q=activeQuest();if(!q)return null;
+function resolveTarget(tag,q=activeQuest()){if(!q)return null;
 if(STEP_TAGS.includes(tag)){let idx=q.steps.findIndex(s=>s.attrs.id==="#end");if(idx<0)idx=q.steps.length;
 if(sel&&sel.type==="block"){const f=findBlk(q.steps,sel.id);if(f&&f.parent===null&&STEP_TAGS.includes(f.node.tag))idx=f.idx+1}
 return{arr:q.steps,idx,parentUid:null}}
@@ -795,16 +802,15 @@ node:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h5l2 3h6l2-3h
 cond:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h13l2 3h6l2-3h9v13H24l-2 3h-6l-2-3H1z" fill="var(--c-cond)"/><path d="M4 6h4l2 3.5L8 13H4L2 9.5z" fill="#fff" opacity=".75"/></svg>',
 param:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h17l2 3h6l2-3h5v13H28l-2 3h-6l-2-3H1z" fill="var(--c-fx)"/></svg>'};
 function shapeFor(d,color){if(d.fam==="step")return SHAPES.step;if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
-function renderPalette(){const q=ui.pq.trim().toLowerCase(),cat=ui.pcat;
-const allCats=[...new Set(Object.values(TAGS).map(d=>d.cat))];
-const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+allCats.map(k=>{const[ru,c]=catInfo(k);return`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`}).join("");
+function renderPalette(){const aq=activeQuest(),qs=aq?aq.steps:[],srch=ui.pq.trim().toLowerCase(),cat=ui.pcat;
+const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+ALL_CATS.map(k=>{const[ru,c]=catInfo(k);return`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`}).join("");
 let ctx="Выбери блок на холсте — палитра подскажет, куда вставится новый. Ctrl+клик или рамка ЛКМ по пустому месту — несколько блоков.";
 if(selIds.size>1)ctx=`Выбрано <b>${selIds.size}</b> блоков — перетащи любой из них, чтобы перенести все.`;
-else if(sel&&sel.type==="block"){const f=findBlk(activeQuest()?.steps||[],sel.id);if(f)ctx=`Контекст: <b>${esc(TAGS[f.node.tag].ru)}</b> ${esc(sum(f.node)).slice(0,40)}`}
+else if(sel&&sel.type==="block"){const f=findBlk(qs,sel.id);if(f)ctx=`Контекст: <b>${esc(TAGS[f.node.tag].ru)}</b> ${esc(sum(f.node)).slice(0,40)}`}
 else if(sel&&sel.type==="quest")ctx="Контекст: <b>квест</b> — новые шаги встанут перед #end.";
 const cards=PALETTE.map((e,i)=>{const d=TAGS[e.tag];if(cat!=="all"&&d.cat!==cat)return"";
-const ru=e.ru||d.ru;if(q&&!(ru+" "+e.tag).toLowerCase().includes(q))return"";
-const ok=!!resolveTarget(e.tag)&&!(e.sys&&activeQuest()?.steps.some(s=>s.attrs.id===e.preset.attrs.id));
+const ru=e.ru||d.ru;if(srch&&!(ru+" "+e.tag).toLowerCase().includes(srch))return"";
+const ok=!!resolveTarget(e.tag,aq)&&!(e.sys&&qs.some(s=>s.attrs.id===e.preset.attrs.id));
 const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
 return`<div class="pcard${ok?"":" dim"}" draggable="true" data-pal="${i}" data-act="pal-ins" data-i="${i}" title="${escA(d.desc)}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
 const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
@@ -914,7 +920,7 @@ return`<div class="pcardP">
 </div></div>`}).join("");
 g.innerHTML=cards+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`;
 if(!list.length&&hq)g.innerHTML=`<div class="rootdrop" style="grid-column:1/-1">Ничего не найдено по «${esc(ui.hq)}»</div>`+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`}
-function renderAll(){document.documentElement.dataset.theme=S.theme;
+function renderAll(){_valCache=null;document.documentElement.dataset.theme=S.theme;
 $("#home").hidden=view!=="home";$("#app").hidden=view!=="editor";
 if(view==="home"){renderHome();return}
 $("#projLabel").textContent=proj()?.name||"—";
@@ -960,8 +966,7 @@ const GUIDE=`<h4>Как добавить новый тег</h4><ol>
 <!-- в allowed тега option дописать: bossfight -->`)}</pre>
 <p style="font-size:12.5px;color:var(--dim);margin-top:8px">Рендер рекурсивный: option → bossfight → phase → spawn/kill/reward отрисуется, вставится перетаскиванием, отредактируется в инспекторе и экспортируется в XML автоматически. Валидатор проверит required-атрибуты и allowed на каждом уровне.</p>`;
 function openRegistry(){const t=ui.regTag;
-const allCats=[...new Set(Object.values(TAGS).map(d=>d.cat))];
-const groups=allCats.map(c=>{const[ru]=catInfo(c);return`<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);padding:7px 9px 3px">${ru.toUpperCase()}</div>`+Object.entries(TAGS).filter(([,x])=>x.cat===c).map(([k])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}">&lt;${k}&gt;</button>`).join("")}).join("");
+const groups=ALL_CATS.map(c=>{const[ru]=catInfo(c);return`<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);padding:7px 9px 3px">${ru.toUpperCase()}</div>`+Object.entries(TAGS).filter(([,x])=>x.cat===c).map(([k])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}">&lt;${k}&gt;</button>`).join("")}).join("");
 const body=ui.regTab==="tags"?`<div class="regwrap"><div class="reglist">${groups}</div><pre class="xml regjson">${hlXML(xmlOfTag(t))}</pre></div>`:GUIDE;
 openModal(`<h3>Реестр тегов <span class="devtag">XML · DEV</span></h3>
 <div class="regnote">Реестр — данные, не код. Конечные пользователи его не редактируют: он вшивается при сборке.</div>
@@ -970,8 +975,8 @@ ${body}<div class="dfoot"><button class="btn" data-act="reg-dl">⇩ registry.xml
 /* МУТАЦИИ */
 function newQuestNode(folderId){const used=new Set(allQuests(proj().tree).map(x=>x.q.file));let i=1,f="NewQuest.xml";while(used.has(f))f="NewQuest"+(++i)+".xml";
 const nq=Q(f,"Новый квест","Wizard",[B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона!"),B("option",{to:"#close",text:"Ок"})]),B("step",{id:"#end"})]);
-commit(()=>{const dest=folderId?findTree(folderId):null;if(dest&&dest.node.type==="folder")dest.node.children.push(nq);else proj().tree.push(nq);S.qid=nq.id});
-sel={type:"quest"};selIds.clear();ui.rtab="ins";renderAll();toast("Квест создан: "+f)}
+commit(()=>{const dest=folderId?findTree(folderId):null;if(dest&&dest.node.type==="folder")dest.node.children.push(nq);else proj().tree.push(nq);S.qid=nq.id;sel={type:"quest"};selIds.clear();ui.rtab="ins"});
+toast("Квест создан: "+f)}
 function makePresetNode(entry,q){const preset=entry.preset||{};const attrs=clone(preset.attrs||{});
 const kids=(preset.kids||[]).map(k=>{
 if(k[0]==="__cond"){const ct=TPL_COND[entry.tag];const cd=TAGS[ct];const ca={};
@@ -993,8 +998,7 @@ if(e.sys&&q.steps.some(s=>s.attrs.id===e.preset.attrs.id)){toast(`Шаг ${e.pre
 const t=resolveTarget(e.tag);
 if(!t){toast(STEP_TAGS.includes(e.tag)?"Открой квест":"Сначала выбери контейнер (шаг, опцию, info…) на холсте");return}
 const node=makePresetNode(e,q);
-commit(()=>{t.arr.splice(t.idx,0,node)});
-setSel(node.id);ui.rtab="ins";renderAll();
+commit(()=>{t.arr.splice(t.idx,0,node);setSel(node.id);ui.rtab="ins"});
 requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
 toast("Добавлено: "+(e.ru||TAGS[e.tag].ru))}
 function delBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;
@@ -1008,12 +1012,13 @@ commit(()=>{for(const id of tops){const f=findBlk(q.steps,id);if(f)f.arr.splice(
 toast(`Удалено блоков: ${n}`,"Отменить",undo)}
 function dupBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;
 const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");
-commit(()=>{f.arr.splice(f.idx+1,0,c)});setSel(c.id);renderAll();toast("Дубликат создан")}
+commit(()=>{f.arr.splice(f.idx+1,0,c);setSel(c.id)});toast("Дубликат создан")}
 function duplicateSelected(){const q=activeQuest();if(!q)return;const tops=topSelected().filter(id=>{const f=findBlk(q.steps,id);return!(f.node.tag==="step"&&SYS_STEPS.includes(f.node.attrs.id))});
 if(!tops.length){toast("Системные шаги нельзя дублировать");return}
 const newIds=[];
-commit(()=>{for(let i=tops.length-1;i>=0;i--){const f=findBlk(q.steps,tops[i]);if(!f)continue;const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");f.arr.splice(f.idx+1,0,c);newIds.unshift(c.id)}});
-selIds=new Set(newIds);sel={type:"block",id:newIds[newIds.length-1]};renderAll();toast(`Дублировано: ${newIds.length}`)}
+commit(()=>{for(let i=tops.length-1;i>=0;i--){const f=findBlk(q.steps,tops[i]);if(!f)continue;const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");f.arr.splice(f.idx+1,0,c);newIds.unshift(c.id)}
+if(newIds.length){selIds=new Set(newIds);sel={type:"block",id:newIds[newIds.length-1]}}});
+toast(`Дублировано: ${newIds.length}`)}
 function shiftBlk(id,dir){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;const j=f.idx+dir;if(j<0||j>=f.arr.length)return;
 commit(()=>{f.arr.splice(f.idx,1);f.arr.splice(j,0,f.node)})}
 function openMoveTree(id){const f=findTree(id);if(!f)return;const n=f.node;const opts=[{id:"root",label:"Корень проекта",depth:0}];
@@ -1043,8 +1048,8 @@ case"fold":{const i=ui.folded.indexOf(d.id);i<0?ui.folded.push(d.id):ui.folded.s
 case"quest-props":sel={type:"quest"};selIds.clear();ui.rtab="ins";renderAll();break;
 case"add-step":{const q=activeQuest();if(!q){toast("Сначала создай квест");break}
 const node=B("step",{id:uniqStepId(q,"new_step")},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})]);
-commit(()=>{let i=q.steps.findIndex(s=>s.attrs.id==="#end");if(i<0)i=q.steps.length;q.steps.splice(i,0,node)});
-setSel(node.id);ui.rtab="ins";renderAll();requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));toast("Шаг добавлен");break}
+commit(()=>{let i=q.steps.findIndex(s=>s.attrs.id==="#end");if(i<0)i=q.steps.length;q.steps.splice(i,0,node);setSel(node.id);ui.rtab="ins"});
+requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));toast("Шаг добавлен");break}
 case"b-up":shiftBlk(d.id,-1);break;case"b-down":shiftBlk(d.id,1);break;
 case"b-dup":dupBlk(d.id);break;case"b-del":delBlk(d.id);break;
 case"sel-dup":duplicateSelected();break;
@@ -1323,7 +1328,7 @@ if(ctx.type==="pal"){const entry=PALETTE[ctx.i];
 if(entry.sys&&q.steps.some(s=>s.attrs.id===entry.preset.attrs.id)){toast(`Шаг ${entry.preset.attrs.id} уже есть в квесте`);return}
 if(!check(entry.tag)){toast(parentUid===null&&STEP_TAGS.includes(entry.tag)?"Шаги живут на верхнем уровне квеста":`Нельзя вложить <${entry.tag}> сюда`);return}
 const node=makePresetNode(entry,q);
-commit(()=>{arr.splice(Math.min(idx,arr.length),0,node)});setSel(node.id);ui.rtab="ins";renderAll();toast("Добавлено: "+(entry.ru||TAGS[entry.tag].ru));return}
+commit(()=>{arr.splice(Math.min(idx,arr.length),0,node);setSel(node.id);ui.rtab="ins"});toast("Добавлено: "+(entry.ru||TAGS[entry.tag].ru));return}
 const uids=ctx.type==="multi"?ctx.uids:[ctx.uid];
 for(const id of uids){const f=findBlk(q.steps,id);if(!f)return;
 if(parentUid&&(parentUid===id||isDesc(id,parentUid))){toast("Нельзя вложить блок в самого себя");return}
