@@ -1,0 +1,60 @@
+# ── Rust / Tauri ──────────────────────────────────────────────
+target/
+src-tauri/target/
+src-tauri/gen/android/**/build/
+src-tauri/gen/android/**/.gradle/
+src-tauri/gen/android/**/local.properties
+src-tauri/gen/android/**/captures/
+src-tauri/gen/apple/**/build/
+src-tauri/gen/apple/**/DerivedData/
+# gen/android и gen/apple САМИ коммитятся (там твои правки build.gradle.kts, abi splits)
+
+# ── Сгенерированное веб-содержимое ────────────────────────────
+dist/
+*.tmp
+
+# ── Артефакты сборки ──────────────────────────────────────────
+artifacts/
+build/
+*.apk
+*.aab
+*.deb
+*.rpm
+*.AppImage
+*.appimage
+*.msi
+*.exe
+src-tauri/target/release/bundle/
+
+# ── Секреты и подписи ─────────────────────────────────────────
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+.env
+.env.*
+
+# ── Node (если ставил @tauri-apps/cli через npm) ──────────────
+node_modules/
+
+# ── Python (prepare-web.sh, xlsx2json.py) ─────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+
+# Ручная сборка (гайд)
+ManualBuild/
+ManualBuild/Build.html
+
+# ── IDE / ОС ──────────────────────────────────────────────────
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
+*.swp
+*.log

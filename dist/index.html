@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuestForge Mobile — Cube Story 15</title>
+<style>
+:root{
+  --bg:#0E1116;--sf:#151A22;--sf2:#1C2230;--sf3:#242C3E;--line:#2E3850;--tx:#EAF0FA;--dim:#8E9AB4;
+  --canvas:#10141B;--dot:#232C40;--sel:#FFFFFF;--acc:#FFAA00;--accTx:#1A1200;--scrim:rgba(4,6,10,.72);
+  --ok:#2FBF71;--warn:#FFAA00;--err:#FF4D6D;--info:#3D8BFF;
+  --c-step:#FFAA00;--c-tpl:#FF7A1A;--c-option:#3D8BFF;--c-auto:#6E5BFF;--c-cond:#FF4D6D;--c-act:#2FBF71;
+  --c-text:#00B8D4;--c-journal:#A855F7;--c-reward:#FFD500;--c-fx:#E452C8;
+  --shadow:0 -10px 34px rgba(0,0,0,.5);--zoom:1;
+}
+[data-theme="light"]{
+  --bg:#EFECE4;--sf:#FAF8F2;--sf2:#FFFFFF;--sf3:#ECE7DB;--line:#D6D0BF;--tx:#1B202B;--dim:#68718A;
+  --canvas:#E9E5DA;--dot:#CFC8B4;--sel:#141821;--acc:#E89400;--accTx:#fff;--scrim:rgba(40,34,16,.35);
+  --shadow:0 -10px 28px rgba(80,64,24,.2);
+}
+*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent;-webkit-tap-highlight-color:transparent}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:transparent}
+*::-webkit-scrollbar-thumb{background:var(--line);border-radius:7px;border:2px solid var(--sf)}
+*::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+::selection{background:var(--acc);color:var(--accTx)}
+html,body{height:100%}
+body{font:14px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;width:100%;font-size:15px}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+[hidden]{display:none!important}
+.mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+.spacer{flex:1}.row{display:flex;gap:7px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:9px;background:var(--sf2);border:1px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap;min-height:38px}
+.btn:active{background:var(--sf3)}
+.btn.primary{background:var(--acc);color:var(--accTx);border-color:var(--acc)}
+.btn.danger{background:var(--err);color:#fff;border-color:var(--err)}
+.btn.ghost{background:transparent}
+.btn:disabled,.ibtn:disabled{opacity:.4}
+.ibtn{width:38px;height:38px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:var(--sf2);border:1px solid var(--line);font-size:15px;flex:none}
+.ibtn:active:not(:disabled){background:var(--sf3)}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--err);color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.badge.zero{background:var(--sf3);color:var(--dim)}
+.devtag{font-size:9px;font-weight:800;letter-spacing:.8px;background:var(--sf3);border:1px solid var(--line);color:var(--dim);border-radius:5px;padding:1px 5px}
+svg.logo{width:24px;height:24px;flex:none}
+/* HOME */
+#home{height:100dvh;overflow-y:auto}
+.homeWrap{padding:calc(18px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.homeHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.homeHead h1{font-size:21px;font-weight:800}
+.homeHead span{color:var(--dim);font-size:12px;padding-top:3px}
+#homeTools{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+#homeTools input{flex:1;min-width:140px}
+#homeTools select{width:auto;font-size:13px;padding:8px}
+#projList{display:flex;flex-direction:column;gap:12px}
+.pcardP{background:var(--sf);border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+.pcardP:active{border-color:var(--acc)}
+.pthumb{background:var(--sf2);border-bottom:1px solid var(--line);padding:9px 13px;font-size:11px;color:var(--dim);line-height:1.75;max-height:82px;overflow:hidden}
+.pthumb b{color:var(--tx);font-weight:600}
+.trow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbodyP{padding:12px 14px 13px;display:flex;flex-direction:column;gap:8px}
+.pbodyP h3{font-size:15px;font-weight:800;word-break:break-word}
+.pmeta{font-size:11.5px;color:var(--dim);line-height:1.6}
+.pacts{display:flex;gap:7px}
+.pacts .btn{flex:1;font-size:12.5px;padding:8px}
+.pacts .ibtn{width:38px;height:38px}
+.newCard{border:1.5px dashed var(--line);border-radius:13px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:64px;color:var(--acc);font-weight:800;font-size:14px}
+/* EDITOR */
+#app{height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+#top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sf);border-bottom:1px solid var(--line);padding-top:calc(8px + env(safe-area-inset-top));z-index:30}
+#projLabel{font-weight:700;font-size:13px;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#saveInd{font-size:10.5px;color:var(--dim);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#saveInd::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+#saveInd.busy::before{background:var(--warn)}
+#stage{min-height:0;position:relative}
+.tabpane{position:absolute;inset:0;display:flex;flex-direction:column;min-height:0}
+.phead{padding:10px 12px 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px;background:var(--sf)}
+.ptitle{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--dim);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.pbody{flex:1;overflow-y:auto;padding:10px 12px calc(16px + env(safe-area-inset-bottom));min-height:0;background:var(--sf)}
+/* TREE */
+.tnode{position:relative;border-radius:9px;padding:9px 118px 9px 8px;display:flex;align-items:center;gap:8px;user-select:none;min-height:46px}
+.tnode:active{background:var(--sf2)}
+.tnode.on{background:var(--sf3);box-shadow:inset 2px 0 0 var(--acc)}
+.tnode .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:13.5px}
+.tnode .sub{font-size:10.5px;color:var(--dim);font-weight:400;display:block;overflow:hidden;text-overflow:ellipsis}
+.tnode .caret{width:15px;flex:none;color:var(--dim);font-size:11px;text-align:center}
+.tnode .acts{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;gap:3px}
+.tnode .acts button{width:32px;height:32px;border-radius:8px;font-size:13px;color:var(--dim);background:var(--sf2);border:1px solid var(--line)}
+.tnode .acts button:active{color:var(--tx)}
+.tkids{margin-left:14px;border-left:1px solid var(--line);padding-left:5px}
+.qbadge{font-size:9.5px;padding:1px 6px;border-radius:6px;background:var(--sf3);color:var(--dim);flex:none}
+.tree-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:8px;background:var(--sf)}
+.tree-foot .btn{flex:1;font-size:13px}
+.fic{width:15px;height:15px;flex:none;color:var(--dim)}
+.rootdrop{margin-top:6px;color:var(--dim);font-size:11.5px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;text-align:center}
+/* CANVAS */
+#ctools{display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--sf);flex-wrap:wrap}
+.crumb{font-size:11.5px;color:var(--dim);display:flex;gap:5px;align-items:center;overflow:hidden;white-space:nowrap;flex:1;min-width:100px}
+.crumb b{color:var(--tx)}
+#canvasScroll{flex:1;overflow:auto;padding:14px 12px 20px;background:var(--canvas);background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:22px 22px;position:relative}
+#canvas{max-width:640px;margin:0 auto;font-size:calc(13px*var(--zoom));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.canvas-tail{height:48px}
+#dropLine{position:absolute;height:3px;background:var(--acc);border-radius:2px;pointer-events:none;z-index:9;box-shadow:0 0 8px color-mix(in srgb,var(--acc),transparent 40%)}
+.touch-ghost{position:fixed;z-index:120;pointer-events:none;opacity:.92;transform:scale(.94);transform-origin:top left;filter:drop-shadow(0 14px 26px rgba(0,0,0,.55))}
+.touch-ghost .blk{margin-bottom:0}
+.blk.dragging{opacity:.3}
+.hat{background:var(--sf);border:1px solid var(--line);border-radius:11px;padding:12px 14px;margin-bottom:16px}
+.hat:active{border-color:var(--dim)}
+.hat.selected{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.hat h2{font-size:15.5px;font-weight:800}
+.hat .meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.chip{font-size:10.5px;padding:2px 8px;border-radius:7px;background:var(--sf2);border:1px solid var(--line);color:var(--dim)}
+.chip.hot{color:var(--acc);border-color:var(--acc)}
+/* BLOCKS */
+.blk{position:relative;color:var(--ink);--cb:var(--c);
+  --nd:7px;--th:9px;--itd:9px;--ind:7px;
+  --a:16px;--b:42px;--ia:16px;--ib:42px;
+  --ta:calc(20px + var(--ia));--tb:calc(20px + var(--ib));
+  margin-bottom:calc(-1*var(--th) - .5px)}
+.blk>.shape{position:absolute;inset:0;pointer-events:none}
+.blk>.shape>.bg{position:absolute;inset:0;background:var(--cb)}
+.blk>.ct{position:relative}
+.blk.sel>.shape{filter:drop-shadow(1.6px 0 0 var(--sel)) drop-shadow(-1.6px 0 0 var(--sel)) drop-shadow(0 1.6px 0 var(--sel)) drop-shadow(0 -1.6px 0 var(--sel))}
+.fam-param{--a:52px;--b:78px}
+.in-param{--ia:52px;--ib:78px}
+.nt{--nd:0px}.nb{--th:0px}.it0{--itd:0px}.in0{--ind:0px}
+.cat-step{--c:var(--c-step);--ink:#1A1200}.cat-tpl{--c:var(--c-tpl);--ink:#1A0E00}
+.cat-option{--c:var(--c-option);--ink:#fff}.cat-cond{--c:var(--c-cond);--ink:#fff}
+.cat-act{--c:var(--c-act);--ink:#03180C}.cat-text{--c:var(--c-text);--ink:#03222A}
+.cat-journal{--c:var(--c-journal);--ink:#fff}.cat-reward{--c:var(--c-reward);--ink:#1A1500}
+.cat-fx{--c:var(--c-fx);--ink:#fff}
+.auto-opt{--c:var(--c-auto)}
+.auto-opt>.shape>.bg{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c),#fff 16%) 0 9px,var(--c) 9px 18px)}
+.optico{font-size:11px;flex:none;opacity:.9}
+.blk.s>.shape>.bg{clip-path:polygon(
+ 0 3px,3px 0,
+ var(--a) 0,calc(var(--a) + 5px) var(--nd),calc(var(--b) - 5px) var(--nd),var(--b) 0,
+ calc(100% - 3px) 0,100% 3px,
+ 100% calc(100% - var(--th) - 3px),calc(100% - 3px) calc(100% - var(--th)),
+ calc(var(--b) + .7px) calc(100% - var(--th)),calc(var(--b) - 5.7px) 100%,calc(var(--a) + 5.7px) 100%,calc(var(--a) - .7px) calc(100% - var(--th)),
+ 3px calc(100% - var(--th)),0 calc(100% - var(--th) - 3px))}
+.blk.s>.ct{padding:11px 12px calc(var(--th) + 8px)}
+.blk.c>.shape>.bg{clip-path:polygon(
+ 0 3px,3px 0,
+ var(--a) 0,calc(var(--a) + 5px) var(--nd),calc(var(--b) - 5px) var(--nd),var(--b) 0,
+ calc(100% - 3px) 0,100% 3px,
+ 100% 36px,
+ var(--tb) 36px,calc(var(--tb) - 5px) calc(36px + var(--itd)),calc(var(--ta) + 5px) calc(36px + var(--itd)),var(--ta) 36px,
+ 14px 36px,
+ 14px calc(100% - 20px),
+ var(--ta) calc(100% - 20px),calc(var(--ta) + 5px) calc(100% - 20px + var(--ind)),calc(var(--tb) - 5px) calc(100% - 20px + var(--ind)),var(--tb) calc(100% - 20px),
+ 100% calc(100% - 20px),
+ 100% calc(100% - var(--th) - 3px),calc(100% - 3px) calc(100% - var(--th)),
+ calc(var(--b) + .7px) calc(100% - var(--th)),calc(var(--b) - 5.7px) 100%,calc(var(--a) + 5.7px) 100%,calc(var(--a) - .7px) calc(100% - var(--th)),
+ 3px calc(100% - var(--th)),0 calc(100% - var(--th) - 3px))}
+.chead{height:36px;display:flex;align-items:center;gap:8px;padding:0 12px 0 10px;font-weight:700;position:relative}
+.mouth{margin-left:14px;padding:0 0 0 6px;min-height:26px;position:relative}
+.blk.step>.ct>.mouth{margin-right:14px}
+.cfoot{height:20px}
+.blk.step{margin-bottom:10px}
+.blk.soft>.ct{padding:11px 0 calc(var(--th) + 10px)}
+.blk.soft .hd,.blk.soft .btext{padding-left:12px;padding-right:12px}
+.blk.soft .kids{margin:8px 0 0 14px}
+.hd{display:flex;align-items:center;gap:8px;font-weight:700;min-height:22px;position:relative}
+.bname{white-space:nowrap;display:flex;align-items:center;gap:6px}
+.bsum{font-weight:600;font-size:.86em;opacity:.9;font-family:ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.btext{font-weight:500;font-size:.92em;opacity:.97;white-space:pre-wrap;margin-top:5px}
+.btext [style],.bsum [style],.taback [style]{text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.hexico{width:12px;height:12px;flex:none}
+.chev{width:22px;height:22px;flex:none;font-size:11px;color:var(--ink);opacity:.8}
+.empty{border:1.5px dashed var(--dim);border-radius:7px;padding:8px 11px;color:var(--tx);opacity:.9;font-size:11.5px;margin:10px 2px;font-weight:600}
+.mouth.drop-inside,.kids.drop-inside{background:color-mix(in srgb,var(--acc) 12%,transparent);outline:2px dashed var(--acc);outline-offset:-2px;border-radius:6px}
+.emptyBig{max-width:420px;margin:8vh auto;text-align:center;color:var(--dim);padding:0 12px}
+.emptyBig h3{color:var(--tx);font-size:16px;margin-bottom:7px}
+.emptyBig p{font-size:13px;margin-bottom:16px}
+.selbar{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line);background:var(--sf);flex-wrap:wrap;align-items:center}
+.selbar .nm{font-size:12px;font-weight:800;flex:1;min-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selbar .btn{font-size:12px;padding:8px 10px;min-height:36px}
+/* PALETTE */
+.catchips{display:flex;flex-wrap:wrap;gap:5px}
+.catchips button{font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:8px;background:var(--sf2);border:1px solid var(--line);color:var(--dim)}
+.catchips button.on{color:var(--tx);border-color:var(--ac,var(--acc));box-shadow:inset 0 -2px 0 var(--ac,var(--acc))}
+.ctxhint{font-size:11.5px;color:var(--dim);background:var(--sf2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.ctxhint b{color:var(--acc)}
+.legend{display:flex;flex-wrap:wrap;gap:7px;font-size:10.5px;color:var(--dim);align-items:center}
+.legend svg{display:block}
+.pcard{display:flex;align-items:center;gap:11px;padding:10px 9px;border-radius:10px;border:1px solid transparent;user-select:none;min-height:48px}
+.pcard:active{background:var(--sf2);border-color:var(--line)}
+.pcard.dim{opacity:.35}
+.pcard .pt{flex:1;min-width:0}
+.pcard .pt b{font-size:13.5px;display:block;font-weight:700}
+.pcard .pt span{font-size:10.5px;color:var(--dim);font-family:ui-monospace,Consolas,monospace}
+.pcard .plus{color:var(--acc);font-weight:800;font-size:16px}
+.insp{display:flex;flex-direction:column;gap:12px}
+.insp-head{display:flex;align-items:center;gap:9px}
+.insp-head .dot{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.insp-head b{font-size:15px}
+.insp-head .mono{font-size:11px;color:var(--dim)}
+.insp-desc{font-size:12px;color:var(--dim);background:var(--sf2);border-radius:8px;padding:9px 11px;border-left:2px solid var(--c)}
+.field label{font-size:11px;font-weight:800;color:var(--dim);display:flex;gap:5px;margin-bottom:5px}
+.field label .req{color:var(--err)}
+.fhint{font-size:10.5px;color:var(--dim);margin-top:4px}
+.seg{display:flex;background:var(--sf3);border-radius:9px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px;border-radius:7px;font-size:12.5px;font-weight:700;color:var(--dim)}
+.seg button.on{background:var(--sf2);color:var(--tx)}
+/* colored textarea */
+.tawrap{position:relative;border:1px solid var(--line);border-radius:9px;background:var(--sf3);height:140px;overflow:hidden}
+.tawrap:focus-within{border-color:var(--acc)}
+.taback,.tafront{position:absolute;inset:0;padding:9px 11px;font:14px/1.5 ui-monospace,"Cascadia Code",Consolas,monospace;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word;overflow:auto;margin:0;border:0;tab-size:2}
+.taback{pointer-events:none;color:var(--tx)}
+.tafront{background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--tx);resize:none;width:100%;height:100%;border-radius:0}
+.tafront:focus{border-color:transparent}
+.tafront::selection{background:color-mix(in srgb,var(--acc) 38%,transparent)}
+.clrbar{display:flex;gap:6px;align-items:center;margin-top:7px;flex-wrap:wrap}
+.clrbar .btn{font-size:11.5px;padding:7px 10px}
+.cswatch{width:38px;height:34px;border-radius:8px;border:1px solid var(--line);flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.chexin{width:96px;flex:none;font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:8px;text-transform:uppercase}
+.cpicker{background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;margin-top:7px}
+.cp-sv{position:relative;height:150px;border-radius:8px;cursor:crosshair;touch-action:none;border:1px solid var(--line)}
+.cp-knob{position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
+.cp-hue{position:relative;height:18px;border-radius:9px;cursor:pointer;touch-action:none;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);border:1px solid var(--line)}
+.cp-hue .cp-knob{width:20px;height:20px;top:50%}
+.cp-row{display:flex;gap:7px;align-items:center}
+.cp-presets{display:flex;gap:6px;flex-wrap:wrap}
+.cp-pre{width:26px;height:26px;border-radius:7px;border:1px solid var(--line)}
+.ins-actions{display:flex;gap:6px;flex-wrap:wrap;padding-top:9px;border-top:1px solid var(--line)}
+.ins-actions .btn{font-size:12px;padding:8px 11px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:11px 13px}
+.stat b{font-size:20px;display:block}
+.stat span{font-size:11px;color:var(--dim)}
+.xmlbar{display:flex;gap:7px;margin-bottom:9px}
+.xmlbar .btn{font-size:12px;padding:8px 11px}
+pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;padding:12px;font:11.5px/1.55 ui-monospace,"Cascadia Code",Consolas,monospace;overflow:auto;white-space:pre;tab-size:2}
+.xt{color:#6FB3FF}.xa{color:#FFC24D}.xv{color:#5FD68B}.xp{color:var(--dim)}.xct{color:var(--tx)}
+[data-theme="light"] .xt{color:#1D6FD6}[data-theme="light"] .xa{color:#9A6700}[data-theme="light"] .xv{color:#1A7F42}
+.prob{display:flex;gap:9px;padding:11px;border-radius:9px;background:var(--sf2);border:1px solid var(--line);margin-bottom:8px;align-items:flex-start}
+.prob:active{border-color:var(--pc)}
+.prob .pd{width:8px;height:8px;border-radius:50%;background:var(--pc);flex:none;margin-top:4px}
+.prob .pm{flex:1;font-size:12.5px}
+.prob .pm small{display:block;color:var(--dim);font-size:10.5px;font-family:ui-monospace,Consolas,monospace;margin-top:2px}
+.prob.error{--pc:var(--err)}.prob.warn{--pc:var(--warn)}.prob.info{--pc:var(--info)}
+.allok{background:var(--sf2);border:1px solid var(--ok);border-radius:10px;padding:16px;text-align:center;color:var(--ok);font-weight:800}
+/* NAV */
+#mnav{display:flex;background:var(--sf);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom));z-index:30}
+#mnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;font-size:10px;font-weight:800;color:var(--dim);border-radius:9px;position:relative;min-height:50px}
+#mnav button .i{font-size:17px;line-height:1}
+#mnav button.on{color:var(--tx)}
+#mnav button.on::before{content:"";position:absolute;top:-4px;left:24%;right:24%;height:2.5px;background:var(--acc);border-radius:2px}
+#mnav .badge{position:absolute;top:2px;right:calc(50% - 24px)}
+/* SHEET */
+#sheet{position:fixed;inset:0;z-index:70}
+#sheet .scrim{position:absolute;inset:0;background:var(--scrim)}
+.sheet-card{position:absolute;left:0;right:0;bottom:0;background:var(--sf);border-radius:16px 16px 0 0;border-top:1px solid var(--line);max-height:74dvh;display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.sheet-handle{width:44px;height:4.5px;border-radius:3px;background:var(--line);margin:8px auto 4px;flex:none}
+.sheet-top{display:flex;align-items:center;justify-content:space-between;padding:4px 16px 10px;flex:none}
+.sheet-top b{font-size:15px}
+#sheetBody{overflow-y:auto;padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+/* MODAL / TOAST */
+#modalRoot{position:fixed;inset:0;z-index:80}
+#modalRoot .scrim{position:absolute;inset:0;background:var(--scrim)}
+.dialog{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(100vw - 24px);max-width:560px;max-height:82dvh;overflow:auto;background:var(--sf);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:18px}
+.dialog h3{font-size:15px;margin-bottom:13px;display:flex;align-items:center;gap:8px;padding-right:30px}
+.dialog h4{font-size:13px;margin:14px 0 8px}
+.dialog ol{margin:0 0 8px 18px;font-size:12.5px;color:var(--dim)}
+.dialog ol li{margin-bottom:5px}
+.dialog ol b{color:var(--tx)}
+.dialog .field{margin-bottom:11px}
+.dialog .dfoot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.dlg-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:8px;color:var(--dim)}
+.movelist{max-height:46dvh;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.movelist button{text-align:left;padding:11px;border-radius:8px;font-size:13.5px;background:var(--sf2);border:1px solid var(--line)}
+.movelist button:active{border-color:var(--acc)}
+.reglist{max-height:26dvh;overflow:auto;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.reglist button{padding:6px 9px;border-radius:7px;font-size:11.5px;font-family:ui-monospace,Consolas,monospace;color:var(--dim);background:var(--sf2);border:1px solid var(--line)}
+.reglist button.on{background:var(--sf3);color:var(--tx);border-color:var(--acc)}
+.regjson{max-height:34dvh;overflow:auto}
+.regnote{font-size:12px;color:var(--dim);background:var(--sf2);border-left:2px solid var(--acc);border-radius:7px;padding:9px 11px;margin-bottom:12px}
+.exptree{max-height:30dvh;overflow:auto;margin:11px 0}
+#toasts{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:94vw}
+.toast{pointer-events:auto;display:flex;gap:11px;align-items:center;background:var(--sf3);border:1px solid var(--line);border-radius:11px;padding:10px 14px;box-shadow:var(--shadow);font-size:13px;font-weight:700;max-width:94vw}
+.toast button{color:var(--acc);font-weight:800;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="home" hidden>
+  <div class="homeWrap">
+    <div class="homeHead">
+      <svg class="logo" viewBox="0 0 32 32"><path d="M16 3 29 10v12L16 29 3 22V10z" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round"/><path d="M3 10l13 7 13-7M16 17v12" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <h1>Проекты</h1><span id="homeCount"></span>
+    </div>
+    <div id="homeTools">
+      <input id="homeQ" placeholder="Поиск проекта…" data-inp="hq">
+      <select data-inp="hsort"><option value="recent">Недавние</option><option value="name">Имя</option><option value="quests">Квесты</option></select>
+      <button class="ibtn" data-act="registry" title="Реестр тегов">⚙</button>
+      <button class="ibtn" data-act="theme" title="Сменить тему">◐</button>
+      <button class="btn primary" data-act="proj-new">＋ Новый</button>
+    </div>
+    <div id="projList"></div>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header id="top">
+    <button class="ibtn" data-act="go-home" title="К проектам">◂</button>
+    <span id="projLabel">—</span>
+    <span id="saveInd">Сохранено</span>
+    <button class="ibtn" data-act="export" title="Экспорт">⇩</button>
+    <button class="ibtn" data-act="theme" title="Тема">◐</button>
+  </header>
+  <div id="stage">
+    <div class="tabpane" id="paneTree" hidden>
+      <div class="phead">
+        <div class="ptitle">Проект <span class="spacer"></span><span id="treeCount" style="text-transform:none;letter-spacing:0"></span></div>
+        <input id="treeQ" placeholder="Поиск квестов…" data-inp="tq">
+        <select data-inp="tsort" style="font-size:13px;padding:7px 9px"><option value="manual">Порядок: как в дереве</option><option value="name">Порядок: по имени</option></select>
+      </div>
+      <div class="pbody" id="treeBody"></div>
+      <div class="tree-foot">
+        <button class="btn" data-act="new-folder">＋ Папка</button>
+        <button class="btn primary" data-act="new-quest">＋ Квест</button>
+      </div>
+    </div>
+    <div class="tabpane" id="paneCanvas" hidden>
+      <div id="ctools">
+        <div class="crumb" id="crumb"></div>
+        <button class="ibtn" id="undoBtn" data-act="undo" title="Отменить">↩</button>
+        <button class="ibtn" id="redoBtn" data-act="redo" title="Повторить">↪</button>
+        <button class="btn" data-act="quest-props" style="font-size:12px;padding:8px 10px">Квест</button>
+        <button class="btn primary" data-act="add-step" style="font-size:12px;padding:8px 10px">＋ Шаг</button>
+        <div class="row" style="gap:3px">
+          <button class="ibtn" data-act="zoom-out" style="width:32px;height:32px">−</button>
+          <button class="ibtn" data-act="zoom-in" style="width:32px;height:32px">＋</button>
+        </div>
+      </div>
+      <div id="canvasScroll"><div id="canvas"></div></div>
+      <div class="selbar" id="selbar" hidden></div>
+    </div>
+    <div class="tabpane" id="paneBlocks" hidden>
+      <div class="pbody" id="palBody"></div>
+    </div>
+    <div class="tabpane" id="paneXml" hidden>
+      <div class="pbody" id="xmlBody"></div>
+    </div>
+    <div class="tabpane" id="paneCheck" hidden>
+      <div class="pbody" id="checkBody"></div>
+    </div>
+  </div>
+  <nav id="mnav">
+    <button data-act="mtab" data-tab="tree"><span class="i">🗂</span>Проект</button>
+    <button data-act="mtab" data-tab="canvas"><span class="i">🧩</span>Холст</button>
+    <button data-act="mtab" data-tab="blocks"><span class="i">＋</span>Блоки</button>
+    <button data-act="mtab" data-tab="xml"><span class="i">📄</span>XML</button>
+    <button data-act="mtab" data-tab="check"><span class="i">⚠</span>Проверка<span class="badge zero" id="probBadge">0</span></button>
+  </nav>
+</div>
+
+<div id="sheet" hidden>
+  <div class="scrim" data-act="sheet-close"></div>
+  <div class="sheet-card">
+    <div class="sheet-handle"></div>
+    <div class="sheet-top"><b id="sheetTitle">Свойства</b><button class="ibtn" data-act="sheet-close">✕</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="modalRoot" hidden></div>
+<div id="toasts"></div>
+<datalist id="dl-mob"></datalist><datalist id="dl-item"></datalist><datalist id="dl-recipe"></datalist>
+<datalist id="dl-npc"></datalist><datalist id="dl-color"></datalist><datalist id="dl-quest"></datalist><datalist id="dl-ui"></datalist>
+
+<script>
+"use strict";
+/*QF-REGISTRY-BEGIN*/
+const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
+<registry game="Cube Story" version="15.0">
+  <tag name="step" ru="Шаг" category="step" family="step" kind="c">
+    <description>Страница квеста. id — snake_case, суффикс _step. Внутри: текст, кнопки, info, авто-опции.</description>
+    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc label item recipe row image option info rewards fade condition</allowed>
+  </tag>
+  <tag name="killstep" ru="Шаблон: убийство" category="tpl" family="step" kind="c" condition="kill">
+    <description>Готовый цикл задания: intro → desc → finish + награды. Только kill, одна кнопка, без авто-опций.</description>
+    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish kill rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="collectstep" ru="Шаблон: сбор" category="tpl" family="step" kind="c" condition="collect">
+    <description>Сбор предметов (не забирает). Только collect.</description>
+    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish collect rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="removestep" ru="Шаблон: передача" category="tpl" family="step" kind="c" condition="remove">
+    <description>Сбор с изъятием предметов при сдаче. Только remove.</description>
+    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish remove rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="craftstep" ru="Шаблон: крафт" category="tpl" family="step" kind="c" condition="craft">
+    <description>Задание на крафт. Только craft.</description>
+    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish craft rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="consumestep" ru="Шаблон: поедание" category="tpl" family="step" kind="c" condition="consume">
+    <description>Съесть/скормить. Только consume.</description>
+    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish consume rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="option" ru="Опция" category="option" family="node" kind="c">
+    <description>Кнопка (to+text) или авто-опция (auto+check). Кнопок ≤4 на шаг; авто-опции без лимита, ниже кнопок.</description>
+    <attr key="to" ru="Переход (кнопка)" type="step"/>
+    <attr key="text" ru="Текст кнопки" type="text"/>
+    <attr key="auto" ru="Переход (авто)" type="step"/>
+    <attr key="check" ru="Период проверки, с" type="decimal" placeholder="0.5"/>
+    <attr key="start" ru="Задержка старта, с" type="decimal"/>
+    <allowed>kill death collect remove place breakblock craft mount consume pet speak complete existmobs click window useteleporter look walk jump journal notify reward spawn clearmobs spawnmobs start attention teleport delay</allowed>
+  </tag>
+  <tag name="intro" ru="Первый текст" category="text" family="node" kind="s" text="true">
+    <description>Текст при первом переходе на шаг. Цвет: [FF0000]…[-]. Переносы строк — прямо в тексте.</description>
+    <allowed>replace append</allowed>
+  </tag>
+  <tag name="desc" ru="Повторный текст" category="text" family="node" kind="s" text="true">
+    <description>Текст при повторных обращениях. Пустой desc нужен, если в шаге только label.</description>
+    <allowed>replace append</allowed>
+  </tag>
+  <tag name="finish" ru="Текст сдачи" category="text" family="node" kind="s" text="true">
+    <description>Текст после выполнения задания (только шаблонные шаги).</description>
+    <allowed>replace append</allowed>
+  </tag>
+  <tag name="label" ru="Label (крупный текст)" category="text" family="node" kind="s" text="true">
+    <description>Универсальный текст: диалог, журнал, HUD (location=HUD + persist). Вложенные scale/position/rotation/lerp.</description>
+    <attr key="location" ru="Размещение" type="select" options="|HUD"/>
+    <allowed>scale position rotation color persist lerp</allowed>
+  </tag>
+  <tag name="notify" ru="Уведомление" category="option" family="node" kind="s" text="true">
+    <description>Всплывающий текст сверху экрана. Только внутри опций; в info не работает.</description>
+  </tag>
+  <tag name="item" ru="Иконка предмета" category="text" family="node" kind="s">
+    <description>Иконка в диалоге/журнале. count=0 — чистая иконка без «x N».</description>
+    <attr key="name" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attr key="count" ru="Количество" type="number" default="1"/>
+  </tag>
+  <tag name="recipe" ru="Показать рецепт" category="text" family="node" kind="s">
+    <description>Рецепт из Книги. Тип верстака критичен.</description>
+    <attr key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
+    <attr key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
+  </tag>
+  <tag name="row" ru="Группировка в строку" category="text" family="node" kind="c">
+    <description>Иконки/рецепты/label в одну строку. Только диалог; в info ломает вывод.</description>
+    <allowed>item recipe label image</allowed>
+  </tag>
+  <tag name="image" ru="Спрайт" category="text" family="node" kind="s">
+    <description>Картинка из атласа. GUI: Hand, RadarArrowGreen, SqareEmpty, Button400x70; Moga: Pro.</description>
+    <attr key="atlas" ru="Атлас" type="select" options="GUI|Moga" required="true"/>
+    <attr key="sprite" ru="Спрайт" type="sprite" required="true"/>
+    <attr key="location" ru="Размещение" type="select" options="|HUD"/>
+    <allowed>scale position rotation color persist lerp</allowed>
+  </tag>
+  <tag name="info" ru="Журнал (info)" category="journal" family="node" kind="c">
+    <description>Содержимое записи в Журнале: цели (совпадай с авто-опциями!), label, иконки. Сам по себе ни на что не влияет.</description>
+    <allowed>kill death collect remove place breakblock craft mount consume pet speak complete existmobs label item recipe</allowed>
+  </tag>
+  <tag name="journal" ru="Запись в Журнал" category="journal" family="node" kind="s">
+    <description>Создаёт запись квеста в Журнале. Ставь в кнопку/авто-опцию перед началом задания.</description>
+  </tag>
+  <tag name="replace" ru="Заменить цели" category="journal" family="node" kind="c">
+    <description>Заменяет строки задания в Журнале. Внутри intro/desc/finish шаблонных шагов.</description>
+    <allowed>info</allowed>
+  </tag>
+  <tag name="append" ru="Добавить к целям" category="journal" family="node" kind="c">
+    <description>Добавляет строки к записи Журнала. Внутри intro/desc/finish.</description>
+    <allowed>info</allowed>
+  </tag>
+  <tag name="rewards" ru="Показать награды" category="reward" family="node" kind="c">
+    <description>Витрина наград: Display — «Ты получишь», Award — «Награды». В шаблонах type не указывать.</description>
+    <attr key="type" ru="Заголовок" type="select" options="Display|Award|"/>
+    <allowed>reward row</allowed>
+  </tag>
+  <tag name="reward" ru="Выдать награду" category="act" family="node" kind="s">
+    <description>Выдача внутри опции. Один reward = один тип. exp может быть отрицательным (опыт уровня, не уровни).</description>
+    <attr key="mode" ru="Тип" type="select" options="exp|item|recipe" default="exp"/>
+    <attr key="exp" ru="Опыт" type="number"/>
+    <attr key="item" ru="Предмет" type="item" list="dl-item"/>
+    <attr key="count" ru="Количество" type="number" default="1"/>
+    <attr key="recipe" ru="Рецепт" type="recipe" list="dl-recipe"/>
+    <attr key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron"/>
+  </tag>
+  <tag name="kill" ru="Убить мобов" category="cond" family="cond" kind="s">
+    <description>Счётчик убийств привязан ко всему квесту и не сбрасывается при возврате на шаг.</description>
+    <attr key="enemy" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="death" ru="Смерть игрока" category="cond" family="cond" kind="s"><description>Срабатывает при смерти игрока.</description></tag>
+  <tag name="collect" ru="Наличие предметов" category="cond" family="cond" kind="s">
+    <description>Проверяет наличие, НЕ забирает. data — номер моба для спавнеров.</description>
+    <attr key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attr key="data" ru="№ моба (спавнер)" type="number"/>
+  </tag>
+  <tag name="remove" ru="Забрать предметы" category="cond" family="cond" kind="s">
+    <description>Проверяет и забирает. В авто-опции предметы исчезают незаметно — используй шаг-прокладку с кнопкой.</description>
+    <attr key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attr key="data" ru="№ моба (спавнер)" type="number"/>
+  </tag>
+  <tag name="place" ru="Поставить блоки" category="cond" family="cond" kind="s">
+    <description>Проверяет установку блоков игроком.</description>
+    <attr key="item" ru="Блок" type="item" required="true" list="dl-item"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attr key="data" ru="№ моба" type="number"/>
+  </tag>
+  <tag name="breakblock" ru="Сломать блоки" category="cond" family="cond" kind="s">
+    <description>type=any — любой блок.</description>
+    <attr key="type" ru="Блок (или any)" type="item" required="true" list="dl-item"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="craft" ru="Скрафтить" category="cond" family="cond" kind="s">
+    <description>Проверяет крафт рецепта на верстаке.</description>
+    <attr key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
+    <attr key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="mount" ru="Оседлать существо" category="cond" family="cond" kind="s">
+    <description>Игрок оседлал питомца/босса.</description>
+    <attr key="type" ru="Существо" type="mob" required="true" list="dl-mob"/>
+  </tag>
+  <tag name="consume" ru="Съесть" category="cond" family="cond" kind="s">
+    <description>target: Player или имя питомца. В info не работает — цель опиши через label.</description>
+    <attr key="target" ru="Кто ест" type="text" required="true" placeholder="Player"/>
+    <attr key="item" ru="Еда (пусто=любая)" type="item" list="dl-item"/>
+    <attr key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="pet" ru="Уровень питомца" category="cond" family="cond" kind="s">
+    <description>Питомец достиг уровня.</description>
+    <attr key="name" ru="Питомец" type="mob" required="true" list="dl-mob"/>
+    <attr key="level" ru="Уровень" type="number" required="true"/>
+  </tag>
+  <tag name="speak" ru="Поговорить с NPC" category="cond" family="cond" kind="s">
+    <description>Фиксирует факт диалога (не открывает его). В info не отображается — добавь label.</description>
+    <attr key="npc" ru="NPC" type="npc" required="true" list="dl-npc"/>
+  </tag>
+  <tag name="complete" ru="Пройден квест/шаг" category="cond" family="cond" kind="s">
+    <description>quest+step: достижение шага чужого квеста (регистр важен!). count: только для daily. Взаимоисключающие.</description>
+    <attr key="quest" ru="Квест (title)" type="quest" list="dl-quest"/>
+    <attr key="step" ru="Шаг" type="text"/>
+    <attr key="count" ru="Прохождений (daily)" type="number"/>
+  </tag>
+  <tag name="existmobs" ru="Моб в мире" category="cond" family="cond" kind="c">
+    <description>Моб жив в прогруженных чанках. Вложи inverse для проверки отсутствия. Ставь НИЖЕ опции с kill.</description>
+    <attr key="name" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <allowed>inverse</allowed>
+  </tag>
+  <tag name="inverse" ru="Инверсия" category="cond" family="cond" kind="s"><description>Инвертирует условие existmobs.</description></tag>
+  <tag name="click" ru="Клик по UI" category="cond" family="cond" kind="s">
+    <description>Игрок нажал элемент интерфейса.</description>
+    <attr key="id" ru="Элемент UI" type="ui" required="true" list="dl-ui"/>
+  </tag>
+  <tag name="window" ru="Открыто окно" category="cond" family="cond" kind="s">
+    <description>Игрок открыл окно интерфейса.</description>
+    <attr key="id" ru="Окно" type="ui" required="true" list="dl-ui"/>
+  </tag>
+  <tag name="useteleporter" ru="Использован телепорт" category="cond" family="cond" kind="s"><description>Игрок телепортировался через Телепорт.</description></tag>
+  <tag name="look" ru="Двигал камерой" category="cond" family="cond" kind="s"><description>Проверка движения камеры. Ставь check=0.25.</description></tag>
+  <tag name="walk" ru="Перемещался" category="cond" family="cond" kind="s"><description>Проверка ходьбы. check=0.25.</description></tag>
+  <tag name="jump" ru="Прыгал" category="cond" family="cond" kind="s"><description>Проверка прыжка. check=0.25.</description></tag>
+  <tag name="condition" ru="Тип устройства" category="cond" family="node" kind="c">
+    <description>Ветка по управлению: без type — сенсор, Standalone — клава-мышь, Joystick — геймпад. Сенсорная ветка обязательна.</description>
+    <attr key="type" ru="Управление" type="select" options="|Standalone|Joystick"/>
+    <allowed>option label intro desc</allowed>
+  </tag>
+  <tag name="spawn" ru="Заспавнить моба" category="act" family="node" kind="s">
+    <description>≤3 одного типа за шаг; боссы — только 1. angry — только для нейтральных.</description>
+    <attr key="mob" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attr key="distance" ru="Дистанция (блоки)" type="number" default="5"/>
+    <attr key="angry" ru="Агрессивный" type="select" options="|true|false"/>
+  </tag>
+  <tag name="clearmobs" ru="Удалить всех мобов" category="act" family="node" kind="s"><description>Удаляет ВСЕХ мобов, включая NPC. Ставь ДО spawn в той же опции.</description></tag>
+  <tag name="spawnmobs" ru="Естественный спавн" category="act" family="node" kind="s">
+    <description>false — выключить, true — вернуть. Не забудь включить обратно в конце!</description>
+    <attr key="value" ru="Состояние" type="select" options="false|true" required="true"/>
+  </tag>
+  <tag name="start" ru="Запустить квест" category="act" family="node" kind="s">
+    <description>Мгновенно запускает квест (точный title!) с #start без подтверждения.</description>
+    <attr key="quest" ru="Квест (title)" type="quest" required="true" list="dl-quest"/>
+  </tag>
+  <tag name="attention" ru="Моргание Журнала" category="act" family="node" kind="s"><description>Иконка Журнала мигает красным.</description></tag>
+  <tag name="teleport" ru="Телепорт NPC" category="act" family="node" kind="s"><description>Удаляет текущего NPC. Эффект телепорта — только Волшебник/Алхимик.</description></tag>
+  <tag name="delay" ru="Задержка" category="act" family="node" kind="s">
+    <description>Парный тег к атрибуту start авто-опции. Значения должны совпадать.</description>
+    <attr key="sec" ru="Секунды" type="decimal" required="true"/>
+  </tag>
+  <tag name="fade" ru="Заливка экрана" category="fx" family="node" kind="c">
+    <description>Плавная заливка: start — залить, delay — держать, reverse — убрать. Срабатывает при входе на шаг.</description>
+    <attr key="start" ru="Залить за, с" type="decimal" default="3"/>
+    <attr key="delay" ru="Держать, с" type="decimal" default="1.5"/>
+    <attr key="reverse" ru="Убрать за, с" type="decimal" default="1"/>
+    <allowed>color</allowed>
+  </tag>
+  <tag name="lerp" ru="Анимация (lerp)" category="fx" family="param" kind="c">
+    <description>Интерполяция из from в to. В обоих обязательны rotation+scale+position.</description>
+    <attr key="loop" ru="Зациклить" type="select" options="true|false"/>
+    <attr key="reverse" ru="Туда-обратно" type="select" options="true|false"/>
+    <attr key="speed" ru="Скорость" type="decimal" default="2"/>
+    <attr key="start" ru="Старт через, с" type="decimal" default="0"/>
+    <attr key="wait" ru="Пауза, с" type="decimal" default="0"/>
+    <allowed>from to</allowed>
+  </tag>
+  <tag name="from" ru="Точка А" category="fx" family="param" kind="c">
+    <description>Начальные параметры. Обязательны rotation, scale, position.</description>
+    <allowed>scale position rotation color persist</allowed>
+  </tag>
+  <tag name="to" ru="Точка Б" category="fx" family="param" kind="c">
+    <description>Конечные параметры. Обязательны rotation, scale, position.</description>
+    <allowed>scale position rotation color persist</allowed>
+  </tag>
+  <tag name="scale" ru="Размер" category="fx" family="param" kind="s">
+    <description>Растяжение по X/Y. x=y — без искажений.</description>
+    <attr key="x" ru="X" type="number" required="true" default="24"/>
+    <attr key="y" ru="Y" type="number" required="true" default="24"/>
+  </tag>
+  <tag name="position" ru="Позиция" category="fx" family="param" kind="s">
+    <description>XY от центра экрана (HUD) или угла диалога. Работает с persist.</description>
+    <attr key="x" ru="X" type="number" default="0"/>
+    <attr key="y" ru="Y" type="number" default="0"/>
+  </tag>
+  <tag name="rotation" ru="Поворот" category="fx" family="param" kind="s">
+    <description>Градусы: + против часовой, − по часовой.</description>
+    <attr key="angle" ru="Угол" type="number" default="0"/>
+  </tag>
+  <tag name="color" ru="Цвет" category="fx" family="param" kind="s">
+    <description>Имя цвета или r/g/b/a от 0.0 до 1.0.</description>
+    <attr key="name" ru="Имя" type="color" list="dl-color"/>
+    <attr key="r" ru="R (0–1)" type="decimal"/><attr key="g" ru="G (0–1)" type="decimal"/>
+    <attr key="b" ru="B (0–1)" type="decimal"/><attr key="a" ru="A (0–1)" type="decimal"/>
+  </tag>
+  <tag name="persist" ru="Оставить на экране" category="fx" family="param" kind="s"><description>HUD-элемент живёт, пока игрок на этом шаге.</description></tag>
+</registry>`;
+/*QF-REGISTRY-END*/
+  <tag name="step" ru="Шаг" category="step" family="step" kind="c">
+    <description>Страница квеста. id — snake_case, суффикс _step. Внутри: текст, кнопки, info, авто-опции.</description>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc label item recipe row image option info rewards fade condition</allowed>
+  </tag>
+  <tag name="killstep" ru="Шаблон: убийство" category="tpl" family="step" kind="c" condition="kill">
+    <description>Готовый цикл задания: intro → desc → finish + награды. Только kill, одна кнопка, без авто-опций.</description>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish kill rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="collectstep" ru="Шаблон: сбор" category="tpl" family="step" kind="c" condition="collect">
+    <description>Сбор предметов (не забирает). Только collect.</description>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish collect rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="removestep" ru="Шаблон: передача" category="tpl" family="step" kind="c" condition="remove">
+    <description>Сбор с изъятием предметов при сдаче. Только remove.</description>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish remove rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="craftstep" ru="Шаблон: крафт" category="tpl" family="step" kind="c" condition="craft">
+    <description>Задание на крафт. Только craft.</description>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish craft rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="consumestep" ru="Шаблон: поедание" category="tpl" family="step" kind="c" condition="consume">
+    <description>Съесть/скормить. Только consume.</description>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
+    <allowed>intro desc finish consume rewards option item recipe row label</allowed>
+  </tag>
+  <tag name="option" ru="Опция" category="option" family="node" kind="c">
+    <description>Кнопка (to+text) или авто-опция (auto+check). Кнопок ≤4 на шаг; авто-опции без лимита, ниже кнопок.</description>
+    <attribute key="to" ru="Переход (кнопка)" type="step"/>
+    <attribute key="text" ru="Текст кнопки" type="text"/>
+    <attribute key="auto" ru="Переход (авто)" type="step"/>
+    <attribute key="check" ru="Период проверки, с" type="decimal" placeholder="0.5"/>
+    <attribute key="start" ru="Задержка старта, с" type="decimal"/>
+    <allowed>kill death collect remove place breakblock craft mount consume pet speak complete existmobs click window useteleporter look walk jump journal notify reward spawn clearmobs spawnmobs start attention teleport delay</allowed>
+  </tag>
+  <tag name="intro" ru="Первый текст" category="text" family="node" kind="s" text="true">
+    <description>Текст при первом переходе на шаг. Цвет: [FF0000]…[-]. Переносы строк — прямо в тексте.</description>
+    <allowed>replace append</allowed>
+  </tag>
+  <tag name="desc" ru="Повторный текст" category="text" family="node" kind="s" text="true">
+    <description>Текст при повторных обращениях. Пустой desc нужен, если в шаге только label.</description>
+    <allowed>replace append</allowed>
+  </tag>
+  <tag name="finish" ru="Текст сдачи" category="text" family="node" kind="s" text="true">
+    <description>Текст после выполнения задания (только шаблонные шаги).</description>
+    <allowed>replace append</allowed>
+  </tag>
+  <tag name="label" ru="Label (крупный текст)" category="text" family="node" kind="s" text="true">
+    <description>Универсальный текст: диалог, журнал, HUD (location=HUD + persist). Вложенные scale/position/rotation/lerp.</description>
+    <attribute key="location" ru="Размещение" type="select" options="|HUD"/>
+    <allowed>scale position rotation color persist lerp</allowed>
+  </tag>
+  <tag name="notify" ru="Уведомление" category="option" family="node" kind="s" text="true">
+    <description>Всплывающий текст сверху экрана. Только внутри опций; в info не работает.</description>
+  </tag>
+  <tag name="item" ru="Иконка предмета" category="text" family="node" kind="s">
+    <description>Иконка в диалоге/журнале. count=0 — чистая иконка без «x N».</description>
+    <attribute key="name" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Количество" type="number" default="1"/>
+  </tag>
+  <tag name="recipe" ru="Показать рецепт" category="text" family="node" kind="s">
+    <description>Рецепт из Книги. Тип верстака критичен.</description>
+    <attribute key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
+    <attribute key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
+  </tag>
+  <tag name="row" ru="Группировка в строку" category="text" family="node" kind="c">
+    <description>Иконки/рецепты/label в одну строку. Только диалог; в info ломает вывод.</description>
+    <allowed>item recipe label image</allowed>
+  </tag>
+  <tag name="image" ru="Спрайт" category="text" family="node" kind="s">
+    <description>Картинка из атласа. GUI: Hand, RadarArrowGreen, SqareEmpty, Button400x70; Moga: Pro.</description>
+    <attribute key="atlas" ru="Атлас" type="select" options="GUI|Moga" required="true"/>
+    <attribute key="sprite" ru="Спрайт" type="sprite" required="true"/>
+    <attribute key="location" ru="Размещение" type="select" options="|HUD"/>
+    <allowed>scale position rotation color persist lerp</allowed>
+  </tag>
+  <tag name="info" ru="Журнал (info)" category="journal" family="node" kind="c">
+    <description>Содержимое записи в Журнале: цели (совпадай с авто-опциями!), label, иконки. Сам по себе ни на что не влияет.</description>
+    <allowed>kill death collect remove place breakblock craft mount consume pet speak complete existmobs label item recipe</allowed>
+  </tag>
+  <tag name="journal" ru="Запись в Журнал" category="journal" family="node" kind="s">
+    <description>Создаёт запись квеста в Журнале. Ставь в кнопку/авто-опцию перед началом задания.</description>
+  </tag>
+  <tag name="replace" ru="Заменить цели" category="journal" family="node" kind="c">
+    <description>Заменяет строки задания в Журнале. Внутри intro/desc/finish шаблонных шагов.</description>
+    <allowed>info</allowed>
+  </tag>
+  <tag name="append" ru="Добавить к целям" category="journal" family="node" kind="c">
+    <description>Добавляет строки к записи Журнала. Внутри intro/desc/finish.</description>
+    <allowed>info</allowed>
+  </tag>
+  <tag name="rewards" ru="Показать награды" category="reward" family="node" kind="c">
+    <description>Витрина наград: Display — «Ты получишь», Award — «Награды». В шаблонах type не указывать.</description>
+    <attribute key="type" ru="Заголовок" type="select" options="Display|Award|"/>
+    <allowed>reward row</allowed>
+  </tag>
+  <tag name="reward" ru="Выдать награду" category="act" family="node" kind="s">
+    <description>Выдача внутри опции. Один reward = один тип. exp может быть отрицательным (опыт уровня, не уровни).</description>
+    <attribute key="mode" ru="Тип" type="select" options="exp|item|recipe" default="exp"/>
+    <attribute key="exp" ru="Опыт" type="number"/>
+    <attribute key="item" ru="Предмет" type="item" list="dl-item"/>
+    <attribute key="count" ru="Количество" type="number" default="1"/>
+    <attribute key="recipe" ru="Рецепт" type="recipe" list="dl-recipe"/>
+    <attribute key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron"/>
+  </tag>
+  <tag name="kill" ru="Убить мобов" category="cond" family="cond" kind="s">
+    <description>Счётчик убийств привязан ко всему квесту и не сбрасывается при возврате на шаг.</description>
+    <attribute key="enemy" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="death" ru="Смерть игрока" category="cond" family="cond" kind="s"><description>Срабатывает при смерти игрока.</description></tag>
+  <tag name="collect" ru="Наличие предметов" category="cond" family="cond" kind="s">
+    <description>Проверяет наличие, НЕ забирает. data — номер моба для спавнеров.</description>
+    <attribute key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="data" ru="№ моба (спавнер)" type="number"/>
+  </tag>
+  <tag name="remove" ru="Забрать предметы" category="cond" family="cond" kind="s">
+    <description>Проверяет и забирает. В авто-опции предметы исчезают незаметно — используй шаг-прокладку с кнопкой.</description>
+    <attribute key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="data" ru="№ моба (спавнер)" type="number"/>
+  </tag>
+  <tag name="place" ru="Поставить блоки" category="cond" family="cond" kind="s">
+    <description>Проверяет установку блоков игроком.</description>
+    <attribute key="item" ru="Блок" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="data" ru="№ моба" type="number"/>
+  </tag>
+  <tag name="breakblock" ru="Сломать блоки" category="cond" family="cond" kind="s">
+    <description>type=any — любой блок.</description>
+    <attribute key="type" ru="Блок (или any)" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="craft" ru="Скрафтить" category="cond" family="cond" kind="s">
+    <description>Проверяет крафт рецепта на верстаке.</description>
+    <attribute key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
+    <attribute key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="mount" ru="Оседлать существо" category="cond" family="cond" kind="s">
+    <description>Игрок оседлал питомца/босса.</description>
+    <attribute key="type" ru="Существо" type="mob" required="true" list="dl-mob"/>
+  </tag>
+  <tag name="consume" ru="Съесть" category="cond" family="cond" kind="s">
+    <description>target: Player или имя питомца. В info не работает — цель опиши через label.</description>
+    <attribute key="target" ru="Кто ест" type="text" required="true" placeholder="Player"/>
+    <attribute key="item" ru="Еда (пусто=любая)" type="item" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+  </tag>
+  <tag name="pet" ru="Уровень питомца" category="cond" family="cond" kind="s">
+    <description>Питомец достиг уровня.</description>
+    <attribute key="name" ru="Питомец" type="mob" required="true" list="dl-mob"/>
+    <attribute key="level" ru="Уровень" type="number" required="true"/>
+  </tag>
+  <tag name="speak" ru="Поговорить с NPC" category="cond" family="cond" kind="s">
+    <description>Фиксирует факт диалога (не открывает его). В info не отображается — добавь label.</description>
+    <attribute key="npc" ru="NPC" type="npc" required="true" list="dl-npc"/>
+  </tag>
+  <tag name="complete" ru="Пройден квест/шаг" category="cond" family="cond" kind="s">
+    <description>quest+step: достижение шага чужого квеста (регистр важен!). count: только для daily. Взаимоисключающие.</description>
+    <attribute key="quest" ru="Квест (title)" type="quest" list="dl-quest"/>
+    <attribute key="step" ru="Шаг" type="text"/>
+    <attribute key="count" ru="Прохождений (daily)" type="number"/>
+  </tag>
+  <tag name="existmobs" ru="Моб в мире" category="cond" family="cond" kind="c">
+    <description>Моб жив в прогруженных чанках. Вложи inverse для проверки отсутствия. Ставь НИЖЕ опции с kill.</description>
+    <attribute key="name" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <allowed>inverse</allowed>
+  </tag>
+  <tag name="inverse" ru="Инверсия" category="cond" family="cond" kind="s"><description>Инвертирует условие existmobs.</description></tag>
+  <tag name="click" ru="Клик по UI" category="cond" family="cond" kind="s">
+    <description>Игрок нажал элемент интерфейса.</description>
+    <attribute key="id" ru="Элемент UI" type="ui" required="true" list="dl-ui"/>
+  </tag>
+  <tag name="window" ru="Открыто окно" category="cond" family="cond" kind="s">
+    <description>Игрок открыл окно интерфейса.</description>
+    <attribute key="id" ru="Окно" type="ui" required="true" list="dl-ui"/>
+  </tag>
+  <tag name="useteleporter" ru="Использован телепорт" category="cond" family="cond" kind="s"><description>Игрок телепортировался через Телепорт.</description></tag>
+  <tag name="look" ru="Двигал камерой" category="cond" family="cond" kind="s"><description>Проверка движения камеры. Ставь check=0.25.</description></tag>
+  <tag name="walk" ru="Перемещался" category="cond" family="cond" kind="s"><description>Проверка ходьбы. check=0.25.</description></tag>
+  <tag name="jump" ru="Прыгал" category="cond" family="cond" kind="s"><description>Проверка прыжка. check=0.25.</description></tag>
+  <tag name="condition" ru="Тип устройства" category="cond" family="node" kind="c">
+    <description>Ветка по управлению: без type — сенсор, Standalone — клава-мышь, Joystick — геймпад. Сенсорная ветка обязательна.</description>
+    <attribute key="type" ru="Управление" type="select" options="|Standalone|Joystick"/>
+    <allowed>option label intro desc</allowed>
+  </tag>
+  <tag name="spawn" ru="Заспавнить моба" category="act" family="node" kind="s">
+    <description>≤3 одного типа за шаг; боссы — только 1. angry — только для нейтральных.</description>
+    <attribute key="mob" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attribute key="distance" ru="Дистанция (блоки)" type="number" default="5"/>
+    <attribute key="angry" ru="Агрессивный" type="select" options="|true|false"/>
+  </tag>
+  <tag name="clearmobs" ru="Удалить всех мобов" category="act" family="node" kind="s"><description>Удаляет ВСЕХ мобов, включая NPC. Ставь ДО spawn в той же опции.</description></tag>
+  <tag name="spawnmobs" ru="Естественный спавн" category="act" family="node" kind="s">
+    <description>false — выключить, true — вернуть. Не забудь включить обратно в конце!</description>
+    <attribute key="value" ru="Состояние" type="select" options="false|true" required="true"/>
+  </tag>
+  <tag name="start" ru="Запустить квест" category="act" family="node" kind="s">
+    <description>Мгновенно запускает квест (точный title!) с #start без подтверждения.</description>
+    <attribute key="quest" ru="Квест (title)" type="quest" required="true" list="dl-quest"/>
+  </tag>
+  <tag name="attention" ru="Моргание Журнала" category="act" family="node" kind="s"><description>Иконка Журнала мигает красным.</description></tag>
+  <tag name="teleport" ru="Телепорт NPC" category="act" family="node" kind="s"><description>Удаляет текущего NPC. Эффект телепорта — только Волшебник/Алхимик.</description></tag>
+  <tag name="delay" ru="Задержка" category="act" family="node" kind="s">
+    <description>Парный тег к атрибуту start авто-опции. Значения должны совпадать.</description>
+    <attribute key="sec" ru="Секунды" type="decimal" required="true"/>
+  </tag>
+  <tag name="fade" ru="Заливка экрана" category="fx" family="node" kind="c">
+    <description>Плавная заливка: start — залить, delay — держать, reverse — убрать. Срабатывает при входе на шаг.</description>
+    <attribute key="start" ru="Залить за, с" type="decimal" default="3"/>
+    <attribute key="delay" ru="Держать, с" type="decimal" default="1.5"/>
+    <attribute key="reverse" ru="Убрать за, с" type="decimal" default="1"/>
+    <allowed>color</allowed>
+  </tag>
+  <tag name="lerp" ru="Анимация (lerp)" category="fx" family="param" kind="c">
+    <description>Интерполяция из from в to. В обоих обязательны rotation+scale+position.</description>
+    <attribute key="loop" ru="Зациклить" type="select" options="true|false"/>
+    <attribute key="reverse" ru="Туда-обратно" type="select" options="true|false"/>
+    <attribute key="speed" ru="Скорость" type="decimal" default="2"/>
+    <attribute key="start" ru="Старт через, с" type="decimal" default="0"/>
+    <attribute key="wait" ru="Пауза, с" type="decimal" default="0"/>
+    <allowed>from to</allowed>
+  </tag>
+  <tag name="from" ru="Точка А" category="fx" family="param" kind="c">
+    <description>Начальные параметры. Обязательны rotation, scale, position.</description>
+    <allowed>scale position rotation color persist</allowed>
+  </tag>
+  <tag name="to" ru="Точка Б" category="fx" family="param" kind="c">
+    <description>Конечные параметры. Обязательны rotation, scale, position.</description>
+    <allowed>scale position rotation color persist</allowed>
+  </tag>
+  <tag name="scale" ru="Размер" category="fx" family="param" kind="s">
+    <description>Растяжение по X/Y. x=y — без искажений.</description>
+    <attribute key="x" ru="X" type="number" required="true" default="24"/>
+    <attribute key="y" ru="Y" type="number" required="true" default="24"/>
+  </tag>
+  <tag name="position" ru="Позиция" category="fx" family="param" kind="s">
+    <description>XY от центра экрана (HUD) или угла диалога. Работает с persist.</description>
+    <attribute key="x" ru="X" type="number" default="0"/>
+    <attribute key="y" ru="Y" type="number" default="0"/>
+  </tag>
+  <tag name="rotation" ru="Поворот" category="fx" family="param" kind="s">
+    <description>Градусы: + против часовой, − по часовой.</description>
+    <attribute key="angle" ru="Угол" type="number" default="0"/>
+  </tag>
+  <tag name="color" ru="Цвет" category="fx" family="param" kind="s">
+    <description>Имя цвета или r/g/b/a от 0.0 до 1.0.</description>
+    <attribute key="name" ru="Имя" type="color" list="dl-color"/>
+    <attribute key="r" ru="R (0–1)" type="decimal"/><attribute key="g" ru="G (0–1)" type="decimal"/>
+    <attribute key="b" ru="B (0–1)" type="decimal"/><attribute key="a" ru="A (0–1)" type="decimal"/>
+  </tag>
+  <tag name="persist" ru="Оставить на экране" category="fx" family="param" kind="s"><description>HUD-элемент живёт, пока игрок на этом шаге.</description></tag>
+</registry>`;
+const TAGS={};
+(function(){
+ const doc=new DOMParser().parseFromString(REGISTRY_XML,"application/xml");
+ doc.querySelectorAll("tag").forEach(t=>{
+  const g=k=>t.getAttribute(k)||"";
+  const attrs=[...t.querySelectorAll("attribute")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
+  const al=t.querySelector("allowed");
+  TAGS[g("name")]={ru:g("ru"),cat:g("category"),fam:g("family"),kind:g("kind"),text:t.getAttribute("text")==="true",condAttr:g("condition"),desc:(t.querySelector("description")?.textContent||"").trim(),attrs,allow:al?al.textContent.trim().split(/\s+/):[]};
+ });
+})();
+if(!Object.keys(TAGS).length){
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--tx);font-size:15px;font-weight:600;text-align:center;padding:24px";
+  ov.textContent="Реестр тегов не загружен. Откройте приложение через cargo tauri dev или выполните bash scripts/prepare-web.sh";
+  document.body.appendChild(ov);
+  throw new Error("QF: empty registry");
+}
+const COND=Object.keys(TAGS).filter(k=>TAGS[k].fam==="cond");
+const STEP_TAGS=Object.keys(TAGS).filter(k=>TAGS[k].fam==="step");
+const PARAM_TAGS=new Set(["scale","position","rotation","color","persist","from","to"]);
+const PARAM_INNER=new Set(["label","image","lerp","from","to","fade"]);
+const TPL_COND={};STEP_TAGS.forEach(k=>{if(TAGS[k].condAttr)TPL_COND[k]=TAGS[k].condAttr});
+const CATS={step:["Шаги","#FFAA00"],tpl:["Шаблоны","#FF7A1A"],option:["Опции","#3D8BFF"],cond:["Условия","#FF4D6D"],act:["Действия","#2FBF71"],text:["Текст и иконки","#00B8D4"],journal:["Журнал","#A855F7"],reward:["Награды","#FFD500"],fx:["Эффекты и HUD","#E452C8"]};
+const TINT={
+ step:"#FFAA00",
+ killstep:"#FF7A1A",collectstep:"#FF8C2B",removestep:"#F0640F",craftstep:"#FF9838",consumestep:"#E86F1F",
+ notify:"#2E7CE6",
+ kill:"#FF4D6D",death:"#E63E5C",collect:"#FF6B71",remove:"#F0435F",place:"#FF5C86",breakblock:"#E85570",craft:"#FF7059",mount:"#F65E86",consume:"#FF8A70",pet:"#F2557D",speak:"#E94F8A",complete:"#FF6595",existmobs:"#D94A66",inverse:"#C94058",click:"#FF7A9A",window:"#E85C7A",useteleporter:"#F0688C",look:"#FF5F74",walk:"#EF5470",jump:"#FF6E82",condition:"#D9556F",
+ spawn:"#26B36A",clearmobs:"#37C97E",spawnmobs:"#1FA85F",start:"#45D08C",attention:"#29BB74",teleport:"#1E9E58",delay:"#3AD189",reward:"#2FBF71",
+ intro:"#00D9A6",desc:"#00B8D4",finish:"#009FC2",label:"#1FC4DE",row:"#0AA9C6",image:"#12B7D2",
+ info:"#A855F7",journal:"#9333EA",replace:"#B06AF5",append:"#9D4EDD",
+ rewards:"#FFD500",
+ fade:"#E452C8",lerp:"#D648C0",from:"#EE6AD2",to:"#C93FB4",scale:"#F05ED0",position:"#DA4AC4",rotation:"#E968CE",color:"#CF44BC",persist:"#F277D6"
+};
+const tagColor=t=>TINT[t]||catInfo(TAGS[t].cat)[1];
+function catInfo(cat){
+if(CATS[cat])return CATS[cat];
+let h=0;for(let i=0;i<cat.length;i++)h=(h*31+cat.charCodeAt(i))&0x7fffffff;
+return[cat,"hsl("+(h%360)+" 70% 55%)"];
+}
+function buildPalette(){
+ const P=[];
+ for(const cat of Object.keys(CATS)){
+ for(const[name,d]of Object.entries(TAGS)){
+ if(d.cat!==cat)continue;
+ if(d.fam==="step"){
+ if(!d.condAttr){
+ P.push({tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+ P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}});
+ P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}});
+ }else{
+ P.push({tag:name,ru:d.ru,preset:{attrs:{id:"new_"+name},kids:[["intro",{},"Задание…"],["desc",{},"Ещё не выполнено…"],["finish",{},"Отлично!"],["__cond",{}],["__rewards",{}],["option",{to:"#end",text:"Ок"}]]}});
+ }
+ continue;
+ }
+ if(name==="option"){
+ P.push({tag:"option",ru:"Кнопка",preset:{attrs:{to:"#close",text:"Ок"}}});
+ P.push({tag:"option",ru:"Авто-опция",preset:{attrs:{auto:"",check:"0.5"}}});
+ continue;
+ }
+ if(name==="rewards"){P.push({tag:name,preset:{attrs:{type:"Display"}}});continue}
+ if(name==="reward"){P.push({tag:name,preset:{attrs:{mode:"exp",exp:"100"}}});continue}
+ P.push({tag:name});
+ }
+ return P;
+}
+const PALETTE=buildPalette();
+ {tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}},
+ {tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}},
+ {tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}},
+ ...Object.keys(TPL_COND).map(t=>({tag:t,ru:TAGS[t].ru,preset:{attrs:{id:"new_"+t},kids:[["intro",{},"Задание…"],["desc",{},"Ещё не выполнено…"],["finish",{},"Отлично!"],["__cond",{}],["__rewards",{}],["option",{to:"#end",text:"Ок"}]]}})),
+ {tag:"option",ru:"Кнопка",preset:{attrs:{to:"#close",text:"Ок"}}},
+ {tag:"option",ru:"Авто-опция",preset:{attrs:{auto:"",check:"0.5"}}},
+ {tag:"notify"},{tag:"journal"},
+ ...["kill","collect","remove","place","breakblock","craft","consume","pet","mount","death","speak","complete","existmobs","click","window","useteleporter","look","walk","jump"].map(t=>({tag:t})),
+ {tag:"inverse"},{tag:"condition"},
+ ...["spawn","clearmobs","spawnmobs","start","attention","teleport","delay"].map(t=>({tag:t})),
+ ...["intro","desc","finish","label","item","recipe","row","image"].map(t=>({tag:t})),
+ {tag:"info"},{tag:"replace"},{tag:"append"},
+ {tag:"rewards",preset:{attrs:{type:"Display"}}},{tag:"reward",preset:{attrs:{mode:"exp",exp:"100"}}},
+ ...["fade","lerp","from","to","scale","position","rotation","color","persist"].map(t=>({tag:t}))
+];
+/*QF-DATA-BEGIN*/
+const ITEMS=["Car", "Diver Suit", "Anemone", "Shark", "Shark Fin", "Angel Wings", "Angelic Swords", "Unobtainium", "GiantSpider", "Watermelon", "Ashkore", "Birch Bark", "Birch Fence Gate", "Birch Plank", "Birch Vertical", "Birch Half", "Birch Triangle", "Birch Leaves", "Birch Stairs", "Birch Fence", "Concrete", "Ticket", "Grace", "Coloring Block", "Skulls Block", "Swamp", "SwampGolem", "Swamp Stone", "Swamp Spawner", "Big Liana", "Battle Axe", "Goblin Armor", "Dragon Armor", "Paving Stone", "Bottle Empty Note", "Bottle Poi Note", "Bottle son Note", "Bucket", "Great Sword", "Ventilation Left", "Ventilation Right", "Craft Table", "Sentinel's Branch", "Explosive Arrow", "water", "Sea Grass", "Air Ring", "Fence Gate", "Wax", "Wrench", "Generator", "Epic Sword", "Epic Shield", "Hydra", "Aragog Eye", "Blue Flower", "Red Leaves", "Gramophone", "Granite", "Gravity Boots", "Graviton", "Mushroom", "Mushroom Trunk", "Sponge", "Gulper", "DumboOctopus", "Motion Sensor", "Light Sensor", "Metal Lattice Door", "Engine", "Bark", "Wood Door", "Wood Window", "Wood Piston", "Diamond", "TNT", "Diode", "Long Sword", "Warrior Armor", "Plank", "Wood Vertical", "Wood Half", "Wood Triangle", "Dragon Heart", "Antique Window", "Forgotten Stone Antique", "Antique Spawner", "Oak Leaves", "Baby Ashkore Soul", "Vairmut Soul", "Alien Dog Soul", "Daithir Soul", "Dragon Soul", "Cat Soul", "Xordaraxus Soul", "Mati Soul", "Onyx Soul", "Spider Soul", "Rainbow Basilisk Soul", "Dog Soul", "Eldriar Soul", "Dunkleosteus", "Devil Rock", "Food", "Fried Shark", "Fried StarFish", "Fried ClownFish", "Fried LionFish", "Fried TriggerFish", "Fried GruntFish", "Fried Purplefish", "Fried Meat", "Fried Gulper", "Fried DumboOctopus", "Fried Dunkleosteus", "Fried Squid", "Fried Urchin", "Fried Fangtooth", "Fried Stingray", "Iron Dig", "Iron Shovel", "Iron Ore", "Iron Block", "Metal Fence", "Iron Hammer", "Iron Bar", "Iron Axe", "Metal Fence Gate", "Iron Vertical", "Iron Half", "Iron Triangle", "Yellow Dye", "Yellow Coral", "Railway Dead End", "Liquid Fog", "Fence", "Clear Planks Fence", "Forgotten Grass", "Forgotten Bushes", "Forgotten Leaves", "Forgotten Stone", "Record Abyss", "Record Arpeggio", "Record Aragog", "Record Ashkore", "Record Atmosphere", "Record Atmosphere Piano", "Record Begin", "Record Boss Fight", "Record Desrtino", "Record Dragon Lord", "Record Epic", "Record Guitar Accords", "Record Haven", "Record Mati", "Record Menu Theme", "Record Miracles", "Record Mistery", "Record New Forest", "Record Ocean Ripples", "Record Phoenix", "Record Pip Orquesta", "Record Pirates - Ending", "Record Pirates - Silent Sea", "Record Siren", "Record Solar", "Record Space Mushrooms", "Record Swamp Golem", "Record Tradiore - 8bit", "Record Tradiore - Indie", "Record Tradiore - Ragga", "Record Tradiore - Ray of sunset", "Record Tradiore - Serenity", "Record Tradiore - Space 80s", "Record Tradiore - Thoughts", "Record Tradiore - Walpurgis Night", "Record Vanity", "Record Wonderland", "Note Poi", "Note son", "Note With Symbols", "Jungle Bush Green", "Green Coral", "Health Potion", "Mana Potion", "Seed", "Gold Coin", "Gold Ore", "Gold Block", "Gold Fence", "Gold Bar", "Gold Vertical", "Gold Half", "Gold Triangle", "Megalodon Tooth", "Crystal Block Green", "Emerald Dragon Armor", "Green Fluorite", "Alien Fish Rod", "Alien Shield", "Pan Tool", "Cactus", "Clear Planks Fence Gate", "Squid", "Stone", "Stone Vertical", "Stone Half", "Stone Triangle", "Dig", "Stone Stairs", "Stone Fence", "Miner Helmet", "Goblin PickAxe", "Bricks", "Bricks Vertical", "Bricks Half", "Bricks Triangle", "Brick Fence", "Brick Stairs", "Acid", "Acid Grass", "Brush", "Klorium", "Book Shelf", "Carpet", "Carpet Vertical", "Carpet Half", "Coco Bean", "Wheel", "Pillar", "Pillar Top", "Pillar Bottom", "Ring", "Dragon Ring", "Kombu", "Computer", "Viking Boat", "Short Sword", "Space Bark", "Space Leafs", "Space Grass", "Space Dirt", "Space Flower", "Bone", "Bones Shield", "Cauldron", "Dye", "Dye From Yellow", "Dye From Red", "Dye From Blue", "Red Dragon Armor", "Red Dye", "Red Flower", "Cryptonite", "Crystal Sword", "Bed", "Vehicle", "CarBody", "Rose Bush", "Lava", "Kelp", "Flippers", "Ice", "Frozen Coral", "Ice Axe", "Ladder", "Liana", "Leaves", "Baobab Leaves", "Jungle Leaves", "Jungle Bush Leaves", "Sakura Leaves", "Elevator", "Soul Catcher", "Boat", "Shovel", "HorseSkin", "Bow", "Moon Sand", "TrapDoor", "Magic Arrow", "Magic Scroll", "Magic Orb", "Life Magic", "Fire Magic", "Tentackle Magic", "Magic", "Spikes Magic", "Dead Bark", "Metal Door", "Metal Ladder", "Metal Tile", "Metal Trap Door", "Meteorite Ore", "Mech Leg Left", "Mech Leg Right", "Mech Pet", "Sword", "Phoenix Swords", "Mystical Block", "Mistic Ring", "Hammer", "StarFish", "Urchin", "Hoe", "Moss", "My Precious", "Marble Vertical", "Marble Half", "Marble Triangle", "Marble Block", "Marble Fence", "Marble Stairs", "Accordion Music Box", "Drum Music Box", "Guitar Music Box", "Piano Music Box", "Multitool", "Replicon", "Meat", "Anvil", "Clock", "Wall Torch", "Sky Leaves", "Christmas Tree", "Clouds", "SheepSkin", "Fire Arrow", "Fire Essence", "Fire Axe", "Fire", "Spirit Necklace", "Necklace Of Life", "Window", "Autumn Leaves", "Sunshard", "Poisoned Arrow", "Hunting Knife", "Stick", "Palm Bark", "Palm Fence Gate", "Palm Plank", "Palm Vertical", "Palm Half", "Palm Triangle", "Palm Leaves", "Palm Stairs", "Palm Fence", "Spider Web", "Spider Fang", "Raven Wing", "Phoenix Wing", "Sand", "Sand Clock", "Sand Stone", "Furnace", "Peony Flower", "Gun", "Letter", "Flame of the Cosmic Forge", "DragonLord", "Cheat Diamond", "GunPowder", "Piston", "Fire Staff", "Nature Staff", "Tentackle Staff", "Spikes Staff", "Dark Staff", "Lost Bark", "Lost Leaves", "Dirt", "Bait", "Wires", "Simple Wood Door", "Springs", "Straight Grass", "Mashine Gun", "Mashine Gun Bullet", "Bullet", "Desert Bush", "Cannon", "Wheat", "Radar", "Rockets", "Rocket Launcher", "Goblin Rocket Launcher", "World Breaker", "JetPack", "Relay Sensor", "Rails", "Replicator", "Rose Flower", "Rose Flowers", "Shirt", "Crystal Block Red", "Red Crystals", "ClownFish", "LionFish", "TriggerFish", "GruntFish", "Storage Row", "Fangtooth", "Acacia Plant", "Baobab Plant", "Birch Plant", "Jungle Tree Plant", "Oak Tree Plant", "Spruce Plant", "Cactus Plant", "Jungle Bush Plant", "Palm Plant", "Sequoia Tree Plant", "Pine Plant", "Poplar Plant", "Apple Tree Plant", "Airplane", "Boots", "Warrior Boots", "Dragon Boots", "Crystal Block Blue", "Blue Crystals", "Skill Reset", "Candle", "Glowing Grass", "Skill Reset Scroll", "Saddle", "Wheat Seed", "Sulphure Ore", "Blue Dragon Armor", "Blue Dye", "Stingray", "Space Suit", "Skeletone Helmet", "Snow", "Snowman", "Snow Leaves", "Pine Leaves", "Animal Spawner", "Monster Spawner", "Desert Bird Spawner", "Duck Spawner", "Old Dragon Armor", "Old Stone Fence", "Forgotten Stone Old", "Old Stone Vertical", "Old Stone Half", "Old Stone Triangle", "Old Stone Stairs", "Static Water", "Static Lava", "Static Swamp", "Glass", "Table", "Arrow", "Teleportation Arrow", "Chair", "Clear Planks Stairs", "Stair", "Chest", "Shark Fin Soup", "Sign", "Timer Sensor", "Creative Anemone", "Creative Kelp", "Creative Kombu", "Creative Enhalus", "Teleport", "DarkBoss", "Locomotive", "TRex", "Fuel", "Poplar Leaves", "Axe", "Dark Axe", "Grass", "Jungle Grass", "Trident", "Electric Pipe", "Pumpkin", "Pumpkin Head", "Heavy Metal Swords", "Coal", "Coal Ore", "Fish Rod", "Paraffin", "Drill", "Wheat Crop", "Hand Torch", "Fireworks", "Purplefish", "Torch", "Bread", "Lilia Flower", "Blooming Grass", "Jungle Flower", "Chain", "Dragonscale", "Skull", "Crystal Block Black", "Note Empty", "Clear Plank", "Clear Planks Vertical", "Clear Planks Half", "Clear Planks Triangle", "Clear Stone", "Miracle Stone", "Neck", "Shiva", "BoarSkin", "Deerskin", "Goblin Helmet", "Dragon Helmet", "Hat", "Pants", "Warrior Pants", "Goblin Pants", "Dragon Pants", "Dragon Shield", "Phoenix Shield", "Saw Shield", "Electrite", "Electric Torch", "Elf Column", "Elf Bricks", "Elf Brick Fence", "Enhalus", "Energy", "Apple", "Spider Venom", "Dragon Egg", "Amber", "Amber From Bricks", "Amber Armor", "Amber Bricks", "Amber Boots", "Amber Pants", "Amber Helmet"];
+const MOBS=["BabyHorse", "Horse", "SmallWorm", "MediumWorm", "BigWorm", "Striker", "SkeletonNormal", "SkeletonFresh", "SkeletonDark", "SkeletonMage", "SmallHugo", "BigHugo", "BabyGoblin", "MrGoblin", "DarkBoss", "Spider", "GiantSpider", "SnowWorm", "SnowBigWorm", "DarkWorm", "DarkBigWorm", "Lizard", "DuckF", "DuckM", "Shark", "Megalodon", "Bird", "Werewoolf", "WerewoolfBlack", "Jackelope", "FeralPig", "TriggerFish", "GruntFish", "ClownFish", "Dolphin", "LionFish", "Otter", "Squid", "Starfish", "Stingray", "Turtle", "Urchin", "Yeti", "Viking", "Barlog", "TRex", "Hydra", "Snake", "Dragon", "DragonBug", "DragonBat", "Basilisk", "Squirrel", "Eagle", "Chupacabra", "BobCat", "Pig", "WhiteSheep", "BlackSheep", "ColoredSheep", "IceElemental", "SourceOfLife", "ShadowHunter", "Warrior", "FemaleWarrior", "IceDragon", "Cow", "Bull", "Tiger", "Panther", "Raven", "WhiteRaven", "BearGrizzly", "BearPolar", "Bear", "BabyBearGrizzly", "BabyBearPolar", "BabyBear", "Chicken", "Rooster", "Deer", "BabyDeer", "MissDeer", "JungleBat", "SwampSnake", "GoblinWarrior", "ForgottenGoblin", "Ashkore", "Visitors", "Tentaclon", "PoisonDartFrog", "Shiva", "Wizard", "DragonLord", "Mati", "Jellyfish", "Manowar", "DumboOctopus", "Dunkleosteus", "Fangtooth", "Gulper", "Purplefish", "Tylosaurus", "Liopleurodon", "Dagi", "SwampGolem", "Phoenix", "Rucal", "Mech", "Bulm", "Umhi", "Dreamcat", "Screl", "Fuza", "PeasantMale", "PeasantFemale"];
+const NPC=[["Yeti", "Южный Йети"], ["Wizard", "Волшебник"], ["Warrior", "Аарон"], ["Viking", "Тед"], ["SourceOfLife", "Источник Жизни"], ["SkeletonNormal", "Болтливый Скелет"], ["ShadowHunter", "Алхимик"], ["MalePeasant", "Крестьянин (мужчина)"], ["FemalePeasant", "Крестьянка (женщина)"], ["MrGoblin", "Мистер Гоблин Синий"], ["ForgottenGoblin", "Гоблин-Ангел"], ["FemaleWarrior", "Паула"], ["BigHugo", "Большой Хьго"], ["Fuza", "Фуза"]];
+const RECIPES=["Acacia Plant", "Accordion Music Box", "Acid", "Air Ring", "Airplane", "Alien Dog Soul", "Alien Fish Rod", "Alien Shield", "Amber", "Amber Armor", "Amber Boots", "Amber Bricks", "Amber From Bricks", "Amber Helmet", "Amber Pants", "Angelic Swords", "Antique Window", "Anvil", "Apple Tree Plant", "Arrow", "Ashkore", "Axe", "Baby Ashkore Soul", "Bait", "Baobab Plant", "Battle Axe", "Bed", "Big Liana", "Birch Fence", "Birch Fence Gate", "Birch Half", "Birch Plank", "Birch Plant", "Birch Stairs", "Birch Triangle", "Birch Vertical", "Blue Crystals", "Blue Dragon Armor", "Blue Dye", "Boat", "Bones Shield", "Book Shelf", "Bread", "Brick Fence", "Brick Stairs", "Bricks", "Bricks Half", "Bricks Triangle", "Bricks Vertical", "Brush", "Bucket", "Bullet", "Cactus Plant", "Candle", "Cannon", "Car", "CarBody", "Carpet", "Carpet Half", "Carpet Vertical", "Cat Soul", "Cauldron", "Chain", "Chair", "Christmas Tree", "Clear Plank", "Clear Planks Fence", "Clear Planks Fence Gate", "Clear Planks Half", "Clear Planks Stairs", "Clear Planks Triangle", "Clear Planks Vertical", "Clear Stone", "Clock", "Clouds", "Coal Ore", "Coloring Block", "Computer", "Concrete", "Craft Table", "Crystal Block Black", "Crystal Block Blue", "Crystal Block Green", "Crystal Block Red", "Crystal Sword", "Daithir Soul", "Dark Axe", "DarkBoss", "Devil Bricks", "Dig", "Diode", "Diver Suit", "Dog Soul", "Dragon Armor", "Dragon Boots", "Dragon Helmet", "Dragon Pants", "Dragon Shield", "Dragon Soul", "DragonLord", "Drill", "Drum Music Box", "Dye", "DyeFromBlue", "DyeFromRed", "DyeFromYellow", "Eldriar Soul", "Electric Pipe", "Electric Torch", "Elevator", "Emerald Dragon Armor", "Engine", "Epic Shield", "Epic Sword", "Explosive Arrow", "Fence", "Fence Gate", "Fire Arrow", "Fire Axe", "Fire Magic", "Fireworks", "Fish Rod", "Flippers", "Forgotten Stone", "Forgotten Stone Antique", "Forgotten Stone Old", "Fried ClownFish", "Fried DumboOctopus", "Fried Dunkleosteus", "Fried Fangtooth", "Fried GruntFish", "Fried Gulper", "Fried LionFish", "Fried Meat", "Fried Purplefish", "Fried Shark", "Fried Squid", "Fried StarFish", "Fried Stingray", "Fried TriggerFish", "Fried Urchin", "Fuel", "Furnace", "Generator", "Glass", "Goblin Armor", "Goblin Helmet", "Goblin Pants", "Goblin PickAxe", "Goblin Rocket Launcher", "Gold Bar", "Gold Block", "Gold Coin", "Gold Fence", "Gold Half", "Gold Ore", "Gold Triangle", "Gold Vertical", "Gramophone", "Gravity Boots", "Great Sword", "Green Fluorite", "Guitar Music Box", "Gun", "GunPowder", "Hammer", "Hand Torch", "Health Potion", "Heavy Metal Swords", "Hoe", "Hunting Knife", "Ice Axe", "Ice Bricks", "Iron Axe", "Iron Bar", "Iron Block", "Iron Dig", "Iron Half", "Iron Hammer", "Iron Shovel", "Iron Triangle", "Iron Vertical", "JetPack", "Jungle Bush Plant", "Jungle Tree Plant", "Klorium Ore", "Ladder", "Lava", "Liana", "Life Magic", "Light Sensor", "Liquid Fog", "Locomotive", "Long Sword", "Magic", "Magic Arrow", "Magic Orb", "Magic Scroll", "Mana Potion", "Marble Fence", "Marble Half", "Marble Stairs", "Marble Triangle", "Marble Vertical", "Mashine Gun", "Mashine Gun Bullet", "Mati Soul", "Mech Leg Left", "Mech Leg Right", "Mech Pet", "Metal Door", "Metal Fence", "Metal Fence Gate", "Metal Ladder", "Metal Lattice Door", "Metal Tile", "Metal Trap Door", "Meteorite Ore", "Minecart", "Miner Helmet", "Miracle Stone", "Mistic Ring", "Motion Sensor", "Multitool", "My Precious", "Necklace Of Life", "Note Empty", "Note Empty Iron", "Note Poi", "Note Poi Iron", "Note With Symbols", "Note son", "Note son Iron", "Oak Tree Plant", "Old Dragon Armor", "Old Stone Fence", "Old Stone Half", "Old Stone Stairs", "Old Stone Triangle", "Old Stone Vertical", "Onyx Soul", "Palm Fence", "Palm Fence Gate", "Palm Half", "Palm Plank", "Palm Plant", "Palm Stairs", "Palm Triangle", "Palm Vertical", "Pan Tool", "Pet Space Suit", "Phoenix Shield", "Phoenix Swords", "Piano Music Box", "Pillar", "Pillar Bottom", "Pillar Top", "Pine Plant", "Piston", "Plank", "Poisoned Arrow", "Poplar Plant", "Pumpkin Head", "Radar", "Rails", "Rainbow Basilisk Soul", "Red Crystals", "Red Dragon Armor", "Red Dye", "Relay Controller", "Relay Sensor", "Remote Sensor", "Replicator", "Rocket Launcher", "Rockets", "Rose Bush", "Rose Flowers", "Saddle", "Safebox", "Sand Clock", "Sand Stone", "Saw Shield", "Sentinel's Branch", "Sequoia Tree Plant", "Shark Fin Soup", "Short Sword", "Shovel", "Sign", "Simple Wood Door", "Skeletone Helmet", "Skull", "Skulls Block", "Soul Catcher", "Space Suit", "Spikes Magic", "Spirit Necklace", "Sponge", "Springs", "Spruce Plant", "Stair", "Stick", "Stone Fence", "Stone Half", "Stone Stairs", "Stone Triangle", "Stone Vertical", "Sulphure Ore", "Sunshard", "Sunshard Paula", "Sunshard Wizard", "Swamp", "Swamp Stone", "Sword", "TNT", "TRex", "Table", "Teleportation Arrow", "Teleporter", "Tentackle Magic", "Timer Sensor", "Torch", "TrapDoor", "Trident", "Unobtainium Bar", "Vairmut Soul", "Variable Resistor", "Ventilation Left", "Ventilation Right", "Viking Boat", "Wall Torch", "Warrior Armor", "Warrior Boots", "Warrior Pants", "Wax", "Wheat Seed", "Wheel", "Window", "Wood Door", "Wood Half", "Wood Piston", "Wood Triangle", "Wood Vertical", "Wood Window", "World Breaker", "Wrench", "Xordaraxus Soul", "Yellow Dye", "water"];
+const COLORS=[];
+const SPRITES={};
+const UIIDS=[];
+/*QF-DATA-END*/
+const SYS_STEPS=["#close","#undef","#start","#end","#end_dark_side"];
+const PRESET_HEX=["#FFFFFF","#000000","#FF0000","#00FF00","#0000FF","#FFFF00","#FFAA00","#00FFFF","#FF00FF","#AA00FF","#FF66CC","#AAAAAA"];
+const npcRu=k=>{const f=NPC.find(x=>x[0]===k);return f?f[1]:k};
+const plural=(n,a,b,c)=>{const m=n%100;if(m>10&&m<20)return c;const k=n%10;return k===1?a:k>1&&k<5?b:c};
+const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
+function hexToHsv(hex){const m=hex.replace("#","");const r=parseInt(m.slice(0,2),16)/255,g=parseInt(m.slice(2,4),16)/255,b=parseInt(m.slice(4,6),16)/255;
+ const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+ if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360}
+ return{h,s:mx?d/mx:0,v:mx}}
+function hsvToHex(o){const{h,s,v}=o;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;
+ if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
+ const to=n=>Math.round((n+m)*255).toString(16).padStart(2,"0");return("#"+to(r)+to(g)+to(b)).toUpperCase()}
+/* ══════════ STATE ══════════ */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let _u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const escA=s=>esc(s).replace(/"/g,"&quot;");
+const paintText=s=>esc(s).replace(/\[([0-9a-fA-F]{6})\]([\s\S]*?)\[-\]/g,(m,c,t)=>`<span style="color:#${c}">${t}</span>`).replace(/\[-\]/g,"");
+const clone=o=>JSON.parse(JSON.stringify(o));
+const B=(tag,attrs={},children=[],text="")=>({id:uid(),tag,attrs,children,text});
+const F=(name,children=[])=>({id:uid(),type:"folder",name,children});
+const Q=(file,title,npc,steps,x={})=>Object.assign({id:uid(),type:"quest",file,title,npc,daily:false,gate:null,steps},x);
+const LS="questforge_v5";
+let S,view="home",undoStack=[],redoStack=[],sel=null,confirmFn=null,promptFn=null,toastN=0,saveT=null,lastDeleted=null,renameQ=null,cpDrag=null;
+let touchDrag=null,tdTimer=null,suppressClick=false;
+const ui={mtab:"canvas",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],sheet:false,regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false};
+function seed(){
+ const q1=Q("MyQuest.xml","Основной Квест","Wizard",[
+  B("step",{id:"#start"},[B("intro",{},[],"Привет, [FFAA00]как дела[-]?"),B("desc",{},[],"[FFAA00]Рад[-] тебя снова видеть! Как дела?"),B("option",{to:"bad_mood_step",text:"[FF0000]Плохо[-]"}),B("option",{to:"good_mood_step",text:"[00FF00]Норм[-]"},[B("journal")])]),
+  B("step",{id:"good_mood_step"},[B("intro",{},[],"Это хорошо, что хорошо.\nУ меня есть одно плёвое заданьеце для тебя. Готов ли его выполнить?"),B("desc",{},[],"Снова ты?\nМоё предложение всё ещё актуально. Готов приступить?"),B("option",{to:"spider_hunt_step",text:"Да"},[B("journal")]),B("option",{to:"#start",text:"Назад"})]),
+  B("step",{id:"spider_hunt_step"},[
+   B("desc",{},[],"Хорошо. Попробуй убить парочку пауков для разминки. Также принеси мне яблочко, а то я уж больно проголодался"),
+   B("item",{name:"Apple",count:"1"}),B("option",{to:"#close",text:"Ок"}),
+   B("rewards",{type:"Display"},[B("reward",{mode:"exp",exp:"300"}),B("row",{},[B("reward",{mode:"item",item:"Axe",count:"5"}),B("reward",{mode:"recipe",recipe:"Sunshard Paula",type:"Table"})])]),
+   B("label",{location:"HUD"},[B("persist"),B("position",{x:"-200",y:"-300"}),B("scale",{x:"24",y:"24"})],"[FFAA00]Цель:[-] 2 паука и яблоко"),
+   B("info",{},[B("kill",{enemy:"Spider",count:"2"}),B("collect",{item:"Apple",count:"1"}),B("label",{},[],"Яблоко: "),B("item",{name:"Apple",count:"1"})]),
+   B("option",{auto:"after_hunt_step",check:"0.5"},[B("kill",{enemy:"Spider",count:"2"}),B("collect",{item:"Apple",count:"1"}),B("notify",{},[],"[00FF00]Задание выполнено![-]\nВернись к Волшебнику!")])]),
+  B("step",{id:"after_hunt_step"},[B("desc",{},[],"Отлично! Ты справился"),B("option",{to:"spider_hunt_step",text:"Уйти"}),B("option",{to:"go_to_warrior_step",text:"Ок"},[B("remove",{item:"Apple",count:"1"}),B("reward",{mode:"exp",exp:"300"}),B("reward",{mode:"item",item:"Axe",count:"5"}),B("reward",{mode:"recipe",recipe:"Sunshard Paula",type:"Table"})]),B("info",{},[B("label",{},[],"Вернись к Волшебнику и скажи, что ты убил всех пауков")])]),
+  B("step",{id:"go_to_warrior_step"},[B("desc",{},[],"На этом пока что всё. Сходи к Аарону, может быть, у него есть что-то для тебя"),B("option",{to:"#close",text:"Ок"}),B("info",{},[B("label",{},[],"Выполни поручение от Аарона")]),B("option",{auto:"return_from_warrior_step"},[B("complete",{quest:"Маленькая Проблемка",step:"after_aragog_step"})])]),
+  B("step",{id:"return_from_warrior_step"},[B("desc",{},[],"Аарон сказал, ты отлично справился! Держи награду, Наездник Дракона."),B("option",{to:"#end",text:"Спасибо"},[B("reward",{mode:"exp",exp:"200"})])]),
+  B("step",{id:"bad_mood_step"},[B("intro",{},[],"Очень жаль! Крепись там"),B("desc",{},[],"Понимаю, что тебе сейчас не хорошо, крепись там!"),B("option",{to:"brew_health_potion_step",text:":("},[B("journal")]),B("option",{to:"#start",text:"Назад"})]),
+  B("step",{id:"brew_health_potion_step"},[B("desc",{},[],"Могу предложить тебе сварить Зелье Здоровья. Это должно помочь поднять тебе настроение."),B("label",{},[],"Вот рецепт:"),B("recipe",{name:"Health Potion",type:"Cauldron"}),B("row",{},[B("label",{},[],"Скрафти Котел"),B("item",{name:"Cauldron",count:"0"}),B("label",{},[],"и помести:")]),B("row",{},[B("item",{name:"Lilia Flower",count:"1"}),B("item",{name:"water",count:"1"}),B("item",{name:"Energy",count:"1"})]),B("info",{},[B("label",{},[],"Свари Зелье Здоровья по рецепту. После приготовления подойди к Волшебнику!")]),B("option",{auto:"drink_potion_step"},[B("collect",{item:"Health Potion",count:"1"})])]),
+  B("consumestep",{id:"drink_potion_step"},[B("intro",{},[],"Теперь выпей это Зелье! Тебе сразу же полегчает"),B("desc",{},[],"Давай пей. Чего ты ждёшь?"),B("finish",{},[],"Вот видишь. Я прямо вижу, как ты стал здоровее выглядеть!"),B("consume",{target:"Player",item:"Health Potion",count:"1"}),B("rewards",{},[B("reward",{mode:"exp",exp:"50"})]),B("option",{to:"#end_dark_side",text:"Ок"})]),
+  B("step",{id:"#end"},[B("desc",{},[],"Прощай, Наездник Дракона! Рад был повидаться"),B("option",{to:"#close",text:"Пока"})]),
+  B("step",{id:"#end_dark_side"},[B("desc",{},[],"Пока, Наездник Дракона. Был рад повидаться!"),B("option",{to:"#close",text:". . ."})])
+ ]);
+ const q2=Q("WarriorFirstQuest.xml","Маленькая Проблемка","Warrior",[
+  B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона. Полагаю, тебя послал Волшебник. Чтож, у меня есть для тебя небольшое заданьеце"),B("option",{to:"small_problem_step",text:"?"},[B("journal")])]),
+  B("step",{id:"small_problem_step"},[B("desc",{},[],"Говорят, на дне земных провалов растут самые вкусные яблочки. Но там сидит огромный паук — [FF0000]Арагог[-]. Я даже мелких паучков страшусь! Поможешь?"),B("rewards",{type:"Display"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("option",{to:"before_aragog_step",text:"Да"})]),
+  B("step",{id:"before_aragog_step"},[B("desc",{},[]),B("label",{},[],"[FF0000]А-А-А-А! ОН УЖЕ ЗДЕСЬ![-]\nКто не спрятался — я не виноват!"),B("option",{to:"battle_aragog_step",text:"!!!"})]),
+  B("step",{id:"battle_aragog_step"},[
+   B("fade",{start:"3",delay:"1.5",reverse:"1"},[B("color",{name:"white"})]),
+   B("info",{},[B("label",{},[],"Убей [FF0000]Арагога[-]"),B("kill",{enemy:"GiantSpider",count:"1"})]),
+   B("label",{location:"HUD"},[B("persist"),B("lerp",{loop:"false",reverse:"false",speed:"2",start:"0",wait:"0"},[B("from",{},[B("scale",{x:"50",y:"50"}),B("position",{x:"-1300",y:"0"}),B("rotation",{angle:"0"})]),B("to",{},[B("scale",{x:"50",y:"50"}),B("position",{x:"1300",y:"0"}),B("rotation",{angle:"0"})])])],"[FF0000]АРАГОГ УЖЕ ЗДЕСЬ![-]"),
+   B("option",{auto:"#close"},[B("clearmobs"),B("spawnmobs",{value:"false"}),B("spawn",{mob:"GiantSpider",distance:"3"})]),
+   B("option",{auto:"after_battle_aragog_step"},[B("kill",{enemy:"GiantSpider",count:"1"}),B("spawn",{mob:"Warrior",distance:"5"})]),
+   B("option",{auto:"battle_aragog_step",start:"3"},[B("delay",{sec:"3"}),B("existmobs",{name:"GiantSpider"},[B("inverse")])])]),
+  B("step",{id:"after_battle_aragog_step"},[B("desc",{},[],"Да ты мне жизнь спас! Держи, ты заслужил"),B("rewards",{type:"Award"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("option",{to:"after_aragog_step",text:"Ок"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("info",{},[B("label",{},[],"Скажи Аарону, что ты убил Арагога")])]),
+  B("step",{id:"after_aragog_step"},[B("desc",{},[],"Пока, и ещё раз спасибо за помощь"),B("option",{to:"#close",text:"Ок"},[B("spawnmobs",{value:"true"}),B("attention")]),B("info",{},[B("label",{},[],"Иди к Волшебнику и проверь, есть ли у него задания")])]),
+  B("step",{id:"#end"})
+ ],{gate:{quest:"Основной Квест",step:"go_to_warrior_step"}});
+ const q3=Q("DailyViking.xml","Ежедневный квест: Тренировка","Viking",[
+  B("step",{id:"#start"},[B("desc",{},[],"Хочешь стать сильнее, Наездник? Возвращайся каждый день — задания будут всё сложнее!"),
+   B("option",{auto:"dragon_lord_battle_step"},[B("complete",{count:"10"}),B("journal")]),
+   B("option",{auto:"normal_battle_step"},[B("complete",{count:"6"}),B("journal")]),
+   B("option",{auto:"training_step"},[B("journal")])]),
+  B("killstep",{id:"training_step"},[B("intro",{},[],"Для разминки убей 3 пауков!"),B("desc",{},[],"Пауки ещё живы."),B("finish",{},[],"Молодец! Приходи завтра."),B("kill",{enemy:"Spider",count:"3"}),B("rewards",{},[B("reward",{mode:"exp",exp:"50"})]),B("option",{to:"#end",text:"Ок"})]),
+  B("killstep",{id:"normal_battle_step"},[B("intro",{},[],"Ты окреп! Теперь одолей 3 Страйкеров."),B("desc",{},[],"Страйкеры ждут."),B("finish",{},[],"Вот это сила! До завтра."),B("kill",{enemy:"Striker",count:"3"}),B("rewards",{},[B("reward",{mode:"exp",exp:"150"})]),B("option",{to:"#end",text:"Ок"})]),
+  B("killstep",{id:"dragon_lord_battle_step"},[B("intro",{},[],"Ты готов к главному: сразись с [FF0000]Повелителем Драконов[-]!"),B("desc",{},[],"Тиран ещё жив."),B("finish",{},[],"Невероятно! Ты легенда, Наездник Дракона."),B("kill",{enemy:"DragonLord",count:"1"}),B("rewards",{},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"10"})]),B("option",{to:"#end",text:"Ок"})]),
+  B("step",{id:"#end"},[B("desc",{},[],"Отдыхай. Завтра будет новое испытание!"),B("option",{to:"#close",text:"До завтра"})])
+ ],{daily:true});
+ const now=Date.now();
+ const p1={id:uid(),name:"Кампания Волшебника",modified:now,tree:[F("Акт 1 — Знакомство",[F("Волшебник",[q1]),F("Аарон",[q2])]),F("Акт 2 — Испытания",[])]};
+ const p2={id:uid(),name:"Ежедневки Теда",modified:now-86400000,tree:[F("Ежедневные",[q3])]};
+ return {projects:[p1,p2],pid:p1.id,qid:q1.id,theme:"dark"};
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.projects&&d.projects.length)return d}catch(e){}return null}
+function snap(){return JSON.stringify({projects:S.projects,pid:S.pid,qid:S.qid})}
+function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;if(sel&&sel.type==="block"&&!findBlk(activeQuest()?.steps||[],sel.id))sel=null}
+function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
+function undo(){if(!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());save();renderAll();toast("Отменено")}
+function redo(){if(!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());save();renderAll();toast("Повторено")}
+function save(){const ind=$("#saveInd");if(ind){ind.textContent="Сохранение…";ind.classList.add("busy")}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ind){ind.textContent="Сохранено";ind.classList.remove("busy")}},250)}
+const proj=()=>S.projects.find(p=>p.id===S.pid)||S.projects[0];
+const kidsOf=n=>n.type==="folder"?n.children:n.type==="quest"?n.steps:(n.children||[]);
+function findIn(arr,id,parent=null){for(let i=0;i<arr.length;i++){const n=arr[i];if(n.id===id)return{node:n,arr,idx:i,parent};const r=findIn(kidsOf(n),id,n);if(r)return r}return null}
+const findTree=id=>findIn(proj().tree,id);
+const findBlk=(arr,id)=>findIn(arr,id);
+function activeQuest(){const p=proj();if(!p||!S.qid)return null;const f=findIn(p.tree,S.qid);return f&&f.node.type==="quest"?f.node:null}
+function allQuests(tree,arr=[],path=[]){for(const n of tree){if(n.type==="folder")allQuests(n.children,arr,[...path,n.name]);else if(n.type==="quest")arr.push({q:n,path})}return arr}
+function questPath(qid){const f=allQuests(proj().tree).find(x=>x.q.id===qid);return f?f.path:[]}
+function isDesc(a,b){const f=findBlk(activeQuest().steps,a);return f?!!findBlk(kidsOf(f.node),b):false}
+function walkBlk(arr,fn){for(const n of arr){fn(n);if(n.children)walkBlk(n.children,fn)}}
+function walkSkip(arr,skipId,fn){for(const n of arr){if(n.id===skipId)continue;fn(n);if(n.children)walkSkip(n.children,skipId,fn)}}
+function uniqStepId(q,base){let i=1,id=base;const ids=new Set(q.steps.map(s=>s.attrs.id));while(ids.has(id))id=base+"_"+(++i);return id}
+function cloneIds(n){const c=clone(n);walkBlk([c],x=>x.id=uid());return c}
+const folderIco='<svg class="fic" viewBox="0 0 16 16"><path d="M1.5 3.5h5l1.5 2h6.5v7h-13z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+const fileIco='<svg class="fic" viewBox="0 0 16 16"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z M9.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
+const hexIco='<svg class="hexico" viewBox="0 0 12 12"><path d="M3 1h6l3 5-3 5H3L0 6z" fill="currentColor" opacity=".85"/></svg>';
+/* ══════════ XML ══════════ */
+function attrStr(n){const d=TAGS[n.tag],a=n.attrs,out=[];const isAuto=a.auto!==undefined;
+ for(const f of d.attrs){let v=a[f.k];if(v===undefined||v==="")continue;
+  if(n.tag==="option"){if(isAuto&&(f.k==="to"||f.k==="text"))continue;if(!isAuto&&(f.k==="auto"||f.k==="check"||f.k==="start"))continue}
+  if(n.tag==="complete"&&a.count!==undefined&&a.count!==""&&(f.k==="quest"||f.k==="step"))continue;
+  if(n.tag==="reward"){const m=a.mode||"exp";if(m==="exp"&&f.k!=="exp")continue;if(m==="item"&&!(f.k==="item"||f.k==="count"))continue;if(m==="recipe"&&!(f.k==="recipe"||f.k==="type"))continue;if(f.k==="mode")continue}
+  if(n.tag==="color"&&a.name&&(f.k==="r"||f.k==="g"||f.k==="b"||f.k==="a"))continue;
+  out.push(`${f.k}="${escA(v)}"`)}
+ return out.length?" "+out.join(" "):""}
+function nodeXML(n,dep){const d=TAGS[n.tag],pad="  ".repeat(dep),at=attrStr(n);
+ const kids=(n.children||[]).map(c=>nodeXML(c,dep+1)).join("\n");
+ const txt=n.text||"";const tf=["intro","desc","finish"].includes(n.tag);
+ if(d.text){
+  if(tf&&txt&&!kids)return`${pad}<${n.tag}${at}>${esc(txt)}</${n.tag}>`;
+  const inner=tf?(txt?esc(txt):"")+(kids?(txt?"\n":"")+kids:""):(kids?kids+"\n":"")+(txt?esc(txt):"");
+  if(!inner)return`${pad}<${n.tag}${at}></${n.tag}>`;
+  return`${pad}<${n.tag}${at}>\n${inner.split("\n").map(l=>l?"  ".repeat(dep+1)+l:l).join("\n")}\n${pad}</${n.tag}>`}
+ if(!n.children||!n.children.length)return`${pad}<${n.tag}${at}/>`;
+ return`${pad}<${n.tag}${at}>\n${kids}\n${pad}</${n.tag}>`}
+function questXML(q){let L=['<?xml version="1.0" encoding="UTF-8"?>',`<quest npc="${escA(q.npc)}" title="${escA(q.title)}">`];
+ if(q.gate&&(q.gate.quest||q.gate.step))L.push(`  <complete${q.gate.quest?` quest="${escA(q.gate.quest)}"`:""}${q.gate.step?` step="${escA(q.gate.step)}"`:""}/>`);
+ if(q.daily)L.push("  <daily/>");
+ L.push("");
+ L.push(q.steps.map(s=>nodeXML(s,1)).join("\n\n"));
+ L.push("</quest>");return L.join("\n")}
+function hlXML(src){let out="",i=0;
+ while(i<src.length){
+  if(src.startsWith("<!--",i)){let j=src.indexOf("-->",i);j=j<0?src.length:j+3;out+=`<span class="xp">${esc(src.slice(i,j))}</span>`;i=j;continue}
+  if(src[i]==="<"){let j=src.indexOf(">",i);if(j<0)j=src.length-1;const seg=src.slice(i,j+1);
+   const m=seg.match(/^<(\/?)([\w#?]+)/);if(!m){out+=esc(seg);i=j+1;continue}
+   let s=`<span class="xp">&lt;${m[1]}</span><span class="xt">${esc(m[2])}</span>`,k=m[0].length;
+   while(k<seg.length){const rest=seg.slice(k);const am=rest.match(/^\s+([\w:-]+)="([^"]*)"/);
+    if(am){s+=` <span class="xa">${am[1]}</span><span class="xp">=</span><span class="xv">"${esc(am[2])}"</span>`;k+=am[0].length;continue}
+    if(rest.startsWith("/>")){s+='<span class="xp">/&gt;</span>';break}
+    if(rest.startsWith(">")){s+='<span class="xp">&gt;</span>';break}
+    if(rest.startsWith("?>")){s+='<span class="xp">?&gt;</span>';break}
+    k++}
+   out+=s;i=j+1;continue}
+  let j=src.indexOf("<",i);if(j<0)j=src.length;out+=`<span class="xct">${esc(src.slice(i,j))}</span>`;i=j}
+ return out}
+function xmlOfTag(name){const d=TAGS[name];const L=[`<tag name="${name}" ru="${escA(d.ru)}" category="${d.cat}" family="${d.fam}" kind="${d.kind}"${d.text?' text="true"':""}${d.condAttr?` condition="${d.condAttr}"`:""}>`,`  <description>${esc(d.desc)}</description>`];
+ for(const a of d.attrs){let s=`  <attribute key="${a.k}" ru="${escA(a.ru)}" type="${a.t}"`;if(a.req)s+=' required="true"';if(a.def)s+=` default="${escA(a.def)}"`;if(a.ph)s+=` placeholder="${escA(a.ph)}"`;if(a.list)s+=` list="${a.list}"`;if(a.opts)s+=` options="${escA(a.opts.join("|"))}"`;L.push(s+"/>")}
+ if(d.allow.length)L.push(`  <allowed>${d.allow.join(" ")}</allowed>`);
+ L.push("</tag>");return L.join("\n")}
+/* ══════════ ZIP ══════════ */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zipStore(files){const enc=new TextEncoder(),chunks=[],central=[];let off=0;const d=new Date();
+ const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const f of files){const nb=enc.encode(f.path),db=enc.encode(f.data||""),crc=crc32(db);
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,db.length,true);lh.setUint32(22,db.length,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,0,true);
+  chunks.push(new Uint8Array(lh.buffer),nb,db);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,tm,true);ch.setUint16(14,dt,true);ch.setUint32(16,crc,true);ch.setUint32(20,db.length,true);ch.setUint32(24,db.length,true);ch.setUint16(28,nb.length,true);ch.setUint32(42,off,true);
+  central.push(new Uint8Array(ch.buffer),nb);off+=30+nb.length+db.length}
+ const cSize=central.reduce((s,c)=>s+c.length,0);
+ const eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.setUint16(8,files.length,true);eo.setUint16(10,files.length,true);eo.setUint32(12,cSize,true);eo.setUint32(16,off,true);
+ return new Blob([...chunks,...central,new Uint8Array(eo.buffer)],{type:"application/zip"})}
+function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const safeName=s=>s.replace(/[\\/:*?"<>|]/g,"_").trim()||"project";
+/* ══════════ ВАЛИДАТОР ══════════ */
+function validate(){const P=[];const qs=allQuests(proj().tree);const titles=new Set(qs.map(x=>x.q.title));
+ const add=(sev,msg,q,u)=>P.push({sev,msg,q:q.id,file:q.file,uid:u});
+ for(const{q}of qs){
+  const ids=q.steps.map(s=>s.attrs.id);
+  if(!q.title.trim())add("error","Пустой title квеста",q,null);
+  if(!q.file.endsWith(".xml"))add("error","Имя файла должно заканчиваться на .xml",q,null);
+  if(qs.filter(x=>x.q.file===q.file).length>1)add("error","Дубликат имени файла в проекте",q,null);
+  if(!ids.includes("#start"))add("error","Нет обязательного шага #start",q,null);
+  if(!ids.includes("#end"))add("error","Нет обязательного шага #end",q,null);
+  if(new Set(ids).size!==ids.length)add("error","Дубликаты id шагов",q,null);
+  if(q.gate&&q.gate.quest&&!titles.has(q.gate.quest))add("warn",`Гейт ссылается на неизвестный квест «${q.gate.quest}» (регистр важен)`,q,null);
+  let hasKill=false;walkBlk(q.steps,n=>{if(n.tag==="kill")hasKill=true});
+  walkBlk(q.steps,n=>{const d=TAGS[n.tag];
+   if(!d){add("error",`Неизвестный тег <${n.tag}> — нет в реестре`,q,n.id);return}
+   for(const a of d.attrs)if(a.req&&!String(n.attrs[a.k]??"").trim())add("error",`<${n.tag}>: не заполнен обязательный атрибут «${a.k}»`,q,n.id);
+   for(const c of n.children){if(TPL_COND[n.tag]&&COND.includes(c.tag))continue;if(!d.allow.includes(c.tag))add("error",`<${c.tag}> не может быть внутри <${n.tag}> (см. allowed в реестре)`,q,c.id)}
+  });
+  for(const s of q.steps){const sid=s.attrs.id;const opts=s.children.filter(c=>c.tag==="option");
+   const buttons=opts.filter(o=>o.attrs.auto===undefined);
+   if(buttons.length>4)add("error",`Шаг ${sid}: ${buttons.length} кнопок — игра покажет только 4`,q,s.id);
+   const hasText=s.children.some(c=>["intro","desc","label"].includes(c.tag));
+   const closeFirst=opts[0]&&opts[0].attrs.auto==="#close";
+   if(!hasText&&!closeFirst&&!TPL_COND[s.tag])add("warn",`Шаг ${sid}: нет текста и нет авто-опции #close первой — будет «пустой экран»`,q,s.id);
+   if(sid==="#end"&&hasKill&&buttons.some(b=>b.attrs.to&&b.attrs.to!=="#close"&&b.attrs.to!=="#end"))add("warn","Кнопка «Назад» из #end при заданиях на убийство ломает счётчики квеста",q,s.id);
+   const spawns={};walkBlk([s],n=>{if(n.tag==="spawn"){const m=n.attrs.mob;spawns[m]=(spawns[m]||0)+1}});
+   for(const m in spawns){if(spawns[m]>3)add("warn",`${m}: больше 3 за раз — остальные могут не apparaître`,q,s.id)}
+   const killIdx=opts.findIndex(o=>o.children.some(c=>c.tag==="kill"));
+   const exIdx=opts.findIndex(o=>o.children.some(c=>c.tag==="existmobs"&&c.children.some(i=>i.tag==="inverse")));
+   if(exIdx>=0&&killIdx>=0&&exIdx<killIdx)add("warn","Авто-опция existmobs+inverse должна быть НИЖЕ опции с kill",q,s.id);
+   if(q.daily){let last=Infinity;for(const o of opts){const c=o.children.find(x=>x.tag==="complete"&&x.attrs.count);const v=c?+c.attrs.count:0;if(v>last){add("warn","Daily: опции с complete count должны идти по убыванию",q,s.id);break}last=v}}
+   if(TPL_COND[s.tag]){const need=TPL_COND[s.tag];let btn=0;walkBlk([s],n=>{if(n.tag==="option")btn++;if(COND.includes(n.tag)&&n.tag!==need&&n.tag!=="complete")add("error",`${s.tag}: условие <${n.tag}> не подходит (нужно <${need}>)`,q,n.id);if(n.tag==="option"&&n.attrs.auto!==undefined)add("error",`${s.tag}: авто-опции запрещены в шаблонном шаге`,q,n.id)});if(btn>1)add("error",`${s.tag}: разрешена только одна кнопка`,q,s.id)}
+   const info=s.children.find(c=>c.tag==="info");
+   if(info){const autos=opts.filter(o=>o.attrs.auto!==undefined);
+    const sig=n=>n.tag+"|"+JSON.stringify(n.attrs);
+    const autoConds=new Set();autos.forEach(o=>o.children.forEach(c=>{if(COND.includes(c.tag))autoConds.add(sig(c))}));
+    info.children.forEach(c=>{if(COND.includes(c.tag)&&!autoConds.has(sig(c)))add("warn",`Цель <${c.tag}> в info не совпадает ни с одной авто-опцией — счётчик в Журнале разойдётся с проверкой`,q,c.id)});
+    if(info.children.some(c=>c.tag==="row"))add("error","row внутри info ломает вывод иконок в Журнале",q,info.id);
+    if(info.children.some(c=>c.tag==="speak"))add("warn","speak не отображается в info — опиши цель через label",q,info.id);
+    if(info.children.some(c=>c.tag==="consume"))add("warn","consume не работает в info — цель опиши через label",q,info.id)}
+   walkBlk([s],n=>{const a=n.attrs;
+    if(n.tag==="option"){const isAuto=a.auto!==undefined;
+     if(isAuto&&a.to!==undefined)add("error","Опция: одновременно to и auto",q,n.id);
+     const tgt=isAuto?a.auto:a.to;
+     if(!tgt)add("error",isAuto?"Авто-опция: не указан шаг перехода":"Кнопка: не указан переход",q,n.id);
+     else if(!SYS_STEPS.includes(tgt)&&!ids.includes(tgt))add("error",`Переход на несуществующий шаг «${tgt}»`,q,n.id);
+     if(isAuto&&a.check&&String(a.check).includes(","))add("error","check: дробная часть через ТОЧКУ (0.5), не запятую",q,n.id);
+     const dl=n.children.find(c=>c.tag==="delay");
+     if(dl&&(!a.start||a.start!==dl.attrs.sec))add("warn","delay sec должен совпадать со start авто-опции (пара)",q,n.id);
+     if(a.start&&!dl)add("warn","start без вложенного <delay sec> не работает — добавь пару",q,n.id);
+     if(isAuto&&n.children.some(c=>c.tag==="remove"))add("warn","remove в авто-опции: предметы исчезнут незаметно. Используй шаг-прокладку с кнопкой",q,n.id);
+     if(tgt===sid&&isAuto&&!dl)add("warn","Самоперезапуск шага без задержки (start+delay) уничтожает persist-label и зацикливает спавн",q,n.id)}
+    if(["kill","collect","remove","place","breakblock","craft","consume"].includes(n.tag)&&a.count!==undefined&&a.count!==""&&(+a.count<=0||isNaN(+a.count)))add("error",`<${n.tag}>: count должен быть > 0`,q,n.id);
+    if(n.tag==="complete"&&a.count&&a.quest)add("error","complete: count и quest/step взаимоисключающие",q,n.id);
+    if(n.tag==="lerp"){const fr=n.children.find(c=>c.tag==="from"),to=n.children.find(c=>c.tag==="to");
+     if(!fr||!to)add("error","lerp: нужны оба контейнера from и to",q,n.id);
+     else for(const c of[fr,to])for(const rq of["rotation","scale","position"])if(!c.children.some(x=>x.tag===rq))add("error",`lerp/${c.tag}: нет <${rq}> — анимация не заработает`,q,c.id)}
+    if(n.tag==="reward"&&!a.mode)add("error","reward: не выбран тип награды",q,n.id);
+   })}
+ }
+ return P}
+/* ══════════ РЕНДЕР БЛОКОВ ══════════ */
+function sum(n){const a=n.attrs,d=TAGS[n.tag];
+ switch(n.tag){
+  case"step":return a.id;case"option":return a.auto!==undefined?`→ ${a.auto||"…"}${a.check?` · ${a.check}с`:""}`:`«${a.text||""}» → ${a.to||"…"}`;
+  case"kill":return`${a.enemy||"…"} ×${a.count||1}`;
+  case"collect":case"remove":case"place":case"consume":return`${a.item||a.target||"…"} ×${a.count||1}`;
+  case"breakblock":return`${a.type||"…"} ×${a.count||1}`;
+  case"craft":return`${a.name||"…"} · ${a.type||""}`;
+  case"item":return`${a.name||"…"}${a.count==="0"?"":" ×"+(a.count||1)}`;
+  case"recipe":return`${a.name||"…"} · ${a.type||""}`;
+  case"spawn":return`${a.mob||"…"} · ${a.distance||5} бл.`;
+  case"complete":return a.count?`count ${a.count}`:`${a.quest||"…"} · ${a.step||""}`;
+  case"existmobs":return a.name||"…";case"speak":return npcRu(a.npc||"…");
+  case"start":return a.quest||"…";case"spawnmobs":return a.value;
+  case"reward":{const m=a.mode||"exp";return m==="exp"?`${a.exp||0} exp`:m==="item"?`${a.item||"…"} ×${a.count||1}`:`${a.recipe||"…"} · ${a.type||""}`}
+  case"rewards":return a.type||"(шаблон)";case"pet":return`${a.name||"…"} ур.${a.level||"?"}`;
+  case"mount":return a.type||"…";case"delay":return`${a.sec||"?"}с`;case"fade":return`${a.start||3}с → ${a.delay||1.5}с → ${a.reverse||1}с`;
+  case"lerp":return`${a.speed||2}× ${a.loop==="true"?"∞":""} ${a.reverse==="true"?"⇄":""}`;
+  case"scale":return`${a.x||"?"}×${a.y||"?"}`;case"position":return`${a.x||0}, ${a.y||0}`;case"rotation":return`${a.angle||0}°`;
+  case"color":return a.name||`rgba(${a.r||0},${a.g||0},${a.b||0},${a.a??1})`;
+  case"image":return`${a.atlas||"GUI"} · ${a.sprite||"…"}`;
+  case"click":case"window":return a.id||"…";case"condition":return a.type||"Сенсор";
+  default:if(d.text)return(n.text||"").slice(0,46);const f=d.attrs[0];return f?(a[f.k]||""):""}}
+function label(n){const d=TAGS[n.tag];let ru=d.ru,icon=d.fam==="cond"?hexIco:"";
+ if(n.tag==="option"){if(n.attrs.auto!==undefined){ru="Авто-опция";icon='<span class="optico">⚡</span>'}else ru="Кнопка"}
+ let sm="";
+ if(!d.text){const a=n.attrs;
+  sm=n.tag==="option"?(a.auto!==undefined?`→ ${esc(a.auto||"…")}${a.check?` · ${esc(a.check)}с`:""}`:`«${paintText(a.text||"")}» → ${esc(a.to||"…")}`):esc(sum(n))}
+ return`<span class="bname">${icon}${esc(ru)}</span>${sm?`<span class="bsum">${sm}</span>`:""}`}
+function blkHTML(n,flatTop=false){const d=TAGS[n.tag];if(!d)return"";
+ const kids=n.children||[];
+ const isStep=STEP_TAGS.includes(n.tag);
+ const soft=d.text&&kids.length>0;
+ const isC=!soft&&!ui.colB.includes(n.id)&&(d.kind==="c"||(kids.length>0&&d.allow.length>0));
+ const s=sel&&sel.type==="block"&&sel.id===n.id?" sel":"";
+ const fam=PARAM_TAGS.has(n.tag)?" fam-param":"";
+ const auto=n.tag==="option"&&n.attrs.auto!==undefined?" auto-opt":"";
+ const tint=n.tag==="option"?"":` style="--c:${tagColor(n.tag)}"`;
+ const cat=` cat-${d.cat}`;const id=n.id;
+ const shape='<div class="shape"><div class="bg"></div></div>';
+ if(isC){
+  const inFam=PARAM_INNER.has(n.tag)?" in-param":"";
+  const it0=!kids.length?" it0":"";
+  const in0=!kids.length?" in0":"";
+  const outer=(isStep?" nt nb step":(flatTop?" nt":""));
+  const inner=kids.length?kids.map((c,i)=>blkHTML(c,i===0)).join(""):`<div class="empty">Пусто — выбери этот контейнер и добавь блок во вкладке «＋ Блоки». Или удержи палец на блоке и перетащи его сюда.</div>`;
+  return`<div class="blk c${cat}${fam}${auto}${inFam}${outer}${it0}${in0}${s}" data-uid="${id}"${tint}>${shape}
+   <div class="ct">
+    <div class="chead" data-drop="head" data-uid="${id}"><button class="chev" data-act="b-col" data-id="${id}">▾</button>${label(n)}</div>
+    <div class="mouth" data-drop="body" data-parent="${id}">${inner}</div>
+    <div class="cfoot" data-drop="foot" data-uid="${id}"></div>
+   </div></div>`}
+ const chev=(d.kind==="c"||(kids.length&&d.allow.length))&&!soft?'<button class="chev" data-act="b-col" data-id="'+id+'">▸</button>':"";
+ const nt=(flatTop||isStep)?" nt":"";
+ if(soft){
+  return`<div class="blk s soft${cat}${fam}${nt}${s}" data-uid="${id}"${tint}>${shape}
+   <div class="ct">
+    <div class="hd" data-drop="block" data-uid="${id}">${label(n)}</div>
+    <div class="btext" data-drop="block" data-uid="${id}">${paintText(n.text||"")}</div>
+    <div class="kids" data-drop="body" data-parent="${id}">${kids.map((c,i)=>blkHTML(c,i===0)).join("")}</div>
+   </div></div>`}
+ return`<div class="blk s${cat}${fam}${auto}${nt}${s}" data-uid="${id}"${tint} data-drop="block">${shape}
+  <div class="ct"><div class="hd">${chev}${label(n)}</div>
+  ${d.text&&n.text?`<div class="btext">${paintText(n.text)}</div>`:""}</div></div>`}
+function renderCanvas(){const sc=$("#canvasScroll"),st=sc.scrollTop;const q=activeQuest();const cv=$("#canvas");
+ cv.style.setProperty("--zoom",ui.zoom);
+ if(!q){$("#crumb").innerHTML="";cv.innerHTML=`<div class="emptyBig"><h3>Квест не выбран</h3><p>Выбери квест во вкладке «Проект» или создай новый.</p><button class="btn primary" data-act="new-quest">＋ Новый квест</button></div>`;renderSelbar();return}
+ $("#crumb").innerHTML=`${questPath(q.id).map(esc).join(" ▸ ")}${questPath(q.id).length?" ▸":""} <b class="mono">${esc(q.file)}</b>`;
+ const chips=[`<span class="chip">${esc(npcRu(q.npc))}</span>`,`<span class="chip">${q.steps.length} шагов</span>`];
+ if(q.daily)chips.push(`<span class="chip hot">daily</span>`);
+ if(q.gate&&q.gate.quest)chips.push(`<span class="chip hot">после «${esc(q.gate.quest)}»</span>`);
+ cv.innerHTML=`<div class="hat${sel&&sel.type==="quest"?" selected":""}" data-act="quest-props"><h2>${esc(q.title)}</h2><div class="meta">${chips.join("")}</div></div>`
+  +q.steps.map(s=>blkHTML(s)).join("")
+  +`<div class="canvas-tail"></div>`;
+ sc.scrollTop=st;renderSelbar()}
+function renderSelbar(){const bar=$("#selbar");
+ if(!sel){bar.hidden=true;bar.innerHTML="";return}
+ bar.hidden=false;
+ if(sel.type==="quest"){bar.innerHTML=`<span class="nm">Квест</span><button class="btn" data-act="quest-props">⚙ Свойства</button>`;return}
+ const f=findBlk(activeQuest()?.steps||[],sel.id);
+ if(!f){bar.hidden=true;return}
+ const n=f.node,sys=n.tag==="step"&&SYS_STEPS.includes(n.attrs.id);
+ bar.innerHTML=`<span class="nm">${esc(TAGS[n.tag].ru)}</span>
+  <button class="btn" data-act="sheet-open">⚙ Свойства</button>
+  <button class="btn" data-act="b-up" data-id="${n.id}">↑</button>
+  <button class="btn" data-act="b-down" data-id="${n.id}">↓</button>
+  <button class="btn" data-act="blk-move" data-id="${n.id}">⤴</button>
+  <button class="btn" data-act="b-dup" data-id="${n.id}" ${sys?"disabled":""}>⧉</button>
+  <button class="btn danger" data-act="b-del" data-id="${n.id}" ${sys?"disabled":""}>✕</button>`}
+/* TREE */
+function renderTree(){const body=$("#treeBody"),st=body.scrollTop;const p=proj();const qs=allQuests(p.tree);
+ $("#treeCount").textContent=qs.length+" "+plural(qs.length,"квест","квеста","квестов");
+ const tq=ui.tq.trim().toLowerCase();
+ const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${esc(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
+ if(tq){const hits=qs.filter(x=>(x.q.title+" "+x.q.file).toLowerCase().includes(tq));
+  body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;return}
+ const folderRow=f=>{const folded=ui.folded.includes(f.id);const cnt=allQuests([f]).length;
+  return`<div class="tnode" data-act="fold" data-id="${f.id}"><span class="caret">${folded?"▸":"▾"}</span>${folderIco}<span class="nm">${esc(f.name)}</span><span class="qbadge">${cnt}</span><span class="acts"><button data-act="node-rename" data-id="${f.id}" title="Переименовать">✎</button><button data-act="new-quest" data-id="${f.id}" title="Квест сюда">＋</button><button data-act="node-move" data-id="${f.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${f.id}" title="Удалить">✕</button></span></div>${folded?"":`<div class="tkids">${renderNodes(f.children)}</div>`}`};
+ const renderNodes=arr=>{let a=[...arr];if(ui.tsort==="name")a.sort((x,y)=>(x.name||x.title||"").localeCompare(y.name||y.title||"","ru"));
+  return a.map(n=>n.type==="folder"?folderRow(n):questRow(n)).join("")};
+ body.innerHTML=p.tree.length?renderNodes(p.tree):`<div class="emptyBig" style="margin:30px auto"><h3>Пустой проект</h3><p>Создай папку и первый квест — структура попадёт в экспорт как есть.</p></div>`;
+ body.scrollTop=st}
+/* PALETTE / INSPECTOR */
+function resolveTarget(tag){const q=activeQuest();if(!q)return null;
+ if(STEP_TAGS.includes(tag)){let idx=q.steps.findIndex(s=>s.attrs.id==="#end");if(idx<0)idx=q.steps.length;
+  if(sel&&sel.type==="block"){const f=findBlk(q.steps,sel.id);if(f&&f.parent===null&&STEP_TAGS.includes(f.node.tag))idx=f.idx+1}
+  return{arr:q.steps,idx,parentUid:null}}
+ if(!sel||sel.type!=="block")return null;
+ const f=findBlk(q.steps,sel.id);if(!f)return null;
+ const d=TAGS[f.node.tag];
+ if(d.allow.includes(tag))return{arr:f.node.children,idx:f.node.children.length,parentUid:f.node.id};
+ if(f.parent&&f.parent.type!=="quest"&&TAGS[f.parent.tag].allow.includes(tag))return{arr:f.parent.children,idx:f.idx+1,parentUid:f.parent.id};
+ return null}
+const SHAPES={
+ step:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h7l3 3h8l3-3h11v13H22l-3 3h-8l-3-3H1z" fill="var(--c-step)"/></svg>',
+ node:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h5l2 3h6l2-3h17v13H16l-2 3H8l-2-3H1z" fill="var(--c-text)"/></svg>',
+ cond:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h13l2 3h6l2-3h9v13H24l-2 3h-6l-2-3H1z" fill="var(--c-cond)"/><path d="M4 6h4l2 3.5L8 13H4L2 9.5z" fill="#fff" opacity=".75"/></svg>',
+ param:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h17l2 3h6l2-3h5v13H28l-2 3h-6l-2-3H1z" fill="var(--c-fx)"/></svg>'};
+function shapeFor(d,color){if(d.fam==="step")return SHAPES.step;if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
+function renderPalette(){const q=ui.pq.trim().toLowerCase(),cat=ui.pcat;
+ const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+Object.entries(CATS).map(([k,[ru,c]])=>`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`).join("");
+ let ctx="Выбери контейнер на холсте — тап по блоку вставит его туда. Перенос: удержи палец на блоке (~0.3 с) и тяни, в том числе #end.";
+ if(sel&&sel.type==="block"){const f=findBlk(activeQuest()?.steps||[],sel.id);if(f)ctx=`Контекст: <b>${esc(TAGS[f.node.tag].ru)}</b> ${esc(sum(f.node)).slice(0,36)}`}
+ else if(sel&&sel.type==="quest")ctx="Контекст: <b>квест</b> — новые шаги встанут перед #end.";
+ const cards=PALETTE.map((e,i)=>{const d=TAGS[e.tag];if(cat!=="all"&&d.cat!==cat)return"";
+  const ru=e.ru||d.ru;if(q&&!(ru+" "+e.tag).toLowerCase().includes(q))return"";
+  const ok=e.sys?!!activeQuest():!!resolveTarget(e.tag);
+  const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
+  return`<div class="pcard${ok?"":" dim"}" data-act="pal-ins" data-i="${i}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
+ const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
+ return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop">Нет блоков по запросу</div>`}</div>`}
+function fieldHTML(f,n){const v=n.attrs[f.k]??"";const req=f.req?`<span class="req">*</span>`:"";
+ let inp="";const base=`data-fkey="${f.k}" data-fuid="${n.id}"`;
+ if(f.t==="select")inp=`<select ${base}>${f.opts.map(o=>`<option value="${escA(o)}"${String(v)===o?" selected":""}>${o===""?"— не указано —":esc(o)}</option>`).join("")}</select>`;
+ else if(f.t==="sprite"){const opts=SPRITES[n.attrs.atlas||"GUI"]||[];inp=`<select ${base}>${opts.map(o=>`<option value="${escA(o)}"${v===o?" selected":""}>${esc(o)}</option>`).join("")}</select>`}
+ else if(f.t==="step"){const q=activeQuest();const ids=[...SYS_STEPS,...q.steps.map(s=>s.attrs.id).filter(x=>!SYS_STEPS.includes(x))];
+  inp=`<select ${base}><option value="">— выбери шаг —</option>${ids.map(o=>`<option value="${escA(o)}"${v===o?" selected":""}>${esc(o)}</option>`).join("")}</select>`}
+ else if(f.t==="number")inp=`<input type="number" step="1" ${base} value="${escA(v)}" placeholder="${escA(f.def||"")}">`;
+ else if(f.t==="decimal")inp=`<input inputmode="decimal" ${base} value="${escA(v)}" placeholder="${escA(f.ph||f.def||"0.5")}">`;
+ else inp=`<input ${base} value="${escA(v)}" ${f.list?`list="${f.list}"`:""} placeholder="${escA(f.ph||"")}">`;
+ return`<div class="field"><label>${esc(f.ru)} ${req}<span class="mono" style="opacity:.6">${f.k}</span></label>${inp}</div>`}
+function cpickerHTML(id){return`<div class="cpicker">
+ <div class="cp-sv" id="cp-sv"><div class="cp-knob" id="cp-ksv"></div></div>
+ <div class="cp-hue" id="cp-hue"><div class="cp-knob" id="cp-khue"></div></div>
+ <div class="cp-row"><input class="chexin" id="cp-hex" data-cphex="pop" value="${ui.pick}" maxlength="7" spellcheck="false"><div class="spacer"></div><button class="btn primary" data-act="ins-color" data-id="${id}">Вставить [цвет]…[-]</button></div>
+ <div class="cp-presets">${PRESET_HEX.map(h=>`<button class="cp-pre" data-act="cp-pre" data-hex="${h}" style="background:${h}" title="${h}"></button>`).join("")}</div>
+</div>`}
+function setPick(hex){const n=hexToHsv(hex);
+ if(n.s===0)n.h=ui.hsv.h;
+ if(n.v===0){n.h=ui.hsv.h;n.s=ui.hsv.s||1}
+ ui.hsv=n;ui.pick=hsvToHex(n);refreshPicker()}
+function refreshPicker(){const{h,s,v}=ui.hsv;const sv=$("#cp-sv"),hu=$("#cp-hue");
+ if(sv){sv.style.background=`linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(${h} 100% 50%))`;const k=$("#cp-ksv");if(k){k.style.left=(s*100)+"%";k.style.top=((1-v)*100)+"%";k.style.background=ui.pick}}
+ if(hu){const k=$("#cp-khue");if(k){k.style.left=(h/360*100)+"%";k.style.background=`hsl(${h} 100% 50%)`}}
+ const bx=$("#cp-barhex");if(bx&&document.activeElement!==bx)bx.value=ui.pick;
+ const px=$("#cp-hex");if(px&&document.activeElement!==px)px.value=ui.pick;
+ const sw=$("#cp-swatch");if(sw)sw.style.background=ui.pick}
+function inspectorHTML(){const q=activeQuest();
+ if(!q)return`<div class="emptyBig" style="margin:20px auto"><h3>Нет квеста</h3><p>Открой квест во вкладке «Проект».</p></div>`;
+ if(sel&&sel.type==="quest"){const g=q.gate||{quest:"",step:""};
+  return`<div class="insp" style="--c:var(--acc)"><div class="insp-head"><span class="dot"></span><b>Квест</b><span class="mono">&lt;quest&gt;</span></div>
+  <div class="insp-desc">Гейт <b>&lt;complete&gt;</b> скрывает квест, пока игрок не дойдёт до нужного шага другого квеста. <b>daily</b> — раз в сутки.</div>
+  <div class="field"><label>Название (title) <span class="req">*</span></label><input data-qkey="title" value="${escA(q.title)}"></div>
+  <div class="field"><label>Имя файла</label><input data-qkey="file" value="${escA(q.file)}" class="mono"><div class="fhint">Латиница, без пробелов, .xml</div></div>
+  <div class="field"><label>NPC</label><select data-qkey="npc">${NPC.map(([k,ru])=>`<option value="${k}"${q.npc===k?" selected":""}>${ru} (${k})</option>`).join("")}</select></div>
+  <div class="field"><label class="row" style="cursor:pointer"><input type="checkbox" data-qkey="daily" ${q.daily?"checked":""} style="width:auto"> Ежедневный квест &lt;daily/&gt;</label></div>
+  <div class="field"><label>Гейт: квест (title, регистр важен)</label><input data-qkey="gate.quest" list="dl-quest" value="${escA(g.quest)}" placeholder="пусто — без гейта"></div>
+  <div class="field"><label>Гейт: шаг</label><input data-qkey="gate.step" value="${escA(g.step)}" placeholder="go_to_warrior_step / #end"></div>
+  <div class="ins-actions"><button class="btn" data-act="export-xml">⇩ XML квеста</button></div></div>`}
+ if(!sel||sel.type!=="block"){let steps=q.steps.length,btn=0,cond=0;walkBlk(q.steps,n=>{if(n.tag==="option"&&n.attrs.auto===undefined)btn++;if(COND.includes(n.tag))cond++});
+  return`<div class="insp" style="--c:var(--info)"><div class="insp-head"><span class="dot"></span><b>Сводка квеста</b></div>
+  <div class="statgrid"><div class="stat"><b>${steps}</b><span>шагов</span></div><div class="stat"><b>${btn}</b><span>кнопок</span></div><div class="stat"><b>${cond}</b><span>условий</span></div><div class="stat"><b>${q.daily?"∞":"1"}</b><span>прохождений</span></div></div>
+  <div class="insp-desc">Тапни блок на холсте, чтобы выделить его, затем открой «⚙ Свойства» в панели внизу.</div>
+  <div class="ins-actions"><button class="btn" data-act="quest-props">Настройки квеста</button><button class="btn" data-act="add-step">＋ Шаг</button></div></div>`}
+ const f=findBlk(q.steps,sel.id);if(!f)return"";const n=f.node,d=TAGS[n.tag];
+ let fields="";
+ if(n.tag==="option"){const isAuto=n.attrs.auto!==undefined;
+  fields+=`<div class="seg"><button data-act="opt-mode" data-mode="button" class="${isAuto?"":"on"}">Кнопка</button><button data-act="opt-mode" data-mode="auto" class="${isAuto?"on":""}">⚡ Авто-опция</button></div>`;
+  fields+=d.attrs.filter(a=>isAuto?["auto","check","start"].includes(a.k):["to","text"].includes(a.k)).map(a=>fieldHTML(a,n)).join("")}
+ else if(n.tag==="reward"){const m=n.attrs.mode||"exp";
+  fields+=`<div class="seg">${["exp","item","recipe"].map(x=>`<button data-act="rew-mode" data-mode="${x}" class="${m===x?"on":""}">${x==="exp"?"Опыт":x==="item"?"Предмет":"Рецепт"}</button>`).join("")}</div>`;
+  fields+=d.attrs.filter(a=>a.k==="mode"?false:m==="exp"?a.k==="exp":m==="item"?["item","count"].includes(a.k):["recipe","type"].includes(a.k)).map(a=>fieldHTML(a,n)).join("")}
+ else fields=d.attrs.map(a=>{if(n.tag==="step"&&SYS_STEPS.includes(n.attrs.id)&&a.k==="id")return`<div class="field"><label>ID (системный)</label><input value="${escA(n.attrs.id)}" disabled></div>`;return fieldHTML(a,n)}).join("");
+ let textEd="";
+ if(d.text)textEd=`<div class="field"><label>Текст</label>
+  <div class="tawrap"><div class="taback" data-taback="${n.id}">${paintText(n.text||"")}\n</div><textarea class="tafront" data-fkey="__text" data-fuid="${n.id}" data-tafront="${n.id}" spellcheck="false">${esc(n.text)}</textarea></div>
+  <div class="clrbar"><button class="cswatch" id="cp-swatch" data-act="cp-toggle" style="background:${ui.pick}" title="Открыть палитру"></button><input class="chexin" id="cp-barhex" data-cphex="bar" value="${ui.pick}" maxlength="7" spellcheck="false"><button class="btn" data-act="ins-color" data-id="${n.id}">[цвет]…[-]</button><button class="btn" data-act="ins-nl" data-id="${n.id}">↵ Перенос</button></div>
+  ${ui.cpick?cpickerHTML(n.id):""}
+  <div class="fhint">Цвет в игре: [RRGGBB]текст[-]. Превью на холсте и в поле покажет цвет сразу.</div></div>`;
+ const sys=n.tag==="step"&&SYS_STEPS.includes(n.attrs.id);
+ return`<div class="insp" style="--c:${tagColor(n.tag)}"><div class="insp-head"><span class="dot"></span><b>${esc(d.ru)}</b><span class="mono">&lt;${n.tag}&gt;</span></div>
+  <div class="insp-desc">${esc(d.desc)}</div>${fields}${textEd}
+  ${n.tag==="step"&&!sys?`<div class="fhint">id: snake_case, суффикс _step. Ссылки to/auto обновятся автоматически.</div>`:""}
+  <div class="ins-actions"><button class="btn" data-act="b-up" data-id="${n.id}">↑ Выше</button><button class="btn" data-act="b-down" data-id="${n.id}">↓ Ниже</button><button class="btn" data-act="blk-move" data-id="${n.id}">⤴ Переместить</button><button class="btn" data-act="b-dup" data-id="${n.id}" ${sys?"disabled":""}>⧉ Дубликат</button><button class="btn danger" data-act="b-del" data-id="${n.id}" ${sys?"disabled":""}>✕ Удалить</button></div></div>`}
+function problemsHTML(){const P=validate();
+ return P.length?P.map(p=>`<div class="prob ${p.sev}" data-act="prob-goto" data-q="${p.q}" data-uid="${p.uid||""}"><span class="pd"></span><span class="pm">${esc(p.msg)}<small>${esc(p.file)}</small></span></div>`).join(""):`<div class="allok">✓ Ошибок нет — квесты готовы к экспорту</div>`}
+function xmlTabHTML(){const q=activeQuest();
+ return q?`<div class="xmlbar"><button class="btn" data-act="copy-xml">⧉ Копировать</button><button class="btn" data-act="export-xml">⇩ .xml</button></div><pre class="xml">${hlXML(questXML(q))}</pre>`:`<div class="rootdrop">Открой квест — здесь появится его XML.</div>`}
+/* HOME */
+function fmtDate(ts){if(!ts)return"—";const d=new Date(ts);return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}
+function countFolders(tree){let n=0;for(const x of tree)if(x.type==="folder"){n++;n+=countFolders(x.children)}return n}
+function renderHome(){const g=$("#projList");const hq=ui.hq.trim().toLowerCase();
+ let list=[...S.projects];
+ if(hq)list=list.filter(p=>p.name.toLowerCase().includes(hq));
+ if(ui.hsort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+ else if(ui.hsort==="quests")list.sort((a,b)=>allQuests(b.tree).length-allQuests(a.tree).length);
+ else list.sort((a,b)=>(b.modified||0)-(a.modified||0));
+ $("#homeCount").textContent=S.projects.length+" "+plural(S.projects.length,"проект","проекта","проектов");
+ $("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
+ const cards=list.map(p=>{
+  const qs=allQuests(p.tree),fc=countFolders(p.tree);
+  const lines=[];(function walk(arr,dep){for(const n of arr){if(lines.length>=3)return;
+   if(n.type==="folder"){lines.push(`<div class="trow" style="padding-left:${dep*10}px"><b>▾ ${esc(n.name)}</b></div>`);walk(n.children,dep+1)}
+   else lines.push(`<div class="trow" style="padding-left:${dep*10}px">· ${esc(n.title)}</div>`)}})(p.tree,0);
+  return`<div class="pcardP">
+   <div class="pthumb">${lines.join("")||'<div class="trow">Пустой проект</div>'}</div>
+   <div class="pbodyP"><h3>${esc(p.name)}</h3>
+    <div class="pmeta">${qs.length} ${plural(qs.length,"квест","квеста","квестов")} · ${fc} ${plural(fc,"папка","папки","папок")} · ${fmtDate(p.modified)}</div>
+    <div class="pacts"><button class="btn primary" data-act="proj-open" data-id="${p.id}">Открыть</button>
+     <button class="ibtn" data-act="proj-rename" data-id="${p.id}" title="Переименовать">✎</button>
+     <button class="ibtn" data-act="proj-dup" data-id="${p.id}" title="Дублировать">⧉</button>
+     <button class="ibtn" data-act="proj-del" data-id="${p.id}" title="Удалить">✕</button></div>
+   </div></div>`}).join("");
+ g.innerHTML=`<button class="newCard" data-act="proj-new">＋ Новый проект</button>`+cards;
+ if(!list.length&&hq)g.innerHTML=`<button class="newCard" data-act="proj-new">＋ Новый проект</button><div class="rootdrop">Ничего не найдено по «${esc(ui.hq)}»</div>`}
+/* ЕДИНЫЙ RENDER */
+function renderAll(){document.documentElement.dataset.theme=S.theme;
+ $("#home").hidden=view!=="home";
+ $("#app").hidden=view!=="editor";
+ $("#sheet").hidden=!(view==="editor"&&ui.sheet);
+ if(view==="home"){renderHome();return}
+ $("#projLabel").textContent=proj()?.name||"—";
+ $("#undoBtn").disabled=!undoStack.length;$("#redoBtn").disabled=!redoStack.length;
+ const P=validate();const pb=$("#probBadge");pb.textContent=P.length;pb.classList.toggle("zero",!P.length);
+ const panes={tree:"#paneTree",canvas:"#paneCanvas",blocks:"#paneBlocks",xml:"#paneXml",check:"#paneCheck"};
+ for(const[k,id]of Object.entries(panes))$(id).hidden=ui.mtab!==k;
+ $$("#mnav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===ui.mtab));
+ $("#dl-quest").innerHTML=allQuests(proj().tree).map(x=>`<option value="${escA(x.q.title)}">`).join("");
+ if(ui.mtab==="tree"){$("#treeQ").value=ui.tq;$('[data-inp="tsort"]').value=ui.tsort;renderTree()}
+ if(ui.mtab==="canvas")renderCanvas();
+ if(ui.mtab==="blocks")$("#palBody").innerHTML=renderPalette();
+ if(ui.mtab==="xml")$("#xmlBody").innerHTML=xmlTabHTML();
+ if(ui.mtab==="check")$("#checkBody").innerHTML=problemsHTML();
+ if(ui.sheet){const t=sel?(sel.type==="quest"?"Квест":(()=>{const f=findBlk(activeQuest()?.steps||[],sel.id);return f?TAGS[f.node.tag].ru:"Свойства"})()):"Свойства";
+  $("#sheetTitle").textContent=t;$("#sheetBody").innerHTML=inspectorHTML();
+  if(ui.cpick)refreshPicker()}
+}
+function closeSheet(){ui.sheet=false}
+function goTab(t){ui.mtab=t;closeSheet();renderAll()}
+/* МОДАЛКИ / ТОСТЫ */
+function openModal(html){closeSheet();$("#sheet").hidden=true;$("#modalRoot").innerHTML=`<div class="scrim" data-act="modal-close"></div><div class="dialog"><button class="dlg-x" data-act="modal-close">✕</button>${html}</div>`;$("#modalRoot").hidden=false;const i=$("#modalInput");if(i){i.focus();i.select()}}
+function closeModal(){$("#modalRoot").hidden=true;$("#modalRoot").innerHTML="";confirmFn=promptFn=null;renameQ=null}
+function openPrompt(title,val,ok,fn){promptFn=fn;openModal(`<h3>${esc(title)}</h3><input id="modalInput" value="${escA(val)}"><div class="dfoot"><button class="btn ghost" data-act="modal-close">Отмена</button><button class="btn primary" data-act="prompt-ok">${esc(ok)}</button></div>`)}
+function openConfirm(title,text,ok,fn){confirmFn=fn;openModal(`<h3>${esc(title)}</h3><p style="color:var(--dim);font-size:13px">${esc(text)}</p><div class="dfoot"><button class="btn ghost" data-act="modal-close">Отмена</button><button class="btn danger" data-act="confirm-ok">${esc(ok)}</button></div>`)}
+function openQuestRename(id){const f=findTree(id);if(!f||f.node.type!=="quest")return;renameQ=f.node;
+ openModal(`<h3>✎ Переименовать квест</h3>
+ <div class="field"><label>Название (title) <span class="req">*</span></label><input id="ri-title" value="${escA(renameQ.title)}"></div>
+ <div class="field"><label>Имя файла</label><input id="ri-file" class="mono" value="${escA(renameQ.file)}"><div class="fhint">Латиница, без пробелов, обязательно .xml</div></div>
+ <div class="dfoot"><button class="btn ghost" data-act="modal-close">Отмена</button><button class="btn primary" data-act="qrename-ok">Сохранить</button></div>`);
+ const t=$("#ri-title");t.focus();t.select()}
+function toast(msg,act,fn){const id="t"+(++toastN);const el=document.createElement("div");el.className="toast";el.id=id;
+ el.innerHTML=`<span>${esc(msg)}</span>${act?`<button data-act="toast-act" data-t="${id}">${esc(act)}</button>`:""}`;
+ if(fn)el._fn=fn;$("#toasts").appendChild(el);setTimeout(()=>el.remove(),4200);
+ while($("#toasts").children.length>3)$("#toasts").firstChild.remove()}
+const GUIDE=`<h4>Как добавить новый тег</h4><ol>
+<li>Открой константу <b>REGISTRY_XML</b> в этом файле — единственный источник правды.</li>
+<li>Добавь запись <b>&lt;tag name="mytag" ru="Название" category="act" family="node" kind="s"&gt;</b>.</li>
+<li>Атрибуты: <b>&lt;attr lt;attribute key="…" ru="…" type="text|number|decimal|select|item|mob|npc|recipe|quest|step|ui|color|sprite" required="true" default="…" options="a|b"/&gt;</b>.</li>
+<li>Дети: <b>&lt;allowed&gt;tag1 tag2&lt;/allowed&gt;</b>.</li>
+<li><b>kind</b>: s — простой, c — контейнер. <b>family</b>: step | node | cond | param.</li>
+<li>Палитра, инспектор, XML и валидатор подхватят запись. <b>Код менять не нужно.</b></li></ol>
+<h4>«Монстр»: тег в теге внутри option</h4>
+<p style="font-size:12.5px;color:var(--dim);margin-bottom:8px">Глубина не ограничена — каждый контейнер объявляет детей через allowed:</p>
+<pre class="xml">${hlXML(`<tag name="bossfight" ru="Босс-файт" category="act" family="node" kind="c">
+  <description>Многофазный бой.</description>
+  <attribute key="boss" ru="Босс" type="mob" required="true"/>
+  <allowed>phase</allowed>
+</tag>
+<tag name="phase" ru="Фаза" category="act" family="node" kind="c">
+  <attribute key="hp" ru="Порог HP, %" type="number" default="50"/>
+  <allowed>spawn kill reward notify</allowed>
+</tag>
+<!-- в allowed тега option дописать: bossfight -->`)}</pre>`;
+function openRegistry(){const t=ui.regTag;
+ const chips=Object.entries(TAGS).map(([k,v])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}" style="${k===t?"":"border-left:3px solid "+catInfo(v.cat)[1]}">&lt;${k}&gt;</button>`).join("");
+ const body=ui.regTab==="tags"?`<div class="reglist">${chips}</div><pre class="xml regjson">${hlXML(xmlOfTag(t))}</pre>`:GUIDE;
+ openModal(`<h3>Реестр тегов <span class="devtag">XML · DEV</span></h3>
+ <div class="regnote">Реестр — данные, не код. Пользователи его не редактируют: вшивается при сборке.</div>
+ <div class="seg" style="margin-bottom:12px"><button data-act="reg-tab" data-t="tags" class="${ui.regTab==="tags"?"on":""}">Теги</button><button data-act="reg-tab" data-t="guide" class="${ui.regTab==="guide"?"on":""}">Как добавлять</button></div>
+ ${body}<div class="dfoot"><button class="btn" data-act="reg-dl">⇩ registry.xml</button></div>`)}
+/* МУТАЦИИ */
+function newQuestNode(folderId){const used=new Set(allQuests(proj().tree).map(x=>x.q.file));let i=1,f="NewQuest.xml";while(used.has(f))f="NewQuest"+(++i)+".xml";
+ const nq=Q(f,"Новый квест","Wizard",[B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона!"),B("option",{to:"#close",text:"Ок"})]),B("step",{id:"#end"})]);
+ commit(()=>{const dest=folderId?findTree(folderId):null;if(dest&&dest.node.type==="folder")dest.node.children.push(nq);else proj().tree.push(nq);S.qid=nq.id});
+ sel={type:"quest"};ui.mtab="canvas";closeSheet();renderAll();toast("Квест создан: "+f)}
+function makePresetNode(entry,q){const preset=entry.preset||{};const attrs=clone(preset.attrs||{});
+ const kids=(preset.kids||[]).map(k=>{
+  if(k[0]==="__cond")return B(TPL_COND[entry.tag],entry.tag==="killstep"?{enemy:"Spider",count:"2"}:entry.tag==="craftstep"?{name:"Axe",type:"Table",count:"1"}:entry.tag==="consumestep"?{target:"Player",item:"Apple",count:"1"}:{item:"Apple",count:"3"});
+  if(k[0]==="__rewards")return B("rewards",{},[B("reward",{mode:"exp",exp:"50"})]);
+  return B(k[0],clone(k[1]||{}),[],k[2]||"")});
+ if(STEP_TAGS.includes(entry.tag)&&!String(attrs.id||"").startsWith("#"))attrs.id=uniqStepId(q,attrs.id||"new_step");
+ return B(entry.tag,attrs,kids,preset.text||"")}
+function insertPal(i){const e=PALETTE[i];const q=activeQuest();
+ if(!q){toast("Открой квест");return}
+ if(e.sys){const id=e.preset.attrs.id;
+  if(q.steps.some(s=>s.attrs.id===id)){toast(`Шаг ${id} уже есть в квесте`);return}
+  const node=B("step",{id});
+  commit(()=>{q.steps.push(node)});sel={type:"block",id:node.id};ui.mtab="canvas";closeSheet();renderAll();
+  requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
+  toast("Добавлено: "+e.ru);return}
+ const t=resolveTarget(e.tag);
+ if(!t){toast(STEP_TAGS.includes(e.tag)?"Открой квест":"Сначала выбери контейнер на холсте (тап по блоку)");return}
+ const node=makePresetNode(e,q);
+ commit(()=>{t.arr.splice(t.idx,0,node)});
+ sel={type:"block",id:node.id};ui.mtab="canvas";closeSheet();renderAll();
+ requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
+ toast("Добавлено: "+(e.ru||TAGS[e.tag].ru))}
+function delBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;
+ if(f.node.tag==="step"&&SYS_STEPS.includes(f.node.attrs.id)){toast("Системный шаг удалить нельзя");return}
+ commit(()=>{f.arr.splice(f.idx,1);if(sel&&sel.id===id){sel=null;closeSheet()}});
+ toast("Блок удалён","Отменить",undo)}
+function dupBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;
+ const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");
+ commit(()=>{f.arr.splice(f.idx+1,0,c)});sel={type:"block",id:c.id};renderAll();toast("Дубликат создан")}
+function shiftBlk(id,dir){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;const j=f.idx+dir;if(j<0||j>=f.arr.length)return;
+ commit(()=>{f.arr.splice(f.idx,1);f.arr.splice(j,0,f.node)})}
+function openMoveTree(id){const f=findTree(id);if(!f)return;const n=f.node;const opts=[{id:"root",label:"📁 Корень проекта"}];
+ (function walk(arr,dep){for(const x of arr)if(x.type==="folder"){if(x.id!==n.id&&!(n.type==="folder"&&findIn([n],x.id)))opts.push({id:x.id,label:"📁 "+x.name,pad:dep});walk(x.children,dep+1)}})(proj().tree,1);
+ openModal(`<h3>⤴ Переместить «${esc(n.name||n.title)}»</h3><div class="movelist">${opts.map(o=>`<button data-act="move-pick" data-node="${n.id}" data-target="${o.id}" style="padding-left:${11+(o.pad||0)*14}px">${esc(o.label)}</button>`).join("")}</div>`)}
+function openMoveBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;const tag=f.node.tag;
+ const opts=[];
+ if(STEP_TAGS.includes(tag)){q.steps.forEach((s,i)=>{if(s.id!==id)opts.push({parent:"",idx:i,label:`Между шагами: позиция ${i+1} (${s.attrs.id})`})});opts.push({parent:"",idx:q.steps.length,label:"В самый конец квеста"})}
+ walkSkip(q.steps,id,n=>{if(TAGS[n.tag].allow.includes(tag))opts.push({parent:n.id,label:`${TAGS[n.tag].ru} · ${sum(n).slice(0,40)}`})});
+ if(!opts.length){toast("Нет допустимых мест для этого блока");return}
+ openModal(`<h3>⤴ Переместить «${esc(TAGS[tag].ru)}»</h3><div class="movelist">${opts.map(o=>`<button data-act="blk-move-pick" data-node="${id}" data-parent="${o.parent}" data-idx="${o.idx??""}">${esc(o.label)}</button>`).join("")}</div>`)}
+/* ЭКСПОРТ */
+function exportFiles(){const files=[];(function walk(arr,path){for(const n of arr){if(n.type==="folder"){const p=path+n.name+"/";files.push({path:p,data:""});walk(n.children,p)}else files.push({path:path+n.file,data:questXML(n)})}})(proj().tree,"");return files}
+function openExport(){const files=exportFiles();const xmls=files.filter(f=>!f.path.endsWith("/"));
+ openModal(`<h3>⇩ Экспорт «${esc(proj().name)}»</h3>
+ <p style="font-size:12px;color:var(--dim)">ZIP повторяет дерево папок 1:1. Распакуй в <span class="mono">Android/data/com.mindblocks.blocks/files/Quests</span> (Android) или <span class="mono">Документы/Cube Story/Quests</span> (ПК) и перезайди в мир.</p>
+ <pre class="xml exptree">${esc(proj().name+"/\n"+files.map(f=>"  "+f.path).join("\n"))}</pre>
+ <p style="font-size:12px;color:var(--dim)">${xmls.length} XML · ${files.length-xmls.length} папок</p>
+ <div class="dfoot"><button class="btn" data-act="export-xml" ${activeQuest()?"":"disabled"}>⇩ XML квеста</button><button class="btn primary" data-act="export-zip">⇩ ZIP проекта</button></div>`)}
+/* СОБЫТИЯ */
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");if(!el)return;const act=el.dataset.act,d=el.dataset;
+ if(el.closest(".tnode")&&["node-rename","node-del","node-move","new-quest"].includes(act))e.stopPropagation();
+ switch(act){
+  case"theme":S.theme=S.theme==="dark"?"light":"dark";save();renderAll();break;
+  case"go-home":view="home";sel=null;closeSheet();closeModal();save();renderAll();break;
+  case"undo":undo();break;case"redo":redo();break;
+  case"mtab":goTab(d.tab);break;
+  case"pcat":ui.pcat=d.cat;$("#palBody").innerHTML=renderPalette();break;
+  case"pal-ins":insertPal(+d.i);break;
+  case"open-quest":S.qid=d.id;sel=null;goTab("canvas");save();break;
+  case"fold":{const i=ui.folded.indexOf(d.id);i<0?ui.folded.push(d.id):ui.folded.splice(i,1);renderTree();break}
+  case"quest-props":sel={type:"quest"};ui.sheet=true;renderAll();break;
+  case"sheet-open":ui.sheet=true;renderAll();break;
+  case"sheet-close":closeSheet();renderAll();break;
+  case"add-step":{const q=activeQuest();if(!q){toast("Сначала создай квест");break}
+   const node=B("step",{id:uniqStepId(q,"new_step")},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})]);
+   commit(()=>{let i=q.steps.findIndex(s=>s.attrs.id==="#end");if(i<0)i=q.steps.length;q.steps.splice(i,0,node)});
+   sel={type:"block",id:node.id};ui.mtab="canvas";closeSheet();renderAll();
+   requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));toast("Шаг добавлен");break}
+  case"b-up":shiftBlk(d.id,-1);break;case"b-down":shiftBlk(d.id,1);break;
+  case"b-dup":dupBlk(d.id);break;case"b-del":delBlk(d.id);break;
+  case"b-col":{const i=ui.colB.indexOf(d.id);i<0?ui.colB.push(d.id):ui.colB.splice(i,1);renderCanvas();break}
+  case"cp-toggle":ui.cpick=!ui.cpick;renderAll();break;
+  case"cp-pre":setPick(d.hex);break;
+  case"blk-move":openMoveBlk(d.id);break;
+  case"blk-move-pick":{const q=activeQuest();const f=findBlk(q.steps,d.node);if(!f)break;const n=f.node;
+   commit(()=>{f.arr.splice(f.idx,1);
+    if(!d.parent){let i=d.idx!==""?+d.idx:q.steps.length;i=Math.min(i,q.steps.length);q.steps.splice(i,0,n)}
+    else{const p=findBlk(q.steps,d.parent);if(p)p.node.children.push(n);else q.steps.push(n)}});
+   closeModal();sel={type:"block",id:n.id};ui.mtab="canvas";renderAll();toast("Перемещено");break}
+  case"zoom-in":ui.zoom=Math.min(1.4,+(ui.zoom+0.1).toFixed(2));renderCanvas();break;
+  case"zoom-out":ui.zoom=Math.max(0.7,+(ui.zoom-0.1).toFixed(2));renderCanvas();break;
+  case"new-folder":openPrompt("Новая папка","Новая папка","Создать",v=>{if(!v.trim())return;commit(()=>{const dest=d.id?findTree(d.id):null;const f=F(v.trim());if(dest&&dest.node.type==="folder")dest.node.children.push(f);else proj().tree.push(f)});toast("Папка создана")});break;
+  case"new-quest":newQuestNode(d.id);break;
+  case"node-rename":{const f=findTree(d.id);if(!f)break;const n=f.node;
+   if(n.type==="quest"){openQuestRename(d.id);break}
+   openPrompt("Имя папки",n.name,"Сохранить",v=>{if(!v.trim())return;commit(()=>{n.name=v.trim()});toast("Переименовано")});break}
+  case"qrename-ok":{if(!renameQ)break;const t=$("#ri-title").value.trim();let f=$("#ri-file").value.trim();
+   if(!t){toast("Название не может быть пустым");break}
+   if(f&&!f.endsWith(".xml"))f+=".xml";
+   if(!f){toast("Имя файла не может быть пустым");break}
+   if(/[\\/:*?"<>|]/.test(f)){toast("Недопустимые символы в имени файла");break}
+   if(allQuests(proj().tree).some(x=>x.q!==renameQ&&x.q.file===f)){toast("Файл с таким именем уже есть в проекте");break}
+   const q=renameQ;closeModal();commit(()=>{q.title=t;q.file=f});toast("Квест переименован");break}
+  case"node-del":{const f=findTree(d.id);if(!f)break;const n=f.node;const cnt=n.type==="folder"?allQuests([n]).length:1;
+   openConfirm("Удалить "+(n.type==="folder"?"папку":"квест"),`«${n.name||n.title}»${cnt?` и вложенные квесты (${cnt})`:""} будут удалены.`,"Удалить",()=>{commit(()=>{f.arr.splice(f.idx,1);if(S.qid&&!findTree(S.qid)){const qs=allQuests(proj().tree);S.qid=qs[0]?.q.id||null}sel=null;closeSheet()});toast("Удалено","Отменить",undo)});break}
+  case"node-move":openMoveTree(d.id);break;
+  case"move-pick":{const f=findTree(d.node);if(!f)break;const n=f.node;
+   commit(()=>{f.arr.splice(f.idx,1);if(d.target==="root")proj().tree.push(n);else{const t=findTree(d.target);if(t&&t.node.type==="folder")t.node.children.push(n);else proj().tree.push(n)}});closeModal();renderAll();toast("Перемещено");break}
+  case"opt-mode":{const q=activeQuest();const f=findBlk(q.steps,sel.id);if(!f)break;const n=f.node;const toAuto=d.mode==="auto";
+   commit(()=>{if(toAuto){delete n.attrs.to;delete n.attrs.text;n.attrs.auto=n.attrs.auto||"";n.attrs.check=n.attrs.check||"0.5"}else{delete n.attrs.auto;delete n.attrs.check;delete n.attrs.start;n.attrs.to="#close";n.attrs.text=n.attrs.text||"Ок"}});break}
+  case"rew-mode":{const q=activeQuest();const f=findBlk(q.steps,sel.id);if(!f)break;
+   commit(()=>{f.node.attrs.mode=d.mode;if(d.mode==="exp"&&!f.node.attrs.exp)f.node.attrs.exp="100"});break}
+  case"ins-color":{const wrap=el.closest(".insp");const ta=wrap?.querySelector(".tafront");if(!ta)break;
+   const hex=ui.pick.slice(1).toUpperCase();const s=ta.selectionStart,e2=ta.selectionEnd;const piece=ta.value.slice(s,e2)||"текст";
+   const nv=ta.value.slice(0,s)+`[${hex}]${piece}[-]`+ta.value.slice(e2);
+   const f=findBlk(activeQuest().steps,d.id);commit(()=>{f.node.text=nv});break}
+  case"ins-nl":{const wrap=el.closest(".insp");const ta=wrap.querySelector(".tafront");if(!ta)break;const s=ta.selectionStart;
+   const nv=ta.value.slice(0,s)+"\n"+ta.value.slice(ta.selectionEnd);const f=findBlk(activeQuest().steps,d.id);commit(()=>{f.node.text=nv});break}
+  case"copy-xml":{const q=activeQuest();if(!q)break;const x=questXML(q);
+   (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast("XML скопирован")).catch(()=>{const t=document.createElement("textarea");t.value=x;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("XML скопирован")});break}
+  case"export":openExport();break;
+  case"export-zip":{const files=exportFiles();if(!files.length){toast("Проект пуст — нечего экспортировать");break}
+   download(safeName(proj().name)+".zip",zipStore(files));toast("ZIP скачан — распакуй в папку Quests");break}
+  case"export-xml":{const q=activeQuest();if(!q)break;download(q.file,new Blob([questXML(q)],{type:"application/xml"}));toast(q.file+" скачан");break}
+  case"prob-goto":{S.qid=d.q;sel=d.uid?{type:"block",id:d.uid}:{type:"quest"};ui.mtab="canvas";closeSheet();save();renderAll();
+   requestAnimationFrame(()=>{const t=d.uid?document.querySelector(`#canvas [data-uid="${d.uid}"]`):document.querySelector(".hat");t?.scrollIntoView({block:"center",behavior:"smooth"})});break}
+  case"proj-open":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;S.pid=p.id;const qs=allQuests(p.tree);S.qid=qs[0]?.q.id||null;sel=null;undoStack=[];redoStack=[];view="editor";ui.mtab="canvas";closeSheet();save();renderAll();break}
+  case"proj-new":openPrompt("Название проекта","Мой набор квестов","Создать",v=>{if(!v.trim())return;
+   const p={id:uid(),name:v.trim(),tree:[],modified:Date.now()};S.projects.push(p);S.pid=p.id;S.qid=null;sel=null;undoStack=[];redoStack=[];view="editor";ui.mtab="tree";save();renderAll();toast("Проект создан — добавь первый квест")});break;
+  case"proj-rename":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;openPrompt("Имя проекта",p.name,"Сохранить",v=>{if(v.trim()){p.name=v.trim();p.modified=Date.now();save();renderAll()}});break}
+  case"proj-dup":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;const c=clone(p);c.id=uid();c.name=p.name+" (копия)";c.modified=Date.now();
+   (function reid(arr){for(const n of arr){n.id=uid();if(n.type==="folder")reid(n.children);else if(n.type==="quest")walkBlk(n.steps,x=>x.id=uid())}})(c.tree);
+   S.projects.push(c);save();renderAll();toast("Проект продублирован");break}
+  case"proj-del":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;
+   openConfirm("Удалить проект",`«${p.name}» и все его квесты будут удалены.`,"Удалить",()=>{
+    const idx=S.projects.indexOf(p);lastDeleted={p,idx};S.projects.splice(idx,1);
+    if(!S.projects.length)S.projects.push({id:uid(),name:"Мой проект",tree:[],modified:Date.now()});
+    if(S.pid===p.id){S.pid=S.projects[0].id;S.qid=allQuests(proj().tree)[0]?.q.id||null}
+    save();renderAll();toast("Проект удалён","Отменить",()=>{if(lastDeleted){S.projects.splice(Math.min(lastDeleted.idx,S.projects.length),0,lastDeleted.p);lastDeleted=null;save();renderAll()}})});break}
+  case"registry":openRegistry();break;
+  case"reg-sel":ui.regTag=d.tag;openRegistry();break;
+  case"reg-tab":ui.regTab=d.t;openRegistry();break;
+  case"reg-dl":download("registry.xml",new Blob([REGISTRY_XML],{type:"application/xml"}));toast("registry.xml скачан");break;
+  case"modal-close":closeModal();renderAll();break;
+  case"confirm-ok":{const fn=confirmFn;closeModal();fn&&fn();break}
+  case"prompt-ok":{const v=$("#modalInput")?.value??"";const fn=promptFn;closeModal();fn&&fn(v);break}
+  case"toast-act":{const t=$("#"+d.t);const fn=t?._fn;t?.remove();fn&&fn();break}
+ }
+});
+document.addEventListener("change",e=>{
+ const t=e.target;
+ if(t.dataset.cphex){let v=t.value.trim();if(v&&!v.startsWith("#"))v="#"+v;
+  if(/^#[0-9a-fA-F]{6}$/.test(v)){setPick(v.toUpperCase())}else{t.value=ui.pick;toast("Нужен HEX вида #FFAA00")}return}
+ if(t.dataset.inp==="hsort"){ui.hsort=t.value;renderHome();return}
+ if(t.dataset.inp==="tsort"){ui.tsort=t.value;renderTree();return}
+ if(t.dataset.qkey){const q=activeQuest();if(!q)return;const k=t.dataset.qkey;const v=t.type==="checkbox"?t.checked:t.value;
+  if(k==="file"){let f=v.trim();if(f&&!f.endsWith(".xml"))f+=".xml";
+   if(!f||/[\\/:*?"<>|]/.test(f)){toast("Недопустимое имя файла");renderAll();return}
+   if(allQuests(proj().tree).some(x=>x.q!==q&&x.q.file===f)){toast("Файл с таким именем уже есть");renderAll();return}
+   commit(()=>{q.file=f});return}
+  commit(()=>{if(k.startsWith("gate.")){q.gate=q.gate||{quest:"",step:""};q.gate[k.split(".")[1]]=v;if(!q.gate.quest&&!q.gate.step)q.gate=null}else q[k]=v});return}
+ if(t.dataset.fkey){const q=activeQuest();if(!q)return;const f=findBlk(q.steps,t.dataset.fuid);if(!f)return;const n=f.node,k=t.dataset.fkey,v=t.value;
+  if(k==="__text"){commit(()=>{n.text=v});return}
+  if(n.tag==="step"&&k==="id"){const old=n.attrs.id;
+   if(!v.trim()||(SYS_STEPS.includes(v)&&!SYS_STEPS.includes(old))){toast("Недопустимый id");renderAll();return}
+   if(q.steps.some(s=>s!==n&&s.attrs.id===v)){toast("Такой id уже есть в квесте");renderAll();return}
+   commit(()=>{n.attrs.id=v;walkBlk(q.steps,x=>{if(x.tag==="option"){if(x.attrs.to===old)x.attrs.to=v;if(x.attrs.auto===old)x.attrs.auto=v}})});toast("id обновлён, ссылки переписаны");return}
+  commit(()=>{n.attrs[k]=v;if(n.tag==="image"&&k==="atlas")n.attrs.sprite=(SPRITES[v]||[""])[0]});return}
+});
+document.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.innerHTML=paintText(t.value)+"\n";back.scrollTop=t.scrollTop}return}
+ if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome();const i=$("#homeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+ if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree();const i=$("#treeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+ if(t.dataset.inp==="pq"){ui.pq=t.value;const b=$("#palBody");const st=b.scrollTop;b.innerHTML=renderPalette();b.scrollTop=st;const i=b.querySelector('[data-inp="pq"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+});
+document.addEventListener("scroll",e=>{const t=e.target;
+ if(t.dataset&&t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.scrollTop=t.scrollTop;back.scrollLeft=t.scrollLeft}}
+},true);
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){if(!$("#modalRoot").hidden){closeModal();renderAll()}else if(ui.sheet){closeSheet();renderAll()}return}
+ if(e.target.id==="modalInput"&&e.key==="Enter"){const fn=promptFn;const v=e.target.value;closeModal();fn&&fn(v);return}
+ if((e.target.id==="ri-title"||e.target.id==="ri-file")&&e.key==="Enter"){document.querySelector('[data-act="qrename-ok"]')?.click();return}
+});
+/* HEX-палитра: hue хранится отдельно */
+function cpMove(e,el){const r=el.getBoundingClientRect();
+ if(cpDrag==="sv"){ui.hsv.s=clamp((e.clientX-r.left)/r.width,0,1);ui.hsv.v=1-clamp((e.clientY-r.top)/r.height,0,1)}
+ else ui.hsv.h=clamp((e.clientX-r.left)/r.width,0,1)*359.99;
+ ui.pick=hsvToHex(ui.hsv);refreshPicker()}
+document.addEventListener("pointerdown",e=>{
+ const sv=e.target.closest("#cp-sv"),hu=e.target.closest("#cp-hue");
+ if(!sv&&!hu)return;e.preventDefault();
+ cpDrag=sv?"sv":"hue";
+ (sv||hu).setPointerCapture?.(e.pointerId);
+ cpMove(e,sv||hu)});
+document.addEventListener("pointermove",e=>{if(!cpDrag)return;const el=cpDrag==="sv"?$("#cp-sv"):$("#cp-hue");if(!el){cpDrag=null;return}e.preventDefault();cpMove(e,el)});
+document.addEventListener("pointerup",()=>cpDrag=null);
+document.addEventListener("pointercancel",()=>cpDrag=null);
+/* тап по блоку → только выделение */
+$("#canvas").addEventListener("click",e=>{
+ if(suppressClick)return;
+ if(e.target.closest("[data-act]"))return;
+ const b=e.target.closest(".blk");
+ if(b){sel={type:"block",id:b.dataset.uid};renderAll()}
+ else if(sel){sel=null;closeSheet();renderAll()}
+});
+/* ══════════ TOUCH DRAG: удержи ~0.3с и тяни; шаги (включая #end) — между шагами ══════════ */
+const scEl=$("#canvasScroll");
+const dropLine=document.createElement("div");dropLine.id="dropLine";dropLine.hidden=true;scEl.appendChild(dropLine);
+function showLineAt(y,left,width){const r=scEl.getBoundingClientRect();
+ dropLine.style.left=(left-r.left+scEl.scrollLeft)+"px";
+ dropLine.style.width=width+"px";
+ dropLine.style.top=(y-r.top+scEl.scrollTop-1.5)+"px";
+ dropLine.hidden=false}
+function tdCleanup(){clearTimeout(tdTimer);tdTimer=null;AS.on=false;
+ if(touchDrag){touchDrag.ghost?.remove();touchDrag.src?.classList.remove("dragging")}
+ touchDrag=null;dropLine.hidden=true;$$(".drop-inside").forEach(x=>x.classList.remove("drop-inside"))}
+function updateTouchDrop(x,y){
+ const q=activeQuest();if(!q||!touchDrag)return;
+ $$(".drop-inside").forEach(z=>z.classList.remove("drop-inside"));
+ const f=findBlk(q.steps,touchDrag.id);if(!f)return;
+ if(STEP_TAGS.includes(f.node.tag)){
+  const els=q.steps.map(s=>document.querySelector(`#canvas [data-uid="${s.id}"]`)).filter(Boolean);
+  let idx=els.length;
+  for(let i=0;i<els.length;i++){const r=els[i].getBoundingClientRect();if(y<r.top+r.height/2){idx=i;break}}
+  touchDrag.plan={arr:q.steps,idx,parentUid:null};
+  const cvR=$("#canvas").getBoundingClientRect();
+  if(idx<els.length){const r=els[idx].getBoundingClientRect();showLineAt(r.top-4,cvR.left,cvR.width)}
+  else if(els.length){const r=els[els.length-1].getBoundingClientRect();showLineAt(r.bottom+6,cvR.left,cvR.width)}
+  return}
+ const el=document.elementFromPoint(x,y);
+ const zone=el&&el.closest("[data-drop]");
+ if(!zone)return;
+ const zd=zone.dataset.drop;
+ if(zd==="body"){const pf=findBlk(q.steps,zone.dataset.parent);if(!pf)return;
+  if(pf.node.id===touchDrag.id||isDesc(touchDrag.id,pf.node.id)){touchDrag.plan=null;dropLine.hidden=true;return}
+  touchDrag.plan={arr:pf.node.children,idx:pf.node.children.length,parentUid:pf.node.id};
+  zone.classList.add("drop-inside");dropLine.hidden=true;return}
+ const tf=findBlk(q.steps,zone.dataset.uid);if(!tf)return;
+ const r=zone.getBoundingClientRect();const boundary=r.top+r.height/2;
+ let after;
+ if(touchDrag.lastKey===tf.node.id&&Math.abs(y-boundary)<6)after=touchDrag.lastAfter;else after=y>=boundary;
+ touchDrag.lastKey=tf.node.id;touchDrag.lastAfter=after;
+ const idx=tf.idx+(after?1:0);
+ const parentUid=tf.parent&&tf.parent.type!=="quest"?tf.parent.id:null;
+ touchDrag.plan={arr:tf.arr,idx,parentUid};
+ if(idx<tf.arr.length){const nxt=document.querySelector(`#canvas [data-uid="${tf.arr[idx].id}"]`);if(nxt){const nr=nxt.getBoundingClientRect();showLineAt(nr.top-3,nr.left,nr.width)}}
+ else{const lastEl=document.querySelector(`#canvas [data-uid="${tf.arr[tf.arr.length-1].id}"]`);if(lastEl){const lr=lastEl.getBoundingClientRect();showLineAt(lr.bottom+4,lr.left,lr.width)}}}
+const AS={on:false};
+function asTick(){if(!AS.on||!touchDrag)return;
+ const r=scEl.getBoundingClientRect();let dy=0;
+ if(touchDrag.cy<r.top+56)dy=-Math.min(14,(r.top+56-touchDrag.cy)*.3);
+ else if(touchDrag.cy>r.bottom-56)dy=Math.min(14,(touchDrag.cy-(r.bottom-56))*.3);
+ if(dy){scEl.scrollTop+=dy;updateTouchDrop(touchDrag.cx,touchDrag.cy)}
+ requestAnimationFrame(asTick)}
+function startTouchDrag(){if(!touchDrag)return;
+ const q=activeQuest();const f=q&&findBlk(q.steps,touchDrag.id);if(!f){tdCleanup();return}
+ touchDrag.active=true;
+ const r=touchDrag.src.getBoundingClientRect();
+ const g=touchDrag.src.cloneNode(true);g.classList.add("touch-ghost");g.classList.remove("sel");
+ g.style.width=r.width+"px";g.style.left=r.left+"px";g.style.top=r.top+"px";
+ touchDrag.dx=touchDrag.x0-r.left;touchDrag.dy=touchDrag.y0-r.top;
+ document.body.appendChild(g);touchDrag.ghost=g;
+ touchDrag.src.classList.add("dragging");
+ if(navigator.vibrate)navigator.vibrate(15);
+ AS.on=true;requestAnimationFrame(asTick);
+ updateTouchDrop(touchDrag.x0,touchDrag.y0)}
+scEl.addEventListener("touchstart",e=>{
+ if(e.touches.length!==1){tdCleanup();return}
+ if(e.target.closest("[data-act],button,input,select,textarea"))return;
+ const blk=e.target.closest(".blk");if(!blk)return;
+ const t=e.touches[0];
+ touchDrag={id:blk.dataset.uid,src:blk,x0:t.clientX,y0:t.clientY,cx:t.clientX,cy:t.clientY,active:false,ghost:null,plan:null,lastKey:null,lastAfter:false};
+ tdTimer=setTimeout(startTouchDrag,320);
+},{passive:true});
+scEl.addEventListener("touchmove",e=>{
+ if(!touchDrag)return;
+ if(e.touches.length!==1){tdCleanup();return}
+ const t=e.touches[0];
+ if(!touchDrag.active){if(Math.hypot(t.clientX-touchDrag.x0,t.clientY-touchDrag.y0)>10)tdCleanup();return}
+ e.preventDefault();
+ touchDrag.cx=t.clientX;touchDrag.cy=t.clientY;
+ touchDrag.ghost.style.left=(t.clientX-touchDrag.dx)+"px";
+ touchDrag.ghost.style.top=(t.clientY-touchDrag.dy)+"px";
+ updateTouchDrop(t.clientX,t.clientY)},{passive:false});
+scEl.addEventListener("touchend",()=>{
+ if(!touchDrag)return;
+ const wasActive=touchDrag.active,plan=touchDrag.plan,id=touchDrag.id;
+ tdCleanup();
+ if(!wasActive)return;
+ suppressClick=true;setTimeout(()=>suppressClick=false,350);
+ if(!plan)return;
+ const q=activeQuest();if(!q)return;
+ const f=findBlk(q.steps,id);if(!f)return;
+ const{arr,idx,parentUid}=plan;
+ if(parentUid&&(parentUid===id||isDesc(id,parentUid))){toast("Нельзя вложить блок в самого себя");return}
+ if(parentUid){const pf=findBlk(q.steps,parentUid);if(!pf||!TAGS[pf.node.tag].allow.includes(f.node.tag)){toast(`Нельзя вложить <${f.node.tag}> сюда`);return}}
+ else if(!STEP_TAGS.includes(f.node.tag)){toast("Этот блок — только внутрь контейнера");return}
+ if(arr===f.arr&&(idx===f.idx||idx===f.idx+1))return;
+ commit(()=>{f.arr.splice(f.idx,1);let ins=idx;if(f.arr===arr&&f.idx<idx)ins--;arr.splice(Math.min(ins,arr.length),0,f.node)});
+ sel={type:"block",id};renderAll();toast("Перемещено")});
+scEl.addEventListener("touchcancel",tdCleanup);
+scEl.addEventListener("contextmenu",e=>e.preventDefault());
+window.addEventListener("beforeunload",()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}});
+/* СТАРТ */
+(function(){
+ const fresh=!load();S=load()||seed();
+ const fill=(id,arr)=>{$("#"+id).innerHTML=arr.map(v=>`<option value="${escA(v)}">`).join("")};
+ fill("dl-mob",MOBS);fill("dl-item",ITEMS);fill("dl-recipe",RECIPES);fill("dl-color",COLORS);fill("dl-ui",UIIDS);
+ $("#dl-npc").innerHTML=NPC.map(([k,ru])=>`<option value="${k}">${ru}</option>`).join("");
+ renderAll();
+ if(fresh)toast("Демо-проекты загружены. Всё сохраняется локально.");
+  if(!NPC.length&&!MOBS.length&&!ITEMS.length&&!RECIPES.length)toast("Словари не загружены: пикеры будут пустыми");
+})();
+</script>
+<script src="./bridge.js"></script>
+</body>
+</html>
