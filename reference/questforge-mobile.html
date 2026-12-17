@@ -218,6 +218,9 @@ svg.logo{width:24px;height:24px;flex:none}
 .clrbar .btn{font-size:11.5px;padding:7px 10px}
 .cswatch{width:38px;height:34px;border-radius:8px;border:1px solid var(--line);flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
 .chexin{width:96px;flex:none;font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:8px;text-transform:uppercase}
+.symsrow{font-size:12px;color:var(--dim);margin-top:7px;cursor:pointer;user-select:none}
+.symsrow input{width:auto;margin:0}
+.tsym{color:var(--dim);opacity:.72;font-weight:400;background:color-mix(in srgb,var(--dim) 14%,transparent);border-radius:3px;padding:0 1px}
 .cpicker{background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px;margin-top:7px}
 .cp-sv{position:relative;height:150px;border-radius:8px;cursor:crosshair;touch-action:none;border:1px solid var(--line)}
 .cp-knob{position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
@@ -731,7 +734,12 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let _u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escA=s=>esc(s).replace(/"/g,"&quot;");
-const paintText=s=>esc(s).replace(/\[([0-9a-fA-F]{6})\]([\s\S]*?)\[-\]/g,(m,c,t)=>`<span style="color:#${c}">${t}</span>`).replace(/\[-\]/g,"");
+function paintText(s){const raw=String(s??""),re=/\[([0-9a-fA-F]{6}|-)\]/g;let out="",last=0,colors=[],m;
+ while((m=re.exec(raw))){const seg=raw.slice(last,m.index);if(seg){const c=colors[colors.length-1];out+=c?`<span style="color:#${c}">${esc(seg)}</span>`:esc(seg)}
+  if(ui.syms)out+=`<span class="tsym">${esc(m[0])}</span>`;
+  if(m[1]==="-")colors.pop();else colors.push(m[1].toUpperCase());last=re.lastIndex}
+ const tail=raw.slice(last);if(tail){const c=colors[colors.length-1];out+=c?`<span style="color:#${c}">${esc(tail)}</span>`:esc(tail)}
+ return out}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const B=(tag,attrs={},children=[],text="")=>({id:uid(),tag,attrs,children,text});
 const F=(name,children=[])=>({id:uid(),type:"folder",name,children});
@@ -739,7 +747,7 @@ const Q=(file,title,npc,steps,x={})=>Object.assign({id:uid(),type:"quest",file,t
 const LS="questforge_v5";
 let S,view="home",undoStack=[],redoStack=[],sel=null,confirmFn=null,promptFn=null,toastN=0,saveT=null,lastDeleted=null,renameQ=null,cpDrag=null;
 let touchDrag=null,tdTimer=null,suppressClick=false;
-const ui={mtab:"canvas",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],sheet:false,regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false};
+const ui={mtab:"canvas",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],sheet:false,regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
 function seed(){
  const q1=Q("MyQuest.xml","Основной Квест","Wizard",[
   B("step",{id:"#start"},[B("intro",{},[],"Привет, [FFAA00]как дела[-]?"),B("desc",{},[],"[FFAA00]Рад[-] тебя снова видеть! Как дела?"),B("option",{to:"bad_mood_step",text:"[FF0000]Плохо[-]"}),B("option",{to:"good_mood_step",text:"[00FF00]Норм[-]"},[B("journal")])]),
@@ -1122,6 +1130,7 @@ function inspectorHTML(){const q=activeQuest();
  if(d.text)textEd=`<div class="field"><label>Текст</label>
   <div class="tawrap"><div class="taback" data-taback="${n.id}">${paintText(n.text||"")}\n</div><textarea class="tafront" data-fkey="__text" data-fuid="${n.id}" data-tafront="${n.id}" spellcheck="false">${esc(n.text)}</textarea></div>
   <div class="clrbar"><button class="cswatch" id="cp-swatch" data-act="cp-toggle" style="background:${ui.pick}" title="Открыть палитру"></button><input class="chexin" id="cp-barhex" data-cphex="bar" value="${ui.pick}" maxlength="7" spellcheck="false"><button class="btn" data-act="ins-color" data-id="${n.id}">[цвет]…[-]</button><button class="btn" data-act="ins-nl" data-id="${n.id}">↵ Перенос</button></div>
+  <label class="row symsrow"><input type="checkbox" data-act="toggle-syms" ${ui.syms?"checked":""}> Служебные символы</label>
   ${ui.cpick?cpickerHTML(n.id):""}
   <div class="fhint">Цвет в игре: [RRGGBB]текст[-]. Превью на холсте и в поле покажет цвет сразу.</div></div>`;
  const sys=n.tag==="step"&&SYS_STEPS.includes(n.attrs.id);
@@ -1298,6 +1307,7 @@ document.addEventListener("click",e=>{
   case"b-dup":dupBlk(d.id);break;case"b-del":delBlk(d.id);break;
   case"b-col":{const i=ui.colB.indexOf(d.id);i<0?ui.colB.push(d.id):ui.colB.splice(i,1);renderCanvas();break}
   case"cp-toggle":ui.cpick=!ui.cpick;renderAll();break;
+ case"toggle-syms":ui.syms=!!el.checked;renderAll();break;
   case"cp-pre":setPick(d.hex);break;
   case"blk-move":openMoveBlk(d.id);break;
   case"blk-move-pick":{const q=activeQuest();const f=findBlk(q.steps,d.node);if(!f)break;const n=f.node;
