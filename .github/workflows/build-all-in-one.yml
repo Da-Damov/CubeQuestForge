@@ -127,7 +127,6 @@ jobs:
   build-android:
     name: Android (Universal APK)
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -138,96 +137,47 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: >-
-            aarch64-linux-android,armv7-linux-androideabi,
-            i686-linux-android,x86_64-linux-android
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            . -> src-tauri/target
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - uses: actions/setup-python@v5
+      # Это правильное действие для настройки Android SDK
+      - uses: android-actions/setup-android@v3
         with:
-          python-version: '3.12'
+          cmdline-tools-version: 11076708
 
-      - name: Accept Android licenses
+      - name: Install NDK
         run: |
-          yes | sdkmanager --licenses >/dev/null 2>&1 || true
-
-      - name: Install NDK + build-tools
-        run: |
-          sdkmanager "ndk;${NDK_VERSION}" "build-tools;34.0.0" "platforms;android-34"
-          echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          sdkmanager "ndk;27.2.12479018"
+          echo "NDK_HOME=${ANDROID_HOME}/ndk/27.2.12479018" >> $GITHUB_ENV
 
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
 
-      - name: Prepare web assets (mobile)
-        run: QF_TARGET=android bash scripts/prepare-web.sh
+      - name: Prepare web (mobile)
+        env:
+          QF_TARGET: android
+        run: bash scripts/prepare-web.sh
 
-      - name: Init Android project (first time only)
+      - name: Init Android project (if not exists)
         run: |
-          if [ ! -d src-tauri/gen/android ]; then
+          if [ ! -d "src-tauri/gen/android" ]; then
             cargo tauri android init
           fi
 
-      - name: Patch gradle for universal APK
-        # Включаем ABI splits + isUniversalApk=true
-        run: |
-          GRADLE="src-tauri/gen/android/app/build.gradle.kts"
-          if ! grep -q "isUniversalApk" "$GRADLE"; then
-            sed -i "/android {/a\\
-              splits {\\
-                abi {\\
-                  isEnable = true\\
-                  reset()\\
-                  include(\"arm64-v8a\", \"armeabi-v7a\", \"x86\", \"x86_64\")\\
-                  isUniversalApk = true\\
-                }\\
-              }" "$GRADLE"
-          fi
-
       - name: Build Android Universal APK
-        run: |
-          cargo tauri android build --apk \
-            --target aarch64 \
-            --target armv7 \
-            --target i686 \
-            --target x86_64
-
-      - name: Sign APK (if keystore secret present)
-        if: ${{ env.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: |
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > /tmp/release.keystore
-          BT="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
-          APK="$(find src-tauri/gen/android/app/build/outputs/apk/universal/release -name '*-universal-release-unsigned.apk' | head -1)"
-          "$BT/zipalign" -f 4 "$APK" "${APK%.apk}-aligned.apk"
-          "$BT/apksigner" sign \
-            --ks /tmp/release.keystore \
-            --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass "pass:$ANDROID_KEYSTORE_PASSWORD" \
-            --out "${APK%.apk}-signed.apk" \
-            "${APK%.apk}-aligned.apk"
-          rm /tmp/release.keystore "${APK%.apk}-aligned.apk"
-          mv "${APK%.apk}-signed.apk" "$APK"
+          QF_TARGET: android
+        run: cargo tauri android build --apk
 
-      - name: Upload Android artifacts
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: questforge-android
-          if-no-files-found: error
+          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
           retention-days: 30
-          path: |
-            src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
 
   # ═══════════════════════════════════════════════════════════════════════
   # GitHub Release (только по тегу v*)
