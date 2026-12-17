@@ -382,7 +382,7 @@ const TAGS={};
 const doc=new DOMParser().parseFromString(REGISTRY_XML,"application/xml");
 doc.querySelectorAll("tag").forEach(t=>{
 const g=k=>t.getAttribute(k)||"";
-const attrs=[...t.querySelectorAll("attribute")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
+const attrs=[...t.querySelectorAll("attr,attribute")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
 const al=t.querySelector("allowed");
 TAGS[g("name")]={ru:g("ru"),cat:g("category"),fam:g("family"),kind:g("kind"),text:t.getAttribute("text")==="true",condAttr:g("condition"),desc:(t.querySelector("description")?.textContent||"").trim(),attrs,allow:al?al.textContent.trim().split(/\s+/):[]};
 });
