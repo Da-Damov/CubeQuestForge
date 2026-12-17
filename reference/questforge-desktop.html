@@ -310,8 +310,8 @@ pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;pad
 <input id="homeQ" placeholder="Поиск проекта…" data-inp="hq">
 <select data-inp="hsort"><option value="recent">Сначала недавние</option><option value="name">По имени</option><option value="quests">По числу квестов</option></select>
 <div class="spacer"></div>
-<button class="btn" data-act="registry">Реестр <span class="devtag">XML</span></button>
 <button class="ibtn" data-act="theme" title="Сменить тему">◐</button>
+<button class="btn" data-act="proj-import" title="Импортировать папку с квестами">⤓ Импорт проекта</button>
 <button class="btn primary" data-act="proj-new">＋ Новый проект</button>
 </div>
 <div id="projGrid"></div>
@@ -326,7 +326,6 @@ pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;pad
 <button class="ibtn" id="undoBtn" data-act="undo" title="Отменить (Ctrl+Z)">↩</button>
 <button class="ibtn" id="redoBtn" data-act="redo" title="Повторить (Ctrl+Y)">↪</button>
 <button class="btn" data-act="rtab" data-tab="prob">Проверка <span class="badge zero" id="probBadge">0</span></button>
-<button class="btn" data-act="registry">Реестр <span class="devtag">XML</span></button>
 <button class="btn primary" data-act="export">⇩ Экспорт</button>
 <button class="ibtn" data-act="theme" title="Сменить тему">◐</button>
 </header>
@@ -429,9 +428,9 @@ if(d.cat!==cat)continue;
 if(d.fam==="step"){
 if(!d.condAttr){
 P.push({tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
-P.push({tag:"step",ru:"Шаг #start",sys:true,preset:{attrs:{id:"#start"}}});
-P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}});
-P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}});
+P.push({tag:"step",ru:"Шаг #start",sys:true,preset:{attrs:{id:"#start"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
 }else{
 P.push({tag:name,ru:d.ru,preset:{attrs:{id:"new_"+name},kids:[["intro",{},"Задание…"],["desc",{},"Ещё не выполнено…"],["finish",{},"Отлично!"],["__cond",{}],["__rewards",{}],["option",{to:"#end",text:"Ок"}]]}});
 }
@@ -474,7 +473,7 @@ if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c
 const to=n=>Math.round((n+m)*255).toString(16).padStart(2,"0");return("#"+to(r)+to(g)+to(b)).toUpperCase()}
 /* ══════════ STATE ══════════ */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let _u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
+let qfKeyBuf="",_u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escA=s=>esc(s).replace(/"/g,"&quot;");
 function paintText(s){const raw=String(s??""),re=/\[([0-9a-fA-F]{6}|-)\]/g;let out="",last=0,colors=[],m;
@@ -554,7 +553,7 @@ B("option",{auto:"after_battle_aragog_step"},[B("kill",{enemy:"GiantSpider",coun
 B("option",{auto:"battle_aragog_step",start:"3"},[B("delay",{sec:"3"}),B("existmobs",{name:"GiantSpider"},[B("inverse")])])]),
 B("step",{id:"after_battle_aragog_step"},[B("desc",{},[],"Да ты мне жизнь спас! Держи, ты заслужил"),B("rewards",{type:"Award"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("option",{to:"after_aragog_step",text:"Ок"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("info",{},[B("label",{},[],"Скажи Аарону, что ты убил Арагога")])]),
 B("step",{id:"after_aragog_step"},[B("desc",{},[],"Пока, и ещё раз спасибо за помощь"),B("option",{to:"#close",text:"Ок"},[B("spawnmobs",{value:"true"}),B("attention")]),B("info",{},[B("label",{},[],"Иди к Волшебнику и проверь, есть ли у него задания")])]),
-B("step",{id:"#end"})
+B("step",{id:"#end"},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})])
 ],{gate:{quest:"Основной Квест",step:"go_to_warrior_step"}});
 const q3=Q("DailyViking.xml","Ежедневный квест: Тренировка","Viking",[
 B("step",{id:"#start"},[B("desc",{},[],"Хочешь стать сильнее, Наездник? Возвращайся каждый день — задания будут всё сложнее!"),
@@ -656,6 +655,144 @@ const eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.se
 return new Blob([...chunks,...central,new Uint8Array(eo.buffer)],{type:"application/zip"})}
 function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const safeName=s=>s.replace(/[\\/:*?"<>|]/g,"_").trim()||"project";
+/* ══════════ ИМПОРТ ПРОЕКТА ══════════ */
+function cleanWrappedXMLText(raw){
+ if(/^\s*\n/.test(raw)&&/\n[ \t]*$/.test(raw)){
+  let lines=raw.split("\n");
+  if(lines.length&&!lines[0].trim())lines.shift();
+  if(lines.length&&!lines[lines.length-1].trim())lines.pop();
+  let min=Infinity;for(const l of lines)if(l.trim()){const n=(l.match(/^[ \t]*/)||[""])[0].length;if(n<min)min=n}
+  if(!isFinite(min))min=0;
+  return lines.map(l=>l.trim()?l.slice(min):"").join("\n");
+ }
+ return raw;
+}
+function cleanMixedXMLText(raw){
+ if(!raw)return"";
+ let lines=raw.split("\n");
+ while(lines.length&&!lines[0].trim())lines.shift();
+ while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+ let min=Infinity;for(const l of lines)if(l.trim()){const n=(l.match(/^[ \t]*/)||[""])[0].length;if(n<min)min=n}
+ if(!isFinite(min))min=0;
+ return lines.map(l=>l.trim()?l.slice(min):"").join("\n");
+}
+function parseQuestXML(text,file){
+ let doc;try{doc=new DOMParser().parseFromString(text,"application/xml")}catch(e){return null}
+ if(!doc||doc.querySelector("parsererror"))return null;
+ const root=doc.documentElement;
+ if(!root||root.localName!=="quest")return null;
+ const parseEl=el=>{
+  const tag=el.localName,attrs={};
+  for(const a of el.attributes)attrs[a.name]=a.value;
+  const children=[];for(const c of el.children)children.push(parseEl(c));
+  const d=TAGS[tag];let txt="";
+  if(d&&d.text){
+   if(el.children.length){
+    let dx="";for(const n of el.childNodes)if(n.nodeType===3)dx+=n.nodeValue;
+    txt=cleanMixedXMLText(dx);
+   }else txt=cleanWrappedXMLText(el.textContent??"");
+  }
+  return B(tag,attrs,children,txt);
+ };
+ const steps=[];let daily=false,gate=null;
+ for(const c of root.children){
+  const t=c.localName;
+  if(t==="daily"){daily=true;continue}
+  if(t==="complete"){const gq=c.getAttribute("quest")||"",gs=c.getAttribute("step")||"";if(gq||gs)gate={quest:gq,step:gs};continue}
+  steps.push(parseEl(c));
+ }
+ const fileName=String(file||"").split(/[\\/]/).pop()||"quest.xml";
+ const title=root.getAttribute("title")||fileName.replace(/\.xml$/i,"");
+ const npc=root.getAttribute("npc")||"Wizard";
+ return Q(fileName,title,npc,steps,{daily,gate});
+}
+function buildImportedProject(name,entries){
+ const tree=[],folders=new Map();let quests=0,skipped=0;
+ const list=[...entries].sort((a,b)=>a.segments.join("/").localeCompare(b.segments.join("/"),"ru"));
+ for(const ent of list){
+  const segs=ent.segments.slice(),fileName=segs.pop();
+  if(!fileName||!/\.xml$/i.test(fileName))continue;
+  let arr=tree,key="";
+  for(const seg of segs){
+   key+="/"+seg;
+   let f=folders.get(key);
+   if(!f){f=F(seg,[]);folders.set(key,f);arr.push(f)}
+   arr=f.children;
+  }
+  const q=parseQuestXML(ent.text,fileName);
+  if(!q){skipped++;continue}
+  arr.push(q);quests++;
+ }
+ return{tree,quests,skipped};
+}
+function finishImportProject(name,entries){
+ if(!entries||!entries.length){toast("В выбранной папке нет XML-квестов");return}
+ const res=buildImportedProject(name,entries);
+ if(!res.quests){toast("Не удалось прочитать XML-квесты в папке");return}
+ const p={id:uid(),name:name||"Импортированный проект",tree:res.tree,modified:Date.now()};
+ S.projects.push(p);S.pid=p.id;S.qid=allQuests(p.tree)[0]?.q.id||null;clearSel();undoStack=[];redoStack=[];view="editor";save();renderAll();
+ const skipped=res.skipped?` · пропущено файлов: ${res.skipped}`:"";
+ toast(`Импортировано: ${p.name} · ${res.quests} ${plural(res.quests,"квест","квеста","квестов")}${skipped}`);
+}
+function openImportInput(){
+ let inp=$("#qfImportDir");
+ if(!inp){
+  inp=document.createElement("input");inp.type="file";inp.id="qfImportDir";inp.multiple=true;inp.hidden=true;
+  inp.setAttribute("webkitdirectory","");inp.setAttribute("directory","");
+  inp.addEventListener("change",async()=>{
+   const files=[...inp.files];inp.value="";
+   if(!files.length)return;
+   let rootName="";const entries=[];
+   for(const f of files){
+    const rel=f.webkitRelativePath||f.name;
+    const segs=rel.split("/").filter(Boolean);
+    if(segs.length>1){
+     if(!rootName)rootName=segs.shift();
+     else if(segs[0]===rootName)segs.shift();
+    }
+    const fn=segs[segs.length-1]||"";
+    if(!/\.xml$/i.test(fn))continue;
+    try{entries.push({segments:segs,text:await f.text()})}catch(e){}
+   }
+   if(!rootName)rootName=((files[0].webkitRelativePath||"").split("/")[0])||"Импортированный проект";
+   finishImportProject(rootName,entries);
+  });
+  document.body.appendChild(inp);
+ }
+ inp.click();
+}
+async function importProjectFromFolder(){
+ if(window.QF&&typeof window.QF.pickImportFolder==="function"){
+  try{const r=await window.QF.pickImportFolder();if(r===null)return;if(r&&r.entries){finishImportProject(r.name,r.entries);return}}catch(e){}
+ }
+ const T=window.__TAURI__;
+ if(T?.dialog?.open&&T?.fs?.readDir&&T?.fs?.readTextFile){
+  try{
+   const selected=await T.dialog.open({directory:true,multiple:false,title:"Импорт проекта: выбери папку с квестами"});
+   if(selected===null||selected===undefined||selected==="")return;
+   const root=typeof selected==="string"?selected:(selected.path||selected.file||"");
+   if(!root)return;
+   const sep=root.includes("\\")?"\\":"/";
+   const name=root.replace(/[\\/]+$/,"").split(/[\\/]/).filter(Boolean).pop()||"Импортированный проект";
+   const entries=[];
+   const walk=async(abs,segs)=>{
+    const items=await T.fs.readDir(abs);
+    for(const it of items||[]){
+     const nm=it.name||String(it.path||"").split(/[\\/]/).filter(Boolean).pop();
+     if(!nm)continue;
+     const isDir=it.isDirectory===true||(it.isDirectory===undefined&&Array.isArray(it.children));
+     const child=abs.replace(/[\\/]+$/,"")+sep+nm;
+     if(isDir)await walk(child,[...segs,nm]);
+     else if(/\.xml$/i.test(nm)){try{entries.push({segments:[...segs,nm],text:await T.fs.readTextFile(child)})}catch(e){}}
+    }
+   };
+   await walk(root,[]);
+   finishImportProject(name,entries);
+   return;
+  }catch(e){}
+ }
+ openImportInput();
+}
 /* ══════════ ВАЛИДАТОР ══════════ */
 let _valCache=null;
 function validate(){if(_valCache)return _valCache;const P=[];const qs=allQuests(proj().tree);const titles=new Set(qs.map(x=>x.q.title));
@@ -829,7 +966,7 @@ step:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h7l3 3h8l3-3h
 node:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h5l2 3h6l2-3h17v13H16l-2 3H8l-2-3H1z" fill="var(--c-text)"/></svg>',
 cond:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h13l2 3h6l2-3h9v13H24l-2 3h-6l-2-3H1z" fill="var(--c-cond)"/><path d="M4 6h4l2 3.5L8 13H4L2 9.5z" fill="#fff" opacity=".75"/></svg>',
 param:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h17l2 3h6l2-3h5v13H28l-2 3h-6l-2-3H1z" fill="var(--c-fx)"/></svg>'};
-function shapeFor(d,color){if(d.fam==="step")return SHAPES.step;if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
+function shapeFor(d,color){if(d.fam==="step")return SHAPES.step.replaceAll("var(--c-step)",color);if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
 function renderPalette(){const aq=activeQuest(),qs=aq?aq.steps:[],sf=sel&&sel.type==="block"?findBlk(qs,sel.id):null,srch=ui.pq.trim().toLowerCase(),cat=ui.pcat;
 const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+ALL_CATS.map(k=>{const[ru,c]=catInfo(k);return`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`}).join("");
 let ctx="Выбери блок на холсте — палитра подскажет, куда вставится новый. Ctrl+клик или рамка ЛКМ по пустому месту — несколько блоков.";
@@ -950,8 +1087,8 @@ return`<div class="pcardP">
 <button class="ibtn" data-act="proj-dup" data-id="${p.id}" title="Дублировать">⧉</button>
 <button class="ibtn" data-act="proj-del" data-id="${p.id}" title="Удалить">✕</button></div>
 </div></div>`}).join("");
-g.innerHTML=cards+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`;
-if(!list.length&&hq)g.innerHTML=`<div class="rootdrop" style="grid-column:1/-1">Ничего не найдено по «${esc(ui.hq)}»</div>`+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`}
+g.innerHTML=cards+`<button class="newCard" data-act="proj-new-choice"><span class="plus">＋</span>Новый проект</button>`;
+if(!list.length&&hq)g.innerHTML=`<div class="rootdrop" style="grid-column:1/-1">Ничего не найдено по «${esc(ui.hq)}»</div>`+`<button class="newCard" data-act="proj-new-choice"><span class="plus">＋</span>Новый проект</button>`}
 function renderAll(){_valCache=null;_aqHas=false;document.documentElement.dataset.theme=S.theme;
 $("#home").hidden=view!=="home";$("#app").hidden=view!=="editor";
 if(view==="home"){renderHome();return}
@@ -997,6 +1134,9 @@ const GUIDE=`<h4>Как добавить новый тег</h4><ol>
 </tag>
 <!-- в allowed тега option дописать: bossfight -->`)}</pre>
 <p style="font-size:12.5px;color:var(--dim);margin-top:8px">Рендер рекурсивный: option → bossfight → phase → spawn/kill/reward отрисуется, вставится перетаскиванием, отредактируется в инспекторе и экспортируется в XML автоматически. Валидатор проверит required-атрибуты и allowed на каждом уровне.</p>`;
+function openNewProjectChoice(){openModal(`<h3>Новый проект</h3>
+<p style="font-size:12.5px;color:var(--dim);margin-bottom:14px">Создай пустой проект или импортируй папку с квестами</p>
+<div class="dfoot"><button class="btn" data-act="proj-import">⤓ Импорт проекта</button><button class="btn primary" data-act="proj-new">＋ Новый проект</button></div>`)}
 function openRegistry(){const t=ui.regTag;
 const groups=ALL_CATS.map(c=>{const[ru]=catInfo(c);return`<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);padding:7px 9px 3px">${ru.toUpperCase()}</div>`+Object.entries(TAGS).filter(([,x])=>x.cat===c).map(([k])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}">&lt;${k}&gt;</button>`).join("")}).join("");
 const body=ui.regTab==="tags"?`<div class="regwrap"><div class="reglist">${groups}</div><pre class="xml regjson">${hlXML(xmlOfTag(t))}</pre></div>`:GUIDE;
@@ -1006,7 +1146,7 @@ openModal(`<h3>Реестр тегов <span class="devtag">XML · DEV</span></h
 ${body}<div class="dfoot"><button class="btn" data-act="reg-dl">⇩ registry.xml</button></div>`,true)}
 /* МУТАЦИИ */
 function newQuestNode(folderId){const used=new Set(allQuests(proj().tree).map(x=>x.q.file));let i=1,f="NewQuest.xml";while(used.has(f))f="NewQuest"+(++i)+".xml";
-const nq=Q(f,"Новый квест","Wizard",[B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона!"),B("option",{to:"#close",text:"Ок"})]),B("step",{id:"#end"})]);
+const nq=Q(f,"Новый квест","Wizard",[B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона!"),B("option",{to:"#close",text:"Ок"})]),B("step",{id:"#end"},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})])]);
 commit(()=>{const dest=folderId?findTree(folderId):null;if(dest&&dest.node.type==="folder")dest.node.children.push(nq);else proj().tree.push(nq);S.qid=nq.id;sel={type:"quest"};selIds.clear();ui.rtab="ins"});
 toast("Квест создан: "+f)}
 function makePresetNode(entry,q){const preset=entry.preset||{};const attrs=clone(preset.attrs||{});
@@ -1130,6 +1270,8 @@ case"export-xml":{const q=activeQuest();if(!q)break;download(q.file,new Blob([qu
 case"prob-goto":{S.qid=d.q;d.uid?setSel(d.uid):(sel={type:"quest"},selIds.clear());ui.rtab="ins";save();renderAll();
 requestAnimationFrame(()=>{const t=d.uid?document.querySelector(`#canvas [data-uid="${d.uid}"]`):document.querySelector(".hat");t?.scrollIntoView({block:"center",behavior:"smooth"})});break}
 case"proj-open":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;S.pid=p.id;const qs=allQuests(p.tree);S.qid=qs[0]?.q.id||null;clearSel();undoStack=[];redoStack=[];view="editor";save();renderAll();break}
+case"proj-import":closeModal();importProjectFromFolder();break;
+case"proj-new-choice":openNewProjectChoice();break;
 case"proj-new":openPrompt("Название проекта","Мой набор квестов","Создать",v=>{if(!v.trim())return;
 const p={id:uid(),name:v.trim(),tree:[],modified:Date.now()};S.projects.push(p);S.pid=p.id;S.qid=null;clearSel();undoStack=[];redoStack=[];view="editor";save();renderAll();toast("Проект создан — добавь первый квест")});break;
 case"proj-rename":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;openPrompt("Имя проекта",p.name,"Сохранить",v=>{if(v.trim()){p.name=v.trim();p.modified=Date.now();save();renderAll()}});break}
@@ -1142,7 +1284,6 @@ const idx=S.projects.indexOf(p);lastDeleted={p,idx};S.projects.splice(idx,1);
 if(!S.projects.length)S.projects.push({id:uid(),name:"Мой проект",tree:[],modified:Date.now()});
 if(S.pid===p.id){S.pid=S.projects[0].id;S.qid=allQuests(proj().tree)[0]?.q.id||null}
 save();renderAll();toast("Проект удалён","Отменить",()=>{if(lastDeleted){S.projects.splice(Math.min(lastDeleted.idx,S.projects.length),0,lastDeleted.p);lastDeleted=null;save();renderAll()}})});break}
-case"registry":openRegistry();break;
 case"reg-sel":ui.regTag=d.tag;openRegistry();break;
 case"reg-tab":ui.regTab=d.t;openRegistry();break;
 case"reg-dl":download("registry.xml",new Blob([REGISTRY_XML],{type:"application/xml"}));toast("registry.xml скачан");break;
@@ -1186,6 +1327,7 @@ document.addEventListener("scroll",e=>{const t=e.target;
 if(t.dataset&&t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.scrollTop=t.scrollTop;back.scrollLeft=t.scrollLeft}}
 },true);
 document.addEventListener("keydown",e=>{
+const kfField=e.target&&(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)||!!e.target.isContentEditable);if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kfField){qfKeyBuf=(qfKeyBuf+e.key.toLowerCase()).slice(-5);if(qfKeyBuf==="iddqd"){qfKeyBuf="";openRegistry();return}}
 if(e.key==="Escape"){if(!$("#modalRoot").hidden)closeModal();else{clearSel();if(view==="editor"){syncCanvasSel();renderRight()}else renderAll()}return}
 if(e.target.id==="modalInput"&&e.key==="Enter"){const fn=promptFn;const v=e.target.value;closeModal();fn&&fn(v);return}
 if((e.target.id==="ri-title"||e.target.id==="ri-file")&&e.key==="Enter"){document.querySelector('[data-act="qrename-ok"]')?.click();return}
