@@ -5,7 +5,7 @@ on:
     branches: [main, slop]
     tags: ['v*']
   schedule:
-    - cron: '0 2 * * *'  # 2:00 UTC ежедневно
+    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       version:
@@ -15,12 +15,12 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  # Для schedule и тегов не отменяем, для push — отменяем
+  cancel-in-progress: ${{ github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  PYTHONIOENCODING: utf-8
 
 jobs:
   version:
@@ -30,10 +30,15 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
       is_prerelease: ${{ steps.ver.outputs.is_prerelease }}
     steps:
+      # Явно checkout-им slop для schedule, чтобы SHA соответствовал коду сборки
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'refs/heads/slop' || github.ref }}
+
       - id: ver
         shell: bash
         run: |
+          set -euo pipefail
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             V="${GITHUB_REF#refs/tags/v}"
             IS_PRE="false"
@@ -61,7 +66,7 @@ jobs:
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev \
             librsvg2-dev build-essential curl wget file libxdo-dev \
-            libssl-dev patchelf
+            libssl-dev patchelf libfuse2 rpm
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
@@ -123,7 +128,7 @@ jobs:
           retention-days: 30
 
   build-android-arm:
-    name: Android ARM (v7a+arm64, один APK)
+    name: Android ARM (v7a+arm64)
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -155,9 +160,10 @@ jobs:
       - name: Init Android project
         run: |
           [ -d src-tauri/gen/android ] || cargo tauri android init
-      - name: Build ARM APK (aarch64 + armv7, один APK)
+      - name: Build ARM APK (aarch64 + armv7 в одном APK)
         run: cargo tauri android build --apk --target aarch64 --target armv7
       - name: Inspect outputs
+        if: always()
         run: |
           echo "=== APK tree ==="
           find src-tauri/gen/android/app/build/outputs -type f -name "*.apk" || echo "NO APKs"
@@ -171,7 +177,7 @@ jobs:
           retention-days: 30
 
   build-android-x86:
-    name: Android x86 (x86+x64, один APK)
+    name: Android x86 (x86+x64)
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -203,9 +209,10 @@ jobs:
       - name: Init Android project
         run: |
           [ -d src-tauri/gen/android ] || cargo tauri android init
-      - name: Build x86 APK (x86 + x86_64, один APK)
+      - name: Build x86 APK (x86 + x86_64 в одном APK)
         run: cargo tauri android build --apk --target i686 --target x86_64
       - name: Inspect outputs
+        if: always()
         run: |
           echo "=== APK tree ==="
           find src-tauri/gen/android/app/build/outputs -type f -name "*.apk" || echo "NO APKs"
@@ -219,13 +226,12 @@ jobs:
 
   release:
     name: Create GitHub Release
-    # Запускать при: workflow_dispatch, schedule, push в main, push тега v*
-    # НЕ запускать при push в slop
     if: |
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'schedule' ||
       (github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
-    needs: [build-linux, build-windows, build-android-arm, build-android-x86]
+    # ⚠️ КРИТИЧНО: version ДОЛЖЕН быть в needs!
+    needs: [version, build-linux, build-windows, build-android-arm, build-android-x86]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -241,6 +247,7 @@ jobs:
           find artifacts -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \
             -o -name '*.exe' -o -name '*.apk' \) -exec cp -v {} release/ \;
           cd release
+          rm -f SHA256SUMS.txt
           sha256sum * > SHA256SUMS.txt
           ls -lh
 
@@ -259,7 +266,8 @@ jobs:
         with:
           tag_name: ${{ steps.release_type.outputs.tag_name }}
           name: ${{ steps.release_type.outputs.release_name }}
+          target_commitish: ${{ github.event_name == 'schedule' && 'slop' || github.sha }}
           files: release/*
-          generate_release_notes: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          generate_release_notes: true
           draft: false
           prerelease: ${{ needs.version.outputs.is_prerelease == 'true' }}
