@@ -493,6 +493,7 @@ let _aqHas=false,_aqCache=null;
 const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
 function setSel(id){sel=id?{type:"block",id}:null;selIds=new Set(id?[id]:[])}
 function clearSel(){sel=null;selIds.clear()}
+function syncCanvasSel(){$$("#canvas .blk").forEach(b=>b.classList.toggle("sel",selIds.has(b.dataset.uid)));const hat=document.querySelector("#canvas .hat");if(hat)hat.classList.toggle("selected",!!(sel&&sel.type==="quest"))}
 function pruneSel(){const q=activeQuest();selIds=new Set([...selIds].filter(id=>q&&findBlk(q.steps,id)));if(sel&&sel.type==="block"&&!selIds.has(sel.id))sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
 function seed(){
 const q1=Q("MyQuest.xml","Основной Квест","Wizard",[
@@ -776,7 +777,7 @@ $("#treeCount").textContent=qs.length+" "+plural(qs.length,"квест","кве�
 const tq=ui.tq.trim().toLowerCase();
 const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" draggable="true" data-drag-node="${q.id}" data-node="${q.id}" data-drop="node" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${esc(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
 if(tq){const hits=qs.filter(x=>(x.q.title+" "+x.q.file).toLowerCase().includes(tq));
-body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;return}
+body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;body.scrollTop=st;return}
 const counts=new Map();
 const countQ=n=>{if(n.type==="quest")return 1;if(n.type!=="folder")return 0;let c=0;for(const x of n.children)c+=countQ(x);counts.set(n.id,c);return c};
 p.tree.forEach(countQ);
@@ -815,7 +816,10 @@ const ok=!!resolveTarget(e.tag,aq,sf)&&!(e.sys&&qs.some(s=>s.attrs.id===e.preset
 const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
 return`<div class="pcard${ok?"":" dim"}" draggable="true" data-pal="${i}" data-act="pal-ins" data-i="${i}" title="${escA(d.desc)}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
 const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
-return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop">Нет блоков по запросу</div>`}</div>`}
+return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop pal-empty">Нет блоков по запросу</div>`}</div>`}
+function filterPalette(box=$("#rightBody .insp")){if(!box)return;const srch=ui.pq.trim().toLowerCase();let shown=0;
+box.querySelectorAll(".pcard").forEach(el=>{const e=PALETTE[+el.dataset.i];const d=TAGS[e.tag];const ok=!srch||((e.ru||d.ru)+" "+e.tag).toLowerCase().includes(srch);el.style.display=ok?"":"none";if(ok)shown++});
+let em=box.querySelector(".pal-empty");if(shown)em?.remove();else if(!em){em=document.createElement("div");em.className="rootdrop pal-empty";em.textContent="Нет блоков по запросу";box.appendChild(em)}}
 function fieldHTML(f,n){const v=n.attrs[f.k]??"";const req=f.req?`<span class="req">*</span>`:"";
 let inp="";const base=`data-fkey="${f.k}" data-fuid="${n.id}"`;
 if(f.t==="select")inp=`<select ${base}>${f.opts.map(o=>`<option value="${escA(o)}"${String(v)===o?" selected":""}>${o===""?"— не указано —":esc(o)}</option>`).join("")}</select>`;
@@ -905,7 +909,7 @@ if(ui.hsort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
 else if(ui.hsort==="quests")list.sort((a,b)=>stats.get(b.id).q-stats.get(a.id).q);
 else list.sort((a,b)=>(b.modified||0)-(a.modified||0));
 $("#homeCount").textContent=S.projects.length+" "+plural(S.projects.length,"проект","проекта","проектов");
-$("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
+if($("#homeQ").value!==ui.hq)$("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
 const cards=list.map(p=>{
 const st=stats.get(p.id),qcount=st.q,fc=st.f;
 const lines=[];(function walk(arr,dep){for(const n of arr){if(lines.length>=4)return;
@@ -1047,7 +1051,7 @@ case"pcat":ui.pcat=d.cat;renderRight();break;
 case"pal-ins":insertPal(+d.i);break;
 case"open-quest":S.qid=d.id;clearSel();save();renderAll();break;
 case"fold":{const i=ui.folded.indexOf(d.id);i<0?ui.folded.push(d.id):ui.folded.splice(i,1);renderTree();break}
-case"quest-props":sel={type:"quest"};selIds.clear();ui.rtab="ins";renderAll();break;
+case"quest-props":sel={type:"quest"};selIds.clear();ui.rtab="ins";syncCanvasSel();renderRight();break;
 case"add-step":{const q=activeQuest();if(!q){toast("Сначала создай квест");break}
 const node=B("step",{id:uniqStepId(q,"new_step")},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})]);
 commit(()=>{let i=q.steps.findIndex(s=>s.attrs.id==="#end");if(i<0)i=q.steps.length;q.steps.splice(i,0,node);setSel(node.id);ui.rtab="ins"});
@@ -1056,7 +1060,7 @@ case"b-up":shiftBlk(d.id,-1);break;case"b-down":shiftBlk(d.id,1);break;
 case"b-dup":dupBlk(d.id);break;case"b-del":delBlk(d.id);break;
 case"sel-dup":duplicateSelected();break;
 case"sel-del":deleteSelected();break;
-case"sel-clear":clearSel();renderAll();break;
+case"sel-clear":clearSel();syncCanvasSel();renderRight();break;
 case"b-col":{const i=ui.colB.indexOf(d.id);i<0?ui.colB.push(d.id):ui.colB.splice(i,1);renderCanvas();break}
 case"cp-toggle":ui.cpick=!ui.cpick;renderRight();break;
 case"toggle-syms":ui.syms=!!el.checked;renderCanvas();renderRight();break;
@@ -1144,15 +1148,15 @@ commit(()=>{n.attrs[k]=v;if(n.tag==="image"&&k==="atlas")n.attrs.sprite=(SPRITES
 });
 document.addEventListener("input",e=>{const t=e.target;
 if(t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.innerHTML=paintText(t.value)+"\n";back.scrollTop=t.scrollTop}return}
-if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome();const i=$("#homeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
-if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree();const i=$("#treeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
-if(t.dataset.inp==="pq"){ui.pq=t.value;const b=$("#rightBody");const st=b.scrollTop;b.innerHTML=renderPalette();b.scrollTop=st;const i=b.querySelector('[data-inp="pq"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome()}
+if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree()}
+if(t.dataset.inp==="pq"){ui.pq=t.value;filterPalette()}
 });
 document.addEventListener("scroll",e=>{const t=e.target;
 if(t.dataset&&t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.scrollTop=t.scrollTop;back.scrollLeft=t.scrollLeft}}
 },true);
 document.addEventListener("keydown",e=>{
-if(e.key==="Escape"){if(!$("#modalRoot").hidden)closeModal();else{clearSel();renderAll()}return}
+if(e.key==="Escape"){if(!$("#modalRoot").hidden)closeModal();else{clearSel();if(view==="editor"){syncCanvasSel();renderRight()}else renderAll()}return}
 if(e.target.id==="modalInput"&&e.key==="Enter"){const fn=promptFn;const v=e.target.value;closeModal();fn&&fn(v);return}
 if((e.target.id==="ri-title"||e.target.id==="ri-file")&&e.key==="Enter"){document.querySelector('[data-act="qrename-ok"]')?.click();return}
 const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"");
@@ -1186,8 +1190,8 @@ if(e.ctrlKey||e.metaKey){
 if(selIds.has(id)){selIds.delete(id);sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
 else{selIds.add(id);sel={type:"block",id}}
 }else setSel(id);
-ui.rtab="ins";renderCanvas();renderRight()}
-else{clearSel();renderAll()}
+ui.rtab="ins";syncCanvasSel();renderRight()}
+else{clearSel();syncCanvasSel();renderRight()}
 });
 $("#canvas").addEventListener("pointermove",e=>{
 const b=e.target.closest(".blk");
@@ -1228,10 +1232,10 @@ if(m.moved){
 selIds=m.hits||new Set();
 sel=selIds.size?{type:"block",id:[...selIds].pop()}:null;
 suppressClick=true;setTimeout(()=>suppressClick=false,0);
-ui.rtab="ins";renderCanvas();renderRight();
+ui.rtab="ins";syncCanvasSel();renderRight();
 }
 });
-scEl.addEventListener("click",e=>{if(e.target===scEl&&!suppressClick){clearSel();renderAll()}});
+scEl.addEventListener("click",e=>{if(e.target===scEl&&!suppressClick){clearSel();syncCanvasSel();renderRight()}});
 /* ══════════ DND + автопрокрутка ══════════ */
 const dropLine=document.createElement("div");dropLine.id="dropLine";dropLine.hidden=true;scEl.appendChild(dropLine);
 function hideLine(){dropLine.hidden=true}

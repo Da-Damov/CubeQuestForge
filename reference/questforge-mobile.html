@@ -801,6 +801,7 @@ function seed(){
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.projects&&d.projects.length)return d}catch(e){}return null}
 function snap(){return JSON.stringify({projects:S.projects,pid:S.pid,qid:S.qid})}
+function syncCanvasSel(){$$("#canvas .blk").forEach(b=>b.classList.toggle("sel",!!(sel&&sel.type==="block"&&sel.id===b.dataset.uid)));const hat=document.querySelector("#canvas .hat");if(hat)hat.classList.toggle("selected",!!(sel&&sel.type==="quest"))}
 function pruneSel(){if(sel&&sel.type==="block"&&!findBlk(activeQuest()?.steps||[],sel.id)){sel=null;closeSheet()}}
 function restore(s){_aqHas=false;const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;pruneSel()}
 function commit(fn){_aqHas=false;undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();pruneSel();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
@@ -1042,7 +1043,7 @@ function renderTree(){const body=$("#treeBody"),st=body.scrollTop;const p=proj()
  const tq=ui.tq.trim().toLowerCase();
  const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${esc(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
  if(tq){const hits=qs.filter(x=>(x.q.title+" "+x.q.file).toLowerCase().includes(tq));
-  body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;return}
+  body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;body.scrollTop=st;return}
  const counts=new Map();
  const countQ=n=>{if(n.type==="quest")return 1;if(n.type!=="folder")return 0;let c=0;for(const x of n.children)c+=countQ(x);counts.set(n.id,c);return c};
  p.tree.forEach(countQ);
@@ -1080,7 +1081,10 @@ function renderPalette(){const aq=activeQuest(),qs=aq?aq.steps:[],sf=sel&&sel.ty
   const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
   return`<div class="pcard${ok?"":" dim"}" data-act="pal-ins" data-i="${i}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
  const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
- return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop">Нет блоков по запросу</div>`}</div>`}
+ return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop pal-empty">Нет блоков по запросу</div>`}</div>`}
+function filterPalette(box=$("#palBody .insp")){if(!box)return;const srch=ui.pq.trim().toLowerCase();let shown=0;
+ box.querySelectorAll(".pcard").forEach(el=>{const e=PALETTE[+el.dataset.i];const d=TAGS[e.tag];const ok=!srch||((e.ru||d.ru)+" "+e.tag).toLowerCase().includes(srch);el.style.display=ok?"":"none";if(ok)shown++});
+ let em=box.querySelector(".pal-empty");if(shown)em?.remove();else if(!em){em=document.createElement("div");em.className="rootdrop pal-empty";em.textContent="Нет блоков по запросу";box.appendChild(em)}}
 function fieldHTML(f,n){const v=n.attrs[f.k]??"";const req=f.req?`<span class="req">*</span>`:"";
  let inp="";const base=`data-fkey="${f.k}" data-fuid="${n.id}"`;
  if(f.t==="select")inp=`<select ${base}>${f.opts.map(o=>`<option value="${escA(o)}"${String(v)===o?" selected":""}>${o===""?"— не указано —":esc(o)}</option>`).join("")}</select>`;
@@ -1161,7 +1165,7 @@ function renderHome(){const g=$("#projList");const hq=ui.hq.trim().toLowerCase()
  else if(ui.hsort==="quests")list.sort((a,b)=>stats.get(b.id).q-stats.get(a.id).q);
  else list.sort((a,b)=>(b.modified||0)-(a.modified||0));
  $("#homeCount").textContent=S.projects.length+" "+plural(S.projects.length,"проект","проекта","проектов");
- $("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
+ if($("#homeQ").value!==ui.hq)$("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
  const cards=list.map(p=>{
   const st=stats.get(p.id),qcount=st.q,fc=st.f;
   const lines=[];(function walk(arr,dep){for(const n of arr){if(lines.length>=3)return;
@@ -1307,7 +1311,7 @@ document.addEventListener("click",e=>{
   case"go-home":view="home";sel=null;closeSheet();closeModal();save();renderAll();break;
   case"undo":undo();break;case"redo":redo();break;
   case"mtab":goTab(d.tab);break;
-  case"pcat":ui.pcat=d.cat;$("#palBody").innerHTML=renderPalette();break;
+  case"pcat":ui.pcat=d.cat;{const b=$("#palBody"),st=b.scrollTop;b.innerHTML=renderPalette();b.scrollTop=st}break;
   case"pal-ins":insertPal(+d.i);break;
   case"open-quest":S.qid=d.id;sel=null;goTab("canvas");save();break;
   case"fold":{const i=ui.folded.indexOf(d.id);i<0?ui.folded.push(d.id):ui.folded.splice(i,1);renderTree();break}
@@ -1413,9 +1417,9 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.innerHTML=paintText(t.value)+"\n";back.scrollTop=t.scrollTop}return}
- if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome();const i=$("#homeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
- if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree();const i=$("#treeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
- if(t.dataset.inp==="pq"){ui.pq=t.value;const b=$("#palBody");const st=b.scrollTop;b.innerHTML=renderPalette();b.scrollTop=st;const i=b.querySelector('[data-inp="pq"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+ if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome()}
+ if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree()}
+ if(t.dataset.inp==="pq"){ui.pq=t.value;filterPalette(t.closest(".insp"))}
 });
 document.addEventListener("scroll",e=>{const t=e.target;
  if(t.dataset&&t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.scrollTop=t.scrollTop;back.scrollLeft=t.scrollLeft}}
@@ -1444,8 +1448,8 @@ $("#canvas").addEventListener("click",e=>{
  if(suppressClick)return;
  if(e.target.closest("[data-act]"))return;
  const b=e.target.closest(".blk");
- if(b){sel={type:"block",id:b.dataset.uid};renderCanvas()}
- else if(sel){sel=null;closeSheet();renderCanvas()}
+ if(b){sel={type:"block",id:b.dataset.uid};syncCanvasSel();renderSelbar()}
+ else if(sel){sel=null;closeSheet();syncCanvasSel();renderSelbar()}
 });
 /* ══════════ TOUCH DRAG: удержи ~0.3с и тяни; шаги (включая #end) — между шагами ══════════ */
 const scEl=$("#canvasScroll");
