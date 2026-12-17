@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PYTHONIOENCODING=utf-8  
 cd "$(dirname "$0")/.."
 
 SRC="reference/questforge-desktop.html"
