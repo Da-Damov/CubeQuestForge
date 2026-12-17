@@ -1116,6 +1116,7 @@ function inspectorHTML(){const q=activeQuest();
   fields+=`<div class="seg">${["exp","item","recipe"].map(x=>`<button data-act="rew-mode" data-mode="${x}" class="${m===x?"on":""}">${x==="exp"?"Опыт":x==="item"?"Предмет":"Рецепт"}</button>`).join("")}</div>`;
   fields+=d.attrs.filter(a=>a.k==="mode"?false:m==="exp"?a.k==="exp":m==="item"?["item","count"].includes(a.k):["recipe","type"].includes(a.k)).map(a=>fieldHTML(a,n)).join("")}
  else fields=d.attrs.map(a=>{if(n.tag==="step"&&SYS_STEPS.includes(n.attrs.id)&&a.k==="id")return`<div class="field"><label>ID (системный)</label><input value="${escA(n.attrs.id)}" disabled></div>`;return fieldHTML(a,n)}).join("");
+ if(!d.text&&!d.attrs.length)fields+=`<div class="fhint">У этого блока нет атрибутов — его настройки задаются вложенными блоками (вкладка «Блоки»).</div>`;
  let textEd="";
  if(d.text)textEd=`<div class="field"><label>Текст</label>
   <div class="tawrap"><div class="taback" data-taback="${n.id}">${paintText(n.text||"")}\n</div><textarea class="tafront" data-fkey="__text" data-fuid="${n.id}" data-tafront="${n.id}" spellcheck="false">${esc(n.text)}</textarea></div>
