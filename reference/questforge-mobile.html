@@ -371,46 +371,46 @@ pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;pad
 
 <script>
 "use strict";
-/* ══════════ РЕЕСТР ТЕГОВ (XML) — идентичен desktop ══════════ */
-const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
-<registry game="Cube Story" version="15.0">
+/*QF-REGISTRY-BEGIN*/
+const REGISTRY_XML=``;
+/*QF-REGISTRY-END*/
   <tag name="step" ru="Шаг" category="step" family="step" kind="c">
     <description>Страница квеста. id — snake_case, суффикс _step. Внутри: текст, кнопки, info, авто-опции.</description>
-    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
     <allowed>intro desc label item recipe row image option info rewards fade condition</allowed>
   </tag>
   <tag name="killstep" ru="Шаблон: убийство" category="tpl" family="step" kind="c" condition="kill">
     <description>Готовый цикл задания: intro → desc → finish + награды. Только kill, одна кнопка, без авто-опций.</description>
-    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
     <allowed>intro desc finish kill rewards option item recipe row label</allowed>
   </tag>
   <tag name="collectstep" ru="Шаблон: сбор" category="tpl" family="step" kind="c" condition="collect">
     <description>Сбор предметов (не забирает). Только collect.</description>
-    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
     <allowed>intro desc finish collect rewards option item recipe row label</allowed>
   </tag>
   <tag name="removestep" ru="Шаблон: передача" category="tpl" family="step" kind="c" condition="remove">
     <description>Сбор с изъятием предметов при сдаче. Только remove.</description>
-    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
     <allowed>intro desc finish remove rewards option item recipe row label</allowed>
   </tag>
   <tag name="craftstep" ru="Шаблон: крафт" category="tpl" family="step" kind="c" condition="craft">
     <description>Задание на крафт. Только craft.</description>
-    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
     <allowed>intro desc finish craft rewards option item recipe row label</allowed>
   </tag>
   <tag name="consumestep" ru="Шаблон: поедание" category="tpl" family="step" kind="c" condition="consume">
     <description>Съесть/скормить. Только consume.</description>
-    <attr key="id" ru="ID шага" type="text" required="true"/>
+    <attribute key="id" ru="ID шага" type="text" required="true"/>
     <allowed>intro desc finish consume rewards option item recipe row label</allowed>
   </tag>
   <tag name="option" ru="Опция" category="option" family="node" kind="c">
     <description>Кнопка (to+text) или авто-опция (auto+check). Кнопок ≤4 на шаг; авто-опции без лимита, ниже кнопок.</description>
-    <attr key="to" ru="Переход (кнопка)" type="step"/>
-    <attr key="text" ru="Текст кнопки" type="text"/>
-    <attr key="auto" ru="Переход (авто)" type="step"/>
-    <attr key="check" ru="Период проверки, с" type="decimal" placeholder="0.5"/>
-    <attr key="start" ru="Задержка старта, с" type="decimal"/>
+    <attribute key="to" ru="Переход (кнопка)" type="step"/>
+    <attribute key="text" ru="Текст кнопки" type="text"/>
+    <attribute key="auto" ru="Переход (авто)" type="step"/>
+    <attribute key="check" ru="Период проверки, с" type="decimal" placeholder="0.5"/>
+    <attribute key="start" ru="Задержка старта, с" type="decimal"/>
     <allowed>kill death collect remove place breakblock craft mount consume pet speak complete existmobs click window useteleporter look walk jump journal notify reward spawn clearmobs spawnmobs start attention teleport delay</allowed>
   </tag>
   <tag name="intro" ru="Первый текст" category="text" family="node" kind="s" text="true">
@@ -427,7 +427,7 @@ const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
   </tag>
   <tag name="label" ru="Label (крупный текст)" category="text" family="node" kind="s" text="true">
     <description>Универсальный текст: диалог, журнал, HUD (location=HUD + persist). Вложенные scale/position/rotation/lerp.</description>
-    <attr key="location" ru="Размещение" type="select" options="|HUD"/>
+    <attribute key="location" ru="Размещение" type="select" options="|HUD"/>
     <allowed>scale position rotation color persist lerp</allowed>
   </tag>
   <tag name="notify" ru="Уведомление" category="option" family="node" kind="s" text="true">
@@ -435,13 +435,13 @@ const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
   </tag>
   <tag name="item" ru="Иконка предмета" category="text" family="node" kind="s">
     <description>Иконка в диалоге/журнале. count=0 — чистая иконка без «x N».</description>
-    <attr key="name" ru="Предмет" type="item" required="true" list="dl-item"/>
-    <attr key="count" ru="Количество" type="number" default="1"/>
+    <attribute key="name" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Количество" type="number" default="1"/>
   </tag>
   <tag name="recipe" ru="Показать рецепт" category="text" family="node" kind="s">
     <description>Рецепт из Книги. Тип верстака критичен.</description>
-    <attr key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
-    <attr key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
+    <attribute key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
+    <attribute key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
   </tag>
   <tag name="row" ru="Группировка в строку" category="text" family="node" kind="c">
     <description>Иконки/рецепты/label в одну строку. Только диалог; в info ломает вывод.</description>
@@ -449,9 +449,9 @@ const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
   </tag>
   <tag name="image" ru="Спрайт" category="text" family="node" kind="s">
     <description>Картинка из атласа. GUI: Hand, RadarArrowGreen, SqareEmpty, Button400x70; Moga: Pro.</description>
-    <attr key="atlas" ru="Атлас" type="select" options="GUI|Moga" required="true"/>
-    <attr key="sprite" ru="Спрайт" type="sprite" required="true"/>
-    <attr key="location" ru="Размещение" type="select" options="|HUD"/>
+    <attribute key="atlas" ru="Атлас" type="select" options="GUI|Moga" required="true"/>
+    <attribute key="sprite" ru="Спрайт" type="sprite" required="true"/>
+    <attribute key="location" ru="Размещение" type="select" options="|HUD"/>
     <allowed>scale position rotation color persist lerp</allowed>
   </tag>
   <tag name="info" ru="Журнал (info)" category="journal" family="node" kind="c">
@@ -471,91 +471,91 @@ const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
   </tag>
   <tag name="rewards" ru="Показать награды" category="reward" family="node" kind="c">
     <description>Витрина наград: Display — «Ты получишь», Award — «Награды». В шаблонах type не указывать.</description>
-    <attr key="type" ru="Заголовок" type="select" options="Display|Award|"/>
+    <attribute key="type" ru="Заголовок" type="select" options="Display|Award|"/>
     <allowed>reward row</allowed>
   </tag>
   <tag name="reward" ru="Выдать награду" category="act" family="node" kind="s">
     <description>Выдача внутри опции. Один reward = один тип. exp может быть отрицательным (опыт уровня, не уровни).</description>
-    <attr key="mode" ru="Тип" type="select" options="exp|item|recipe" default="exp"/>
-    <attr key="exp" ru="Опыт" type="number"/>
-    <attr key="item" ru="Предмет" type="item" list="dl-item"/>
-    <attr key="count" ru="Количество" type="number" default="1"/>
-    <attr key="recipe" ru="Рецепт" type="recipe" list="dl-recipe"/>
-    <attr key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron"/>
+    <attribute key="mode" ru="Тип" type="select" options="exp|item|recipe" default="exp"/>
+    <attribute key="exp" ru="Опыт" type="number"/>
+    <attribute key="item" ru="Предмет" type="item" list="dl-item"/>
+    <attribute key="count" ru="Количество" type="number" default="1"/>
+    <attribute key="recipe" ru="Рецепт" type="recipe" list="dl-recipe"/>
+    <attribute key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron"/>
   </tag>
   <tag name="kill" ru="Убить мобов" category="cond" family="cond" kind="s">
     <description>Счётчик убийств привязан ко всему квесту и не сбрасывается при возврате на шаг.</description>
-    <attr key="enemy" ru="Моб" type="mob" required="true" list="dl-mob"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="enemy" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
   </tag>
   <tag name="death" ru="Смерть игрока" category="cond" family="cond" kind="s"><description>Срабатывает при смерти игрока.</description></tag>
   <tag name="collect" ru="Наличие предметов" category="cond" family="cond" kind="s">
     <description>Проверяет наличие, НЕ забирает. data — номер моба для спавнеров.</description>
-    <attr key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
-    <attr key="data" ru="№ моба (спавнер)" type="number"/>
+    <attribute key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="data" ru="№ моба (спавнер)" type="number"/>
   </tag>
   <tag name="remove" ru="Забрать предметы" category="cond" family="cond" kind="s">
     <description>Проверяет и забирает. В авто-опции предметы исчезают незаметно — используй шаг-прокладку с кнопкой.</description>
-    <attr key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
-    <attr key="data" ru="№ моба (спавнер)" type="number"/>
+    <attribute key="item" ru="Предмет" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="data" ru="№ моба (спавнер)" type="number"/>
   </tag>
   <tag name="place" ru="Поставить блоки" category="cond" family="cond" kind="s">
     <description>Проверяет установку блоков игроком.</description>
-    <attr key="item" ru="Блок" type="item" required="true" list="dl-item"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
-    <attr key="data" ru="№ моба" type="number"/>
+    <attribute key="item" ru="Блок" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="data" ru="№ моба" type="number"/>
   </tag>
   <tag name="breakblock" ru="Сломать блоки" category="cond" family="cond" kind="s">
     <description>type=any — любой блок.</description>
-    <attr key="type" ru="Блок (или any)" type="item" required="true" list="dl-item"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="type" ru="Блок (или any)" type="item" required="true" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
   </tag>
   <tag name="craft" ru="Скрафтить" category="cond" family="cond" kind="s">
     <description>Проверяет крафт рецепта на верстаке.</description>
-    <attr key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
-    <attr key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="name" ru="Рецепт" type="recipe" required="true" list="dl-recipe"/>
+    <attribute key="type" ru="Верстак" type="select" options="Player|Table|Furnace|Cauldron" required="true"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
   </tag>
   <tag name="mount" ru="Оседлать существо" category="cond" family="cond" kind="s">
     <description>Игрок оседлал питомца/босса.</description>
-    <attr key="type" ru="Существо" type="mob" required="true" list="dl-mob"/>
+    <attribute key="type" ru="Существо" type="mob" required="true" list="dl-mob"/>
   </tag>
   <tag name="consume" ru="Съесть" category="cond" family="cond" kind="s">
     <description>target: Player или имя питомца. В info не работает — цель опиши через label.</description>
-    <attr key="target" ru="Кто ест" type="text" required="true" placeholder="Player"/>
-    <attr key="item" ru="Еда (пусто=любая)" type="item" list="dl-item"/>
-    <attr key="count" ru="Сколько" type="number" default="1"/>
+    <attribute key="target" ru="Кто ест" type="text" required="true" placeholder="Player"/>
+    <attribute key="item" ru="Еда (пусто=любая)" type="item" list="dl-item"/>
+    <attribute key="count" ru="Сколько" type="number" default="1"/>
   </tag>
   <tag name="pet" ru="Уровень питомца" category="cond" family="cond" kind="s">
     <description>Питомец достиг уровня.</description>
-    <attr key="name" ru="Питомец" type="mob" required="true" list="dl-mob"/>
-    <attr key="level" ru="Уровень" type="number" required="true"/>
+    <attribute key="name" ru="Питомец" type="mob" required="true" list="dl-mob"/>
+    <attribute key="level" ru="Уровень" type="number" required="true"/>
   </tag>
   <tag name="speak" ru="Поговорить с NPC" category="cond" family="cond" kind="s">
     <description>Фиксирует факт диалога (не открывает его). В info не отображается — добавь label.</description>
-    <attr key="npc" ru="NPC" type="npc" required="true" list="dl-npc"/>
+    <attribute key="npc" ru="NPC" type="npc" required="true" list="dl-npc"/>
   </tag>
   <tag name="complete" ru="Пройден квест/шаг" category="cond" family="cond" kind="s">
     <description>quest+step: достижение шага чужого квеста (регистр важен!). count: только для daily. Взаимоисключающие.</description>
-    <attr key="quest" ru="Квест (title)" type="quest" list="dl-quest"/>
-    <attr key="step" ru="Шаг" type="text"/>
-    <attr key="count" ru="Прохождений (daily)" type="number"/>
+    <attribute key="quest" ru="Квест (title)" type="quest" list="dl-quest"/>
+    <attribute key="step" ru="Шаг" type="text"/>
+    <attribute key="count" ru="Прохождений (daily)" type="number"/>
   </tag>
   <tag name="existmobs" ru="Моб в мире" category="cond" family="cond" kind="c">
     <description>Моб жив в прогруженных чанках. Вложи inverse для проверки отсутствия. Ставь НИЖЕ опции с kill.</description>
-    <attr key="name" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attribute key="name" ru="Моб" type="mob" required="true" list="dl-mob"/>
     <allowed>inverse</allowed>
   </tag>
   <tag name="inverse" ru="Инверсия" category="cond" family="cond" kind="s"><description>Инвертирует условие existmobs.</description></tag>
   <tag name="click" ru="Клик по UI" category="cond" family="cond" kind="s">
     <description>Игрок нажал элемент интерфейса.</description>
-    <attr key="id" ru="Элемент UI" type="ui" required="true" list="dl-ui"/>
+    <attribute key="id" ru="Элемент UI" type="ui" required="true" list="dl-ui"/>
   </tag>
   <tag name="window" ru="Открыто окно" category="cond" family="cond" kind="s">
     <description>Игрок открыл окно интерфейса.</description>
-    <attr key="id" ru="Окно" type="ui" required="true" list="dl-ui"/>
+    <attribute key="id" ru="Окно" type="ui" required="true" list="dl-ui"/>
   </tag>
   <tag name="useteleporter" ru="Использован телепорт" category="cond" family="cond" kind="s"><description>Игрок телепортировался через Телепорт.</description></tag>
   <tag name="look" ru="Двигал камерой" category="cond" family="cond" kind="s"><description>Проверка движения камеры. Ставь check=0.25.</description></tag>
@@ -563,44 +563,44 @@ const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
   <tag name="jump" ru="Прыгал" category="cond" family="cond" kind="s"><description>Проверка прыжка. check=0.25.</description></tag>
   <tag name="condition" ru="Тип устройства" category="cond" family="node" kind="c">
     <description>Ветка по управлению: без type — сенсор, Standalone — клава-мышь, Joystick — геймпад. Сенсорная ветка обязательна.</description>
-    <attr key="type" ru="Управление" type="select" options="|Standalone|Joystick"/>
+    <attribute key="type" ru="Управление" type="select" options="|Standalone|Joystick"/>
     <allowed>option label intro desc</allowed>
   </tag>
   <tag name="spawn" ru="Заспавнить моба" category="act" family="node" kind="s">
     <description>≤3 одного типа за шаг; боссы — только 1. angry — только для нейтральных.</description>
-    <attr key="mob" ru="Моб" type="mob" required="true" list="dl-mob"/>
-    <attr key="distance" ru="Дистанция (блоки)" type="number" default="5"/>
-    <attr key="angry" ru="Агрессивный" type="select" options="|true|false"/>
+    <attribute key="mob" ru="Моб" type="mob" required="true" list="dl-mob"/>
+    <attribute key="distance" ru="Дистанция (блоки)" type="number" default="5"/>
+    <attribute key="angry" ru="Агрессивный" type="select" options="|true|false"/>
   </tag>
   <tag name="clearmobs" ru="Удалить всех мобов" category="act" family="node" kind="s"><description>Удаляет ВСЕХ мобов, включая NPC. Ставь ДО spawn в той же опции.</description></tag>
   <tag name="spawnmobs" ru="Естественный спавн" category="act" family="node" kind="s">
     <description>false — выключить, true — вернуть. Не забудь включить обратно в конце!</description>
-    <attr key="value" ru="Состояние" type="select" options="false|true" required="true"/>
+    <attribute key="value" ru="Состояние" type="select" options="false|true" required="true"/>
   </tag>
   <tag name="start" ru="Запустить квест" category="act" family="node" kind="s">
     <description>Мгновенно запускает квест (точный title!) с #start без подтверждения.</description>
-    <attr key="quest" ru="Квест (title)" type="quest" required="true" list="dl-quest"/>
+    <attribute key="quest" ru="Квест (title)" type="quest" required="true" list="dl-quest"/>
   </tag>
   <tag name="attention" ru="Моргание Журнала" category="act" family="node" kind="s"><description>Иконка Журнала мигает красным.</description></tag>
   <tag name="teleport" ru="Телепорт NPC" category="act" family="node" kind="s"><description>Удаляет текущего NPC. Эффект телепорта — только Волшебник/Алхимик.</description></tag>
   <tag name="delay" ru="Задержка" category="act" family="node" kind="s">
     <description>Парный тег к атрибуту start авто-опции. Значения должны совпадать.</description>
-    <attr key="sec" ru="Секунды" type="decimal" required="true"/>
+    <attribute key="sec" ru="Секунды" type="decimal" required="true"/>
   </tag>
   <tag name="fade" ru="Заливка экрана" category="fx" family="node" kind="c">
     <description>Плавная заливка: start — залить, delay — держать, reverse — убрать. Срабатывает при входе на шаг.</description>
-    <attr key="start" ru="Залить за, с" type="decimal" default="3"/>
-    <attr key="delay" ru="Держать, с" type="decimal" default="1.5"/>
-    <attr key="reverse" ru="Убрать за, с" type="decimal" default="1"/>
+    <attribute key="start" ru="Залить за, с" type="decimal" default="3"/>
+    <attribute key="delay" ru="Держать, с" type="decimal" default="1.5"/>
+    <attribute key="reverse" ru="Убрать за, с" type="decimal" default="1"/>
     <allowed>color</allowed>
   </tag>
   <tag name="lerp" ru="Анимация (lerp)" category="fx" family="param" kind="c">
     <description>Интерполяция из from в to. В обоих обязательны rotation+scale+position.</description>
-    <attr key="loop" ru="Зациклить" type="select" options="true|false"/>
-    <attr key="reverse" ru="Туда-обратно" type="select" options="true|false"/>
-    <attr key="speed" ru="Скорость" type="decimal" default="2"/>
-    <attr key="start" ru="Старт через, с" type="decimal" default="0"/>
-    <attr key="wait" ru="Пауза, с" type="decimal" default="0"/>
+    <attribute key="loop" ru="Зациклить" type="select" options="true|false"/>
+    <attribute key="reverse" ru="Туда-обратно" type="select" options="true|false"/>
+    <attribute key="speed" ru="Скорость" type="decimal" default="2"/>
+    <attribute key="start" ru="Старт через, с" type="decimal" default="0"/>
+    <attribute key="wait" ru="Пауза, с" type="decimal" default="0"/>
     <allowed>from to</allowed>
   </tag>
   <tag name="from" ru="Точка А" category="fx" family="param" kind="c">
@@ -613,23 +613,23 @@ const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
   </tag>
   <tag name="scale" ru="Размер" category="fx" family="param" kind="s">
     <description>Растяжение по X/Y. x=y — без искажений.</description>
-    <attr key="x" ru="X" type="number" required="true" default="24"/>
-    <attr key="y" ru="Y" type="number" required="true" default="24"/>
+    <attribute key="x" ru="X" type="number" required="true" default="24"/>
+    <attribute key="y" ru="Y" type="number" required="true" default="24"/>
   </tag>
   <tag name="position" ru="Позиция" category="fx" family="param" kind="s">
     <description>XY от центра экрана (HUD) или угла диалога. Работает с persist.</description>
-    <attr key="x" ru="X" type="number" default="0"/>
-    <attr key="y" ru="Y" type="number" default="0"/>
+    <attribute key="x" ru="X" type="number" default="0"/>
+    <attribute key="y" ru="Y" type="number" default="0"/>
   </tag>
   <tag name="rotation" ru="Поворот" category="fx" family="param" kind="s">
     <description>Градусы: + против часовой, − по часовой.</description>
-    <attr key="angle" ru="Угол" type="number" default="0"/>
+    <attribute key="angle" ru="Угол" type="number" default="0"/>
   </tag>
   <tag name="color" ru="Цвет" category="fx" family="param" kind="s">
     <description>Имя цвета или r/g/b/a от 0.0 до 1.0.</description>
-    <attr key="name" ru="Имя" type="color" list="dl-color"/>
-    <attr key="r" ru="R (0–1)" type="decimal"/><attr key="g" ru="G (0–1)" type="decimal"/>
-    <attr key="b" ru="B (0–1)" type="decimal"/><attr key="a" ru="A (0–1)" type="decimal"/>
+    <attribute key="name" ru="Имя" type="color" list="dl-color"/>
+    <attribute key="r" ru="R (0–1)" type="decimal"/><attribute key="g" ru="G (0–1)" type="decimal"/>
+    <attribute key="b" ru="B (0–1)" type="decimal"/><attribute key="a" ru="A (0–1)" type="decimal"/>
   </tag>
   <tag name="persist" ru="Оставить на экране" category="fx" family="param" kind="s"><description>HUD-элемент живёт, пока игрок на этом шаге.</description></tag>
 </registry>`;
@@ -638,11 +638,18 @@ const TAGS={};
  const doc=new DOMParser().parseFromString(REGISTRY_XML,"application/xml");
  doc.querySelectorAll("tag").forEach(t=>{
   const g=k=>t.getAttribute(k)||"";
-  const attrs=[...t.querySelectorAll("attr")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
+  const attrs=[...t.querySelectorAll("attribute")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
   const al=t.querySelector("allowed");
   TAGS[g("name")]={ru:g("ru"),cat:g("category"),fam:g("family"),kind:g("kind"),text:t.getAttribute("text")==="true",condAttr:g("condition"),desc:(t.querySelector("description")?.textContent||"").trim(),attrs,allow:al?al.textContent.trim().split(/\s+/):[]};
  });
 })();
+if(!Object.keys(TAGS).length){
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--tx);font-size:15px;font-weight:600;text-align:center;padding:24px";
+  ov.textContent="Реестр тегов не загружен. Откройте приложение через cargo tauri dev или выполните bash scripts/prepare-web.sh";
+  document.body.appendChild(ov);
+  throw new Error("QF: empty registry");
+}
 const COND=Object.keys(TAGS).filter(k=>TAGS[k].fam==="cond");
 const STEP_TAGS=Object.keys(TAGS).filter(k=>TAGS[k].fam==="step");
 const PARAM_TAGS=new Set(["scale","position","rotation","color","persist","from","to"]);
@@ -660,8 +667,39 @@ const TINT={
  rewards:"#FFD500",
  fade:"#E452C8",lerp:"#D648C0",from:"#EE6AD2",to:"#C93FB4",scale:"#F05ED0",position:"#DA4AC4",rotation:"#E968CE",color:"#CF44BC",persist:"#F277D6"
 };
-const tagColor=t=>TINT[t]||CATS[TAGS[t].cat][1];
-const PALETTE=[
+const tagColor=t=>TINT[t]||catInfo(TAGS[t].cat)[1];
+function catInfo(cat){
+if(CATS[cat])return CATS[cat];
+let h=0;for(let i=0;i<cat.length;i++)h=(h*31+cat.charCodeAt(i))&0x7fffffff;
+return[cat,"hsl("+(h%360)+" 70% 55%)"];
+}
+function buildPalette(){
+ const P=[];
+ for(const cat of Object.keys(CATS)){
+ for(const[name,d]of Object.entries(TAGS)){
+ if(d.cat!==cat)continue;
+ if(d.fam==="step"){
+ if(!d.condAttr){
+ P.push({tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+ P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}});
+ P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}});
+ }else{
+ P.push({tag:name,ru:d.ru,preset:{attrs:{id:"new_"+name},kids:[["intro",{},"Задание…"],["desc",{},"Ещё не выполнено…"],["finish",{},"Отлично!"],["__cond",{}],["__rewards",{}],["option",{to:"#end",text:"Ок"}]]}});
+ }
+ continue;
+ }
+ if(name==="option"){
+ P.push({tag:"option",ru:"Кнопка",preset:{attrs:{to:"#close",text:"Ок"}}});
+ P.push({tag:"option",ru:"Авто-опция",preset:{attrs:{auto:"",check:"0.5"}}});
+ continue;
+ }
+ if(name==="rewards"){P.push({tag:name,preset:{attrs:{type:"Display"}}});continue}
+ if(name==="reward"){P.push({tag:name,preset:{attrs:{mode:"exp",exp:"100"}}});continue}
+ P.push({tag:name});
+ }
+ return P;
+}
+const PALETTE=buildPalette();
  {tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}},
  {tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}},
  {tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}},
@@ -677,16 +715,17 @@ const PALETTE=[
  {tag:"rewards",preset:{attrs:{type:"Display"}}},{tag:"reward",preset:{attrs:{mode:"exp",exp:"100"}}},
  ...["fade","lerp","from","to","scale","position","rotation","color","persist"].map(t=>({tag:t}))
 ];
-const NPC=[["Wizard","Волшебник"],["Warrior","Аарон"],["Viking","Тед"],["FemaleWarrior","Паула"],["Yeti","Южный Йети"],["SourceOfLife","Источник Жизни"],["SkeletonNormal","Болтливый Скелет"],["ShadowHunter","Алхимик"],["MalePeasant","Крестьянин"],["FemalePeasant","Крестьянка"],["MrGoblin","Мистер Гоблин"],["ForgottenGoblin","Гоблин-Ангел"],["BigHugo","Большой Хьго"],["Fuza","Фуза"]];
-const MOBS=["Spider","GiantSpider","Striker","Chupacabra","SkeletonMage","SkeletonFresh","DragonLord","Ashkore","Hydra","Mati","Shiva","BabyDragon","Drako","Werewolf","Basilisk","Tiger","IceDragon","WormBig","Worm","WormSmall","DarkBoss","FemaleWarrior","Warrior","Wizard","Viking","MalePeasant","SkeletonNormal","ShadowHunter"];
-const BOSSES=new Set(["GiantSpider","DragonLord","Ashkore","Hydra","Mati","Shiva","IceDragon","DarkBoss"]);
-const ITEMS=["Apple","Bread","Bone","Axe","BattleAxe","Health Potion","Mana Potion","Gold Coin","Antique Spawner","Bed","Wheat","Corn","Lilia Flower","water","Energy","Cauldron","Stone","Plank","Tourch"];
-const RECIPES=["Axe","BattleAxe","Tourch","Plank","Bread","Health Potion","Mana Potion","Sunshard Paula","Bed","Cauldron"];
-const COLORS=["white","black","red","green","blue","yellow","orange","cyan","magenta","purple","pink","gray"];
-const PRESET_HEX=["#FFFFFF","#000000","#FF0000","#00FF00","#0000FF","#FFFF00","#FFAA00","#00FFFF","#FF00FF","#AA00FF","#FF66CC","#AAAAAA"];
-const SPRITES={GUI:["Hand","RadarArrowGreen","SqareEmpty","Button400x70"],Moga:["Pro"]};
-const UIIDS=["CraftPlayer","Inventory","CraftTable","Book"];
+/*QF-DATA-BEGIN*/
+const NPC=[];
+const MOBS=[];
+const ITEMS=[];
+const RECIPES=[];
+const COLORS=[];
+const SPRITES={};
+const UIIDS=[];
+/*QF-DATA-END*/
 const SYS_STEPS=["#close","#undef","#start","#end","#end_dark_side"];
+const PRESET_HEX=["#FFFFFF","#000000","#FF0000","#00FF00","#0000FF","#FFFF00","#FFAA00","#00FFFF","#FF00FF","#AA00FF","#FF66CC","#AAAAAA"];
 const npcRu=k=>{const f=NPC.find(x=>x[0]===k);return f?f[1]:k};
 const plural=(n,a,b,c)=>{const m=n%100;if(m>10&&m<20)return c;const k=n%10;return k===1?a:k>1&&k<5?b:c};
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
@@ -825,7 +864,7 @@ function hlXML(src){let out="",i=0;
   let j=src.indexOf("<",i);if(j<0)j=src.length;out+=`<span class="xct">${esc(src.slice(i,j))}</span>`;i=j}
  return out}
 function xmlOfTag(name){const d=TAGS[name];const L=[`<tag name="${name}" ru="${escA(d.ru)}" category="${d.cat}" family="${d.fam}" kind="${d.kind}"${d.text?' text="true"':""}${d.condAttr?` condition="${d.condAttr}"`:""}>`,`  <description>${esc(d.desc)}</description>`];
- for(const a of d.attrs){let s=`  <attr key="${a.k}" ru="${escA(a.ru)}" type="${a.t}"`;if(a.req)s+=' required="true"';if(a.def)s+=` default="${escA(a.def)}"`;if(a.ph)s+=` placeholder="${escA(a.ph)}"`;if(a.list)s+=` list="${a.list}"`;if(a.opts)s+=` options="${escA(a.opts.join("|"))}"`;L.push(s+"/>")}
+ for(const a of d.attrs){let s=`  <attribute key="${a.k}" ru="${escA(a.ru)}" type="${a.t}"`;if(a.req)s+=' required="true"';if(a.def)s+=` default="${escA(a.def)}"`;if(a.ph)s+=` placeholder="${escA(a.ph)}"`;if(a.list)s+=` list="${a.list}"`;if(a.opts)s+=` options="${escA(a.opts.join("|"))}"`;L.push(s+"/>")}
  if(d.allow.length)L.push(`  <allowed>${d.allow.join(" ")}</allowed>`);
  L.push("</tag>");return L.join("\n")}
 /* ══════════ ZIP ══════════ */
@@ -869,7 +908,7 @@ function validate(){const P=[];const qs=allQuests(proj().tree);const titles=new 
    if(!hasText&&!closeFirst&&!TPL_COND[s.tag])add("warn",`Шаг ${sid}: нет текста и нет авто-опции #close первой — будет «пустой экран»`,q,s.id);
    if(sid==="#end"&&hasKill&&buttons.some(b=>b.attrs.to&&b.attrs.to!=="#close"&&b.attrs.to!=="#end"))add("warn","Кнопка «Назад» из #end при заданиях на убийство ломает счётчики квеста",q,s.id);
    const spawns={};walkBlk([s],n=>{if(n.tag==="spawn"){const m=n.attrs.mob;spawns[m]=(spawns[m]||0)+1}});
-   for(const m in spawns){if(BOSSES.has(m)&&spawns[m]>1)add("warn",`Босс ${m}: заспавнится гарантированно только 1`,q,s.id);else if(spawns[m]>3)add("warn",`${m}: больше 3 за раз — остальные могут не появиться`,q,s.id)}
+   for(const m in spawns){if(spawns[m]>3)add("warn",`${m}: больше 3 за раз — остальные могут не apparaître`,q,s.id)}
    const killIdx=opts.findIndex(o=>o.children.some(c=>c.tag==="kill"));
    const exIdx=opts.findIndex(o=>o.children.some(c=>c.tag==="existmobs"&&c.children.some(i=>i.tag==="inverse")));
    if(exIdx>=0&&killIdx>=0&&exIdx<killIdx)add("warn","Авто-опция existmobs+inverse должна быть НИЖЕ опции с kill",q,s.id);
@@ -1171,7 +1210,7 @@ function toast(msg,act,fn){const id="t"+(++toastN);const el=document.createEleme
 const GUIDE=`<h4>Как добавить новый тег</h4><ol>
 <li>Открой константу <b>REGISTRY_XML</b> в этом файле — единственный источник правды.</li>
 <li>Добавь запись <b>&lt;tag name="mytag" ru="Название" category="act" family="node" kind="s"&gt;</b>.</li>
-<li>Атрибуты: <b>&lt;attr key="…" ru="…" type="text|number|decimal|select|item|mob|npc|recipe|quest|step|ui|color|sprite" required="true" default="…" options="a|b"/&gt;</b>.</li>
+<li>Атрибуты: <b>&lt;attr lt;attribute key="…" ru="…" type="text|number|decimal|select|item|mob|npc|recipe|quest|step|ui|color|sprite" required="true" default="…" options="a|b"/&gt;</b>.</li>
 <li>Дети: <b>&lt;allowed&gt;tag1 tag2&lt;/allowed&gt;</b>.</li>
 <li><b>kind</b>: s — простой, c — контейнер. <b>family</b>: step | node | cond | param.</li>
 <li>Палитра, инспектор, XML и валидатор подхватят запись. <b>Код менять не нужно.</b></li></ol>
@@ -1179,16 +1218,16 @@ const GUIDE=`<h4>Как добавить новый тег</h4><ol>
 <p style="font-size:12.5px;color:var(--dim);margin-bottom:8px">Глубина не ограничена — каждый контейнер объявляет детей через allowed:</p>
 <pre class="xml">${hlXML(`<tag name="bossfight" ru="Босс-файт" category="act" family="node" kind="c">
   <description>Многофазный бой.</description>
-  <attr key="boss" ru="Босс" type="mob" required="true"/>
+  <attribute key="boss" ru="Босс" type="mob" required="true"/>
   <allowed>phase</allowed>
 </tag>
 <tag name="phase" ru="Фаза" category="act" family="node" kind="c">
-  <attr key="hp" ru="Порог HP, %" type="number" default="50"/>
+  <attribute key="hp" ru="Порог HP, %" type="number" default="50"/>
   <allowed>spawn kill reward notify</allowed>
 </tag>
 <!-- в allowed тега option дописать: bossfight -->`)}</pre>`;
 function openRegistry(){const t=ui.regTag;
- const chips=Object.entries(TAGS).map(([k,v])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}" style="${k===t?"":"border-left:3px solid "+CATS[v.cat][1]}">&lt;${k}&gt;</button>`).join("");
+ const chips=Object.entries(TAGS).map(([k,v])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}" style="${k===t?"":"border-left:3px solid "+catInfo(v.cat)[1]}">&lt;${k}&gt;</button>`).join("");
  const body=ui.regTab==="tags"?`<div class="reglist">${chips}</div><pre class="xml regjson">${hlXML(xmlOfTag(t))}</pre>`:GUIDE;
  openModal(`<h3>Реестр тегов <span class="devtag">XML · DEV</span></h3>
  <div class="regnote">Реестр — данные, не код. Пользователи его не редактируют: вшивается при сборке.</div>
@@ -1501,6 +1540,7 @@ window.addEventListener("beforeunload",()=>{try{localStorage.setItem(LS,JSON.str
  $("#dl-npc").innerHTML=NPC.map(([k,ru])=>`<option value="${k}">${ru}</option>`).join("");
  renderAll();
  if(fresh)toast("Демо-проекты загружены. Всё сохраняется локально.");
+  if(!NPC.length&&!MOBS.length&&!ITEMS.length&&!RECIPES.length)toast("Словари не загружены: пикеры будут пустыми");
 })();
 </script>
 </body>
