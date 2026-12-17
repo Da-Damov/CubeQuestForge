@@ -27,7 +27,9 @@
 html,body{height:100%}
 body{font:14px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;width:100%;font-size:15px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:9px;padding:9px 11px;outline:none;width:100%;font-size:15px;color-scheme:dark}
+[data-theme="light"] input,[data-theme="light"] select,[data-theme="light"] textarea{color-scheme:light}
+select option{background:var(--sf3);color:var(--tx)}
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 [hidden]{display:none!important}
 .mono{font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
@@ -372,8 +374,8 @@ pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;pad
 <script>
 "use strict";
 /*QF-REGISTRY-BEGIN*/
-const REGISTRY_XML=``;
-/*QF-REGISTRY-END*/
+const REGISTRY_XML=`<?xml version="1.0" encoding="UTF-8"?>
+<registry game="Cube Story" version="15.0">
   <tag name="step" ru="Шаг" category="step" family="step" kind="c">
     <description>Страница квеста. id — snake_case, суффикс _step. Внутри: текст, кнопки, info, авто-опции.</description>
     <attribute key="id" ru="ID шага" type="text" required="true"/>
@@ -633,6 +635,7 @@ const REGISTRY_XML=``;
   </tag>
   <tag name="persist" ru="Оставить на экране" category="fx" family="param" kind="s"><description>HUD-элемент живёт, пока игрок на этом шаге.</description></tag>
 </registry>`;
+/*QF-REGISTRY-END*/
 const TAGS={};
 (function(){
  const doc=new DOMParser().parseFromString(REGISTRY_XML,"application/xml");
@@ -697,24 +700,10 @@ function buildPalette(){
  if(name==="reward"){P.push({tag:name,preset:{attrs:{mode:"exp",exp:"100"}}});continue}
  P.push({tag:name});
  }
+ }
  return P;
 }
 const PALETTE=buildPalette();
- {tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}},
- {tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}},
- {tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}},
- ...Object.keys(TPL_COND).map(t=>({tag:t,ru:TAGS[t].ru,preset:{attrs:{id:"new_"+t},kids:[["intro",{},"Задание…"],["desc",{},"Ещё не выполнено…"],["finish",{},"Отлично!"],["__cond",{}],["__rewards",{}],["option",{to:"#end",text:"Ок"}]]}})),
- {tag:"option",ru:"Кнопка",preset:{attrs:{to:"#close",text:"Ок"}}},
- {tag:"option",ru:"Авто-опция",preset:{attrs:{auto:"",check:"0.5"}}},
- {tag:"notify"},{tag:"journal"},
- ...["kill","collect","remove","place","breakblock","craft","consume","pet","mount","death","speak","complete","existmobs","click","window","useteleporter","look","walk","jump"].map(t=>({tag:t})),
- {tag:"inverse"},{tag:"condition"},
- ...["spawn","clearmobs","spawnmobs","start","attention","teleport","delay"].map(t=>({tag:t})),
- ...["intro","desc","finish","label","item","recipe","row","image"].map(t=>({tag:t})),
- {tag:"info"},{tag:"replace"},{tag:"append"},
- {tag:"rewards",preset:{attrs:{type:"Display"}}},{tag:"reward",preset:{attrs:{mode:"exp",exp:"100"}}},
- ...["fade","lerp","from","to","scale","position","rotation","color","persist"].map(t=>({tag:t}))
-];
 /*QF-DATA-BEGIN*/
 const NPC=[];
 const MOBS=[];
