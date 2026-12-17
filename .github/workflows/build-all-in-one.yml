@@ -3,27 +3,22 @@ name: Build All Platforms
 on:
   push:
     branches: [main, slop]
+  push:
     tags: ['v*']
-  schedule:
-    - cron: '0 2 * * *'
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version override (optional, e.g. 1.0.0-rc.1)'
-        required: false
-        default: ''
-        type: string
+
+permissions:
+  contents: write
+  actions: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
-  PYTHONIOENCODING: utf-8
-  ANDROID_HOME: /usr/local/lib/android/sdk
-  NDK_VERSION: 27.2.12479018
+  CARGO_INCREMENTAL: 0
 
 jobs:
   version:
@@ -31,23 +26,16 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.ver.outputs.version }}
-      short_sha: ${{ steps.ver.outputs.short_sha }}
     steps:
       - uses: actions/checkout@v4
       - id: ver
-        shell: bash
         run: |
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            VERSION="${GITHUB_REF#refs/tags/v}"
-          elif [[ -n "${{ github.event.inputs.version }}" ]]; then
-            VERSION="${{ github.event.inputs.version }}"
+            V="${GITHUB_REF#refs/tags/v}"
           else
-            SHORT_SHA=$(echo ${{ github.sha }} | cut -c1-7)
-            VERSION="nightly-${SHORT_SHA}"
+            V="nightly-$(echo ${{ github.sha }} | cut -c1-7)"
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "short_sha=$(echo ${{ github.sha }} | cut -c1-7)" >> $GITHUB_OUTPUT
-          echo "Version: $VERSION"
+          echo "version=$V" >> $GITHUB_OUTPUT
 
   build-linux:
     name: Linux (deb/rpm/appimage)
@@ -56,73 +44,53 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install system deps
+      - name: System deps
         run: |
           sudo apt-get update -y
-          sudo apt-get install -y \
-            webkit2gtk-4.1 build-essential curl wget file libxdo-dev \
-            libssl-dev libayatana-appindicator3-dev librsvg2-dev
-
+          sudo apt-get install -y webkit2gtk-4.1 build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
-      - name: Prepare web assets
+        with: { node-version: 22 }
+      - name: Prepare web
         run: bash scripts/prepare-web.sh
-
-      - name: Build Linux bundles
-        run: |
-          cargo tauri build --bundles deb,rpm,appimage 2>/dev/null \
-            || cargo tauri build --bundles deb,rpm
-
+      - name: Build
+        run: cargo tauri build --bundles deb,rpm,appimage || cargo tauri build --bundles deb,rpm
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestForge-${{ needs.version.outputs.version }}-linux
-          if-no-files-found: warn
-          retention-days: 30
+          name: linux
           path: |
             src-tauri/target/release/bundle/deb/*.deb
             src-tauri/target/release/bundle/rpm/*.rpm
             src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: warn
+          retention-days: 30
 
   build-windows:
-    name: Windows x64 (NSIS)
+    name: Windows (NSIS)
     needs: version
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-
+        with: { targets: x86_64-pc-windows-msvc }
+      - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
-      - name: Prepare web assets
+        with: { node-version: 22 }
+      - name: Prepare web
         shell: bash
         run: bash scripts/prepare-web.sh
-
-      - name: Build Windows
+      - name: Build
         shell: bash
         run: cargo tauri build --bundles nsis
-
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestForge-${{ needs.version.outputs.version }}-windows
+          name: windows
+          path: src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
           retention-days: 30
-          path: src-tauri/target/release/bundle/nsis/*.exe
 
   build-android:
     name: Android (Universal APK)
@@ -131,99 +99,64 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
-
+      - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Android cmdline-tools
+        with: { node-version: 22 }
+      - name: Install NDK
         run: |
-          export PATH="$PATH:$ANDROID_HOME/cmdline-tools/latest/bin"
-          if [ ! -d "$ANDROID_HOME/cmdline-tools/latest" ]; then
-            mkdir -p "$ANDROID_HOME/cmdline-tools"
-            cd /tmp
-            wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
-            unzip -q commandlinetools-linux-*.zip
-            mv cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          fi
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
-          sdkmanager "ndk;${NDK_VERSION}" "build-tools;34.0.0" "platforms;android-34"
-
-      - name: Set NDK_HOME
-        run: echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
-
-      - name: Install Tauri CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
-      - name: Prepare web (mobile)
+          sdkmanager "ndk;27.2.12479018" "build-tools;34.0.0" "platforms;android-34"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> $GITHUB_ENV
+      - name: Prepare web
         run: QF_TARGET=android bash scripts/prepare-web.sh
-
-      - name: Init Android project
+      - name: Init android
         run: |
-          if [ ! -d src-tauri/gen/android ]; then
-            cargo tauri android init
-          fi
-
-      - name: Patch gradle for universal APK
+          [ -d src-tauri/gen/android ] || cargo tauri android init
+      - name: Patch ABI splits
         run: |
-          GRADLE="src-tauri/gen/android/app/build.gradle.kts"
-          if ! grep -q "isUniversalApk" "$GRADLE"; then
-            sed -i "/android {/a\\
-              splits {\\
-                abi {\\
-                  isEnable = true\\
-                  reset()\\
-                  include(\"arm64-v8a\", \"armeabi-v7a\", \"x86\", \"x86_64\")\\
-                  isUniversalApk = true\\
-                }\\
-              }" "$GRADLE"
-          fi
-
-      - name: Build Android APK
+          GRADLE=src-tauri/gen/android/app/build.gradle.kts
+          grep -q 'isUniversalApk' "$GRADLE" || sed -i '/android {/a\
+            splits {\
+              abi {\
+                isEnable = true\
+                reset()\
+                include("arm64-v8a", "armeabi-v7a", "x86", "x86_64")\
+                isUniversalApk = true\
+              }\
+            }' "$GRADLE"
+      - name: Build APK
         run: cargo tauri android build --apk
-
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestForge-${{ needs.version.outputs.version }}-android
+          name: android
+          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
           if-no-files-found: error
           retention-days: 30
-          path: src-tauri/gen/android/app/build/outputs/apk/universal/release/*.apk
 
   release:
-    name: Create GitHub Release
+    name: Create Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [version, build-linux, build-windows, build-android]
+    needs: [build-linux, build-windows, build-android]
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
-          merge-multiple: false
-
-      - name: Flatten artifacts
+          merge-multiple: true
+      - name: Flatten & checksums
         run: |
           mkdir -p release
           find artifacts -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' \
-            -o -name '*.exe' -o -name '*.apk' \) -exec mv -v {} release/ \;
+            -o -name '*.exe' -o -name '*.apk' \) -exec cp -v {} release/ \;
           ls -lh release
-
-      - name: Generate checksums
-        run: |
-          cd release
-          sha256sum * > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
+          cd release && sha256sum * > SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
           files: release/*
