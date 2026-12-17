@@ -134,143 +134,99 @@ jobs:
           retention-days: 30
 
   build-android-arm:
-    name: Android ARM (v7a+arm64)
+    name: Android ARM (v7a+arm64, один APK)
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      QF_TARGET: android
       ANDROID_HOME: /usr/local/lib/android/sdk
       NDK_VERSION: 27.2.12479018
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,armv7-linux-androideabi
-
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install Android SDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;${NDK_VERSION}" "build-tools;34.0.0" "platforms;android-34"
           echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
-
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
-
       - name: Prepare web assets (mobile)
         run: bash scripts/prepare-web.sh
-
       - name: Init Android project
         run: |
           [ -d src-tauri/gen/android ] || cargo tauri android init
-
-      - name: Patch gradle for ARM ABI splits
-        run: |
-          GRADLE=src-tauri/gen/android/app/build.gradle.kts
-          if ! grep -q 'arm64-v8a' "$GRADLE"; then
-            sed -i '/android {/a\
-            splits {\
-              abi {\
-                isEnable = true\
-                reset()\
-                include("arm64-v8a", "armeabi-v7a")\
-                isUniversalApk = false\
-              }\
-            }' "$GRADLE"
-          fi
-
-      - name: Build ARM APK
+      - name: Build ARM APK (aarch64 + armv7 в одном APK)
         run: cargo tauri android build --apk --target aarch64 --target armv7
-
+      - name: Inspect outputs
+        run: |
+          echo "=== APK tree ==="
+          find src-tauri/gen/android/app/build/outputs -type f -name "*.apk" || echo "NO APKs"
+          echo "=== Listing ==="
+          ls -laR src-tauri/gen/android/app/build/outputs/apk/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: QuestForge-${{ needs.version.outputs.version }}-android-arm
-          path: |
-            src-tauri/gen/android/app/build/outputs/apk/arm64/release/*.apk
-            src-tauri/gen/android/app/build/outputs/apk/armv7/release/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 30
 
   build-android-x86:
-    name: Android x86 (x86+x64)
+    name: Android x86 (x86+x64, один APK)
     needs: version
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     env:
-      QF_TARGET: android
       ANDROID_HOME: /usr/local/lib/android/sdk
       NDK_VERSION: 27.2.12479018
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: i686-linux-android,x86_64-linux-android
-
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install Android SDK
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;${NDK_VERSION}" "build-tools;34.0.0" "platforms;android-34"
           echo "NDK_HOME=${ANDROID_HOME}/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
-
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
-
       - name: Prepare web assets (mobile)
         run: bash scripts/prepare-web.sh
-
       - name: Init Android project
         run: |
           [ -d src-tauri/gen/android ] || cargo tauri android init
-
-      - name: Patch gradle for x86 ABI splits
-        run: |
-          GRADLE=src-tauri/gen/android/app/build.gradle.kts
-          if ! grep -q 'x86_64' "$GRADLE"; then
-            sed -i '/android {/a\
-            splits {\
-              abi {\
-                isEnable = true\
-                reset()\
-                include("x86_64", "x86")\
-                isUniversalApk = false\
-              }\
-            }' "$GRADLE"
-          fi
-
-      - name: Build x86 APK
+      - name: Build x86 APK (x86 + x86_64 в одном APK)
         run: cargo tauri android build --apk --target i686 --target x86_64
-
+      - name: Inspect outputs
+        run: |
+          echo "=== APK tree ==="
+          find src-tauri/gen/android/app/build/outputs -type f -name "*.apk" || echo "NO APKs"
+          ls -laR src-tauri/gen/android/app/build/outputs/apk/ 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         with:
           name: QuestForge-${{ needs.version.outputs.version }}-android-x86
-          path: |
-            src-tauri/gen/android/app/build/outputs/apk/x86/release/*.apk
-            src-tauri/gen/android/app/build/outputs/apk/x86_64/release/*.apk
+          path: src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error
           retention-days: 30
-
   release:
     name: Create GitHub Release
     if: startsWith(github.ref, 'refs/tags/v')
