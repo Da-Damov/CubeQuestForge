@@ -489,6 +489,7 @@ const F=(name,children=[])=>({id:uid(),type:"folder",name,children});
 const Q=(file,title,npc,steps,x={})=>Object.assign({id:uid(),type:"quest",file,title,npc,daily:false,gate:null,steps},x);
 const LS="questforge_v5";
 let S,view="home",undoStack=[],redoStack=[],sel=null,selIds=new Set(),dragCtx=null,confirmFn=null,promptFn=null,toastN=0,saveT=null,hovEl=null,lastDeleted=null,renameQ=null,suppressClick=false,marquee=null,cpDrag=null;
+let _aqHas=false,_aqCache=null;
 const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
 function setSel(id){sel=id?{type:"block",id}:null;selIds=new Set(id?[id]:[])}
 function clearSel(){sel=null;selIds.clear()}
@@ -545,8 +546,8 @@ return {projects:[p1,p2],pid:p1.id,qid:q1.id,theme:"dark"};
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.projects&&d.projects.length)return d}catch(e){}return null}
 function snap(){return JSON.stringify({projects:S.projects,pid:S.pid,qid:S.qid})}
-function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;pruneSel()}
-function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();pruneSel();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
+function restore(s){_aqHas=false;const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;pruneSel()}
+function commit(fn){_aqHas=false;undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();pruneSel();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
 function undo(){if(!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());save();renderAll();toast("Отменено")}
 function redo(){if(!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());save();renderAll();toast("Повторено")}
 function save(){const ind=$("#saveInd");if(ind){ind.textContent="Сохранение…";ind.classList.add("busy")}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ind){ind.textContent="Сохранено";ind.classList.remove("busy")}},250)}
@@ -555,7 +556,7 @@ const kidsOf=n=>n.type==="folder"?n.children:n.type==="quest"?n.steps:(n.childre
 function findIn(arr,id,parent=null){for(let i=0;i<arr.length;i++){const n=arr[i];if(n.id===id)return{node:n,arr,idx:i,parent};const r=findIn(kidsOf(n),id,n);if(r)return r}return null}
 const findTree=id=>findIn(proj().tree,id);
 const findBlk=(arr,id)=>findIn(arr,id);
-function activeQuest(){const p=proj();if(!p||!S.qid)return null;const f=findIn(p.tree,S.qid);return f&&f.node.type==="quest"?f.node:null}
+function activeQuest(){if(_aqHas)return _aqCache;const p=proj();let q=null;if(p&&S.qid){const f=findIn(p.tree,S.qid);q=f&&f.node.type==="quest"?f.node:null}_aqCache=q;_aqHas=true;return q}
 function allQuests(tree,arr=[],path=[]){for(const n of tree){if(n.type==="folder")allQuests(n.children,arr,[...path,n.name]);else if(n.type==="quest")arr.push({q:n,path})}return arr}
 function questPath(qid){const f=allQuests(proj().tree).find(x=>x.q.id===qid);return f?f.path:[]}
 function isDesc(a,b){const f=findBlk(activeQuest().steps,a);return f?!!findBlk(kidsOf(f.node),b):false}
@@ -786,12 +787,12 @@ return a.map(n=>n.type==="folder"?folderRow(n):questRow(n)).join("")};
 body.innerHTML=(p.tree.length?renderNodes(p.tree):`<div class="emptyBig" style="margin:30px auto"><h3>Пустой проект</h3><p>Создай папку и первый квест — структура попадёт в экспорт как есть.</p></div>`)+`<div class="rootdrop" data-drop="root">⤓ Перетащи сюда, чтобы вынести в корень</div>`;
 body.scrollTop=st}
 /* PALETTE / INSPECTOR */
-function resolveTarget(tag,q=activeQuest()){if(!q)return null;
+function resolveTarget(tag,q=activeQuest(),sf=null){if(!q)return null;
 if(STEP_TAGS.includes(tag)){let idx=q.steps.findIndex(s=>s.attrs.id==="#end");if(idx<0)idx=q.steps.length;
-if(sel&&sel.type==="block"){const f=findBlk(q.steps,sel.id);if(f&&f.parent===null&&STEP_TAGS.includes(f.node.tag))idx=f.idx+1}
+if(sel&&sel.type==="block"){const f=sf||findBlk(q.steps,sel.id);if(f&&f.parent===null&&STEP_TAGS.includes(f.node.tag))idx=f.idx+1}
 return{arr:q.steps,idx,parentUid:null}}
 if(!sel||sel.type!=="block")return null;
-const f=findBlk(q.steps,sel.id);if(!f)return null;
+const f=sf||findBlk(q.steps,sel.id);if(!f)return null;
 const d=TAGS[f.node.tag];
 if(d.allow.includes(tag))return{arr:f.node.children,idx:f.node.children.length,parentUid:f.node.id};
 if(f.parent&&f.parent.type!=="quest"&&TAGS[f.parent.tag].allow.includes(tag))return{arr:f.parent.children,idx:f.idx+1,parentUid:f.parent.id};
@@ -802,15 +803,15 @@ node:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h5l2 3h6l2-3h
 cond:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h13l2 3h6l2-3h9v13H24l-2 3h-6l-2-3H1z" fill="var(--c-cond)"/><path d="M4 6h4l2 3.5L8 13H4L2 9.5z" fill="#fff" opacity=".75"/></svg>',
 param:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h17l2 3h6l2-3h5v13H28l-2 3h-6l-2-3H1z" fill="var(--c-fx)"/></svg>'};
 function shapeFor(d,color){if(d.fam==="step")return SHAPES.step;if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
-function renderPalette(){const aq=activeQuest(),qs=aq?aq.steps:[],srch=ui.pq.trim().toLowerCase(),cat=ui.pcat;
+function renderPalette(){const aq=activeQuest(),qs=aq?aq.steps:[],sf=sel&&sel.type==="block"?findBlk(qs,sel.id):null,srch=ui.pq.trim().toLowerCase(),cat=ui.pcat;
 const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+ALL_CATS.map(k=>{const[ru,c]=catInfo(k);return`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`}).join("");
 let ctx="Выбери блок на холсте — палитра подскажет, куда вставится новый. Ctrl+клик или рамка ЛКМ по пустому месту — несколько блоков.";
 if(selIds.size>1)ctx=`Выбрано <b>${selIds.size}</b> блоков — перетащи любой из них, чтобы перенести все.`;
-else if(sel&&sel.type==="block"){const f=findBlk(qs,sel.id);if(f)ctx=`Контекст: <b>${esc(TAGS[f.node.tag].ru)}</b> ${esc(sum(f.node)).slice(0,40)}`}
+else if(sel&&sel.type==="block"){if(sf)ctx=`Контекст: <b>${esc(TAGS[sf.node.tag].ru)}</b> ${esc(sum(sf.node)).slice(0,40)}`}
 else if(sel&&sel.type==="quest")ctx="Контекст: <b>квест</b> — новые шаги встанут перед #end.";
 const cards=PALETTE.map((e,i)=>{const d=TAGS[e.tag];if(cat!=="all"&&d.cat!==cat)return"";
 const ru=e.ru||d.ru;if(srch&&!(ru+" "+e.tag).toLowerCase().includes(srch))return"";
-const ok=!!resolveTarget(e.tag,aq)&&!(e.sys&&qs.some(s=>s.attrs.id===e.preset.attrs.id));
+const ok=!!resolveTarget(e.tag,aq,sf)&&!(e.sys&&qs.some(s=>s.attrs.id===e.preset.attrs.id));
 const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
 return`<div class="pcard${ok?"":" dim"}" draggable="true" data-pal="${i}" data-act="pal-ins" data-i="${i}" title="${escA(d.desc)}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
 const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
@@ -897,22 +898,23 @@ if(t==="ins"&&ui.cpick)refreshPicker()}
 function fmtDate(ts){if(!ts)return"—";const d=new Date(ts);return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}
 function countFolders(tree){let n=0;for(const x of tree)if(x.type==="folder"){n++;n+=countFolders(x.children)}return n}
 function renderHome(){const g=$("#projGrid");const hq=ui.hq.trim().toLowerCase();
+const stats=new Map(S.projects.map(p=>[p.id,{q:allQuests(p.tree).length,f:countFolders(p.tree)}]));
 let list=[...S.projects];
 if(hq)list=list.filter(p=>p.name.toLowerCase().includes(hq));
 if(ui.hsort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
-else if(ui.hsort==="quests")list.sort((a,b)=>allQuests(b.tree).length-allQuests(a.tree).length);
+else if(ui.hsort==="quests")list.sort((a,b)=>stats.get(b.id).q-stats.get(a.id).q);
 else list.sort((a,b)=>(b.modified||0)-(a.modified||0));
 $("#homeCount").textContent=S.projects.length+" "+plural(S.projects.length,"проект","проекта","проектов");
 $("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
 const cards=list.map(p=>{
-const qs=allQuests(p.tree),fc=countFolders(p.tree);
+const st=stats.get(p.id),qcount=st.q,fc=st.f;
 const lines=[];(function walk(arr,dep){for(const n of arr){if(lines.length>=4)return;
 if(n.type==="folder"){lines.push(`<div class="trow" style="padding-left:${dep*10}px"><b>▾ ${esc(n.name)}</b></div>`);walk(n.children,dep+1)}
 else lines.push(`<div class="trow" style="padding-left:${dep*10}px">· ${esc(n.title)}</div>`)}})(p.tree,0);
 return`<div class="pcardP">
-<div class="pthumb">${lines.join("")+(qs.length+fc>4?'<div class="trow">…</div>':"")||'<div class="trow">Пустой проект</div>'}</div>
+<div class="pthumb">${lines.join("")+(qcount+fc>4?'<div class="trow">…</div>':"")||'<div class="trow">Пустой проект</div>'}</div>
 <div class="pbodyP"><h3>${esc(p.name)}</h3>
-<div class="pmeta">${qs.length} ${plural(qs.length,"квест","квеста","квестов")} · ${fc} ${plural(fc,"папка","папки","папок")}<br>Изменён: ${fmtDate(p.modified)}</div>
+<div class="pmeta">${qcount} ${plural(qcount,"квест","квеста","квестов")} · ${fc} ${plural(fc,"папка","папки","папок")}<br>Изменён: ${fmtDate(p.modified)}</div>
 <div class="pacts"><button class="btn primary" data-act="proj-open" data-id="${p.id}">Открыть</button><div class="spacer"></div>
 <button class="ibtn" data-act="proj-rename" data-id="${p.id}" title="Переименовать">✎</button>
 <button class="ibtn" data-act="proj-dup" data-id="${p.id}" title="Дублировать">⧉</button>
@@ -920,7 +922,7 @@ return`<div class="pcardP">
 </div></div>`}).join("");
 g.innerHTML=cards+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`;
 if(!list.length&&hq)g.innerHTML=`<div class="rootdrop" style="grid-column:1/-1">Ничего не найдено по «${esc(ui.hq)}»</div>`+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`}
-function renderAll(){_valCache=null;document.documentElement.dataset.theme=S.theme;
+function renderAll(){_valCache=null;_aqHas=false;document.documentElement.dataset.theme=S.theme;
 $("#home").hidden=view!=="home";$("#app").hidden=view!=="editor";
 if(view==="home"){renderHome();return}
 $("#projLabel").textContent=proj()?.name||"—";
