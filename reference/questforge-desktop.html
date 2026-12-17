@@ -570,7 +570,8 @@ if(n.tag==="color"&&a.name&&(f.k==="r"||f.k==="g"||f.k==="b"||f.k==="a"))continu
 out.push(`${f.k}="${escA(v)}"`)}
 return out.length?" "+out.join(" "):""}
 function nodeXML(n,dep){const d=TAGS[n.tag],pad="  ".repeat(dep),at=attrStr(n);
-const kids=(n.children||[]).map(c=>nodeXML(c,dep+1)).join("\n");
+const sep=dep===1&&n.tag==="step"?"\n\n":"\n";
+const kids=(n.children||[]).map(c=>nodeXML(c,dep+1)).join(sep);
 const txt=n.text||"";const tf=["intro","desc","finish"].includes(n.tag);
 if(d.text){
 if(tf&&txt&&!kids)return`${pad}<${n.tag}${at}>${esc(txt)}</${n.tag}>`;
@@ -583,7 +584,7 @@ function questXML(q){let L=['<?xml version="1.0" encoding="UTF-8"?>',`<quest npc
 if(q.gate&&(q.gate.quest||q.gate.step))L.push(`  <complete${q.gate.quest?` quest="${escA(q.gate.quest)}"`:""}${q.gate.step?` step="${escA(q.gate.step)}"`:""}/>`);
 if(q.daily)L.push("  <daily/>");
 L.push("");
-L.push(q.steps.map(s=>nodeXML(s,1)).join("\n"));
+L.push(q.steps.map(s=>nodeXML(s,1)).join("\n\n"));
 L.push("</quest>");return L.join("\n")}
 function hlXML(src){let out="",i=0;
 while(i<src.length){
