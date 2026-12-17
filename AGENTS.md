@@ -44,3 +44,4 @@ reference/questforge-desktop.html и reference/questforge-mobile.html.
 - `dist/index.html` — генерируемый артефакт `scripts/prepare-web.sh`; правки вносятся только в `reference/*.html`, dist не коммитится.
 - `reference/questforge-mobile.html` обязан быть синтаксически валидным JS: `REGISTRY_XML` — один шаблонный литерал строго между маркерами `QF-REGISTRY-BEGIN/END`; старые массивы PALETTE не оставлять.
 - Нативные выпадающие списки (`<select>`/`<option>`) обязаны следовать теме через `color-scheme` (dark по умолчанию, light в `[data-theme="light"]`).
+- Системные шаги `#start`, `#end`, `#end_dark_side` уникальны: их можно добавлять, перетаскивать и ставить в любое место как обычные шаги, но повторный id запрещён (палитра/дроп показывают «уже есть в квесте»).

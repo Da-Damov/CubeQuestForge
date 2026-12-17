@@ -426,6 +426,7 @@ if(d.cat!==cat)continue;
 if(d.fam==="step"){
 if(!d.condAttr){
 P.push({tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+P.push({tag:"step",ru:"Шаг #start",sys:true,preset:{attrs:{id:"#start"}}});
 P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}});
 P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}});
 }else{
@@ -795,7 +796,7 @@ else if(sel&&sel.type==="block"){const f=findBlk(activeQuest()?.steps||[],sel.id
 else if(sel&&sel.type==="quest")ctx="Контекст: <b>квест</b> — новые шаги встанут перед #end.";
 const cards=PALETTE.map((e,i)=>{const d=TAGS[e.tag];if(cat!=="all"&&d.cat!==cat)return"";
 const ru=e.ru||d.ru;if(q&&!(ru+" "+e.tag).toLowerCase().includes(q))return"";
-const ok=e.sys?!!activeQuest():!!resolveTarget(e.tag);
+const ok=!!resolveTarget(e.tag)&&!(e.sys&&activeQuest()?.steps.some(s=>s.attrs.id===e.preset.attrs.id));
 const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
 return`<div class="pcard${ok?"":" dim"}" draggable="true" data-pal="${i}" data-act="pal-ins" data-i="${i}" title="${escA(d.desc)}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
 const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
@@ -978,12 +979,7 @@ if(STEP_TAGS.includes(entry.tag)&&!String(attrs.id||"").startsWith("#"))attrs.id
 return B(entry.tag,attrs,kids,preset.text||"")}
 function insertPal(i){const e=PALETTE[i];const q=activeQuest();
 if(!q){toast("Открой квест");return}
-if(e.sys){const id=e.preset.attrs.id;
-if(q.steps.some(s=>s.attrs.id===id)){toast(`Шаг ${id} уже есть в квесте`);return}
-const node=B("step",{id});
-commit(()=>{q.steps.push(node)});setSel(node.id);ui.rtab="ins";renderAll();
-requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
-toast("Добавлено: "+e.ru);return}
+if(e.sys&&q.steps.some(s=>s.attrs.id===e.preset.attrs.id)){toast(`Шаг ${e.preset.attrs.id} уже есть в квесте`);return}
 const t=resolveTarget(e.tag);
 if(!t){toast(STEP_TAGS.includes(e.tag)?"Открой квест":"Сначала выбери контейнер (шаг, опцию, info…) на холсте");return}
 const node=makePresetNode(e,q);
@@ -1228,7 +1224,7 @@ dropLine.style.top=(y-r.top+scEl.scrollTop-1.5)+"px";
 dropLine.hidden=false}
 function clearHints(){$$(".drop-inside,.dragging,.drop-hint").forEach(x=>x.classList.remove("drop-inside","dragging","drop-hint"));hideLine()}
 function payloadSteps(ctx){const q=activeQuest();if(!q)return false;
-if(ctx.type==="pal"){const e=PALETTE[ctx.i];return!e.sys&&STEP_TAGS.includes(e.tag)}
+if(ctx.type==="pal"){const e=PALETTE[ctx.i];return STEP_TAGS.includes(e.tag)}
 const ids=ctx.type==="multi"?ctx.uids:[ctx.uid];
 return ids.length>0&&ids.every(id=>{const f=findBlk(q.steps,id);return f&&STEP_TAGS.includes(f.node.tag)})}
 /* единый расчёт цели: шаги (включая #end/#end_dark_side) ставятся между шагами в любом месте */
@@ -1313,7 +1309,7 @@ if(STEP_TAGS.includes(tag))return parentUid===null;
 if(parentUid===null)return false;
 const pf=findBlk(q.steps,parentUid);return pf&&TAGS[pf.node.tag].allow.includes(tag)};
 if(ctx.type==="pal"){const entry=PALETTE[ctx.i];
-if(entry.sys){toast("Системные шаги добавляются кликом в палитре");return}
+if(entry.sys&&q.steps.some(s=>s.attrs.id===entry.preset.attrs.id)){toast(`Шаг ${entry.preset.attrs.id} уже есть в квесте`);return}
 if(!check(entry.tag)){toast(parentUid===null&&STEP_TAGS.includes(entry.tag)?"Шаги живут на верхнем уровне квеста":`Нельзя вложить <${entry.tag}> сюда`);return}
 const node=makePresetNode(entry,q);
 commit(()=>{arr.splice(Math.min(idx,arr.length),0,node)});setSel(node.id);ui.rtab="ins";renderAll();toast("Добавлено: "+(entry.ru||TAGS[entry.tag].ru));return}

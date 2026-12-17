@@ -684,6 +684,7 @@ function buildPalette(){
  if(d.fam==="step"){
  if(!d.condAttr){
  P.push({tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+ P.push({tag:"step",ru:"Шаг #start",sys:true,preset:{attrs:{id:"#start"}}});
  P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}});
  P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}});
  }else{
@@ -1058,7 +1059,7 @@ function renderPalette(){const q=ui.pq.trim().toLowerCase(),cat=ui.pcat;
  else if(sel&&sel.type==="quest")ctx="Контекст: <b>квест</b> — новые шаги встанут перед #end.";
  const cards=PALETTE.map((e,i)=>{const d=TAGS[e.tag];if(cat!=="all"&&d.cat!==cat)return"";
   const ru=e.ru||d.ru;if(q&&!(ru+" "+e.tag).toLowerCase().includes(q))return"";
-  const ok=e.sys?!!activeQuest():!!resolveTarget(e.tag);
+  const ok=!!resolveTarget(e.tag)&&!(e.sys&&activeQuest()?.steps.some(s=>s.attrs.id===e.preset.attrs.id));
   const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
   return`<div class="pcard${ok?"":" dim"}" data-act="pal-ins" data-i="${i}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
  const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
@@ -1236,12 +1237,7 @@ function makePresetNode(entry,q){const preset=entry.preset||{};const attrs=clone
  return B(entry.tag,attrs,kids,preset.text||"")}
 function insertPal(i){const e=PALETTE[i];const q=activeQuest();
  if(!q){toast("Открой квест");return}
- if(e.sys){const id=e.preset.attrs.id;
-  if(q.steps.some(s=>s.attrs.id===id)){toast(`Шаг ${id} уже есть в квесте`);return}
-  const node=B("step",{id});
-  commit(()=>{q.steps.push(node)});sel={type:"block",id:node.id};ui.mtab="canvas";closeSheet();renderAll();
-  requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
-  toast("Добавлено: "+e.ru);return}
+ if(e.sys&&q.steps.some(s=>s.attrs.id===e.preset.attrs.id)){toast(`Шаг ${e.preset.attrs.id} уже есть в квесте`);return}
  const t=resolveTarget(e.tag);
  if(!t){toast(STEP_TAGS.includes(e.tag)?"Открой квест":"Сначала выбери контейнер на холсте (тап по блоку)");return}
  const node=makePresetNode(e,q);
