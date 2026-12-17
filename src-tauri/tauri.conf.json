@@ -9,6 +9,7 @@
     "beforeBuildCommand": "bash scripts/prepare-web.sh"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
         "title": "Редактор Квестов",

@@ -11,12 +11,12 @@
 --ok:#2FBF71;--warn:#FFAA00;--err:#FF4D6D;--info:#3D8BFF;
 --c-step:#FFAA00;--c-tpl:#FF7A1A;--c-option:#3D8BFF;--c-auto:#6E5BFF;--c-cond:#FF4D6D;--c-act:#2FBF71;
 --c-text:#00B8D4;--c-journal:#A855F7;--c-reward:#FFD500;--c-fx:#E452C8;
---shadow:0 16px 40px rgba(0,0,0,.55);--zoom:1;
+--shadow:0 16px 40px rgba(0,0,0,.55);--zoom:1;color-scheme:dark;
 }
 [data-theme="light"]{
 --bg:#EFECE4;--sf:#FAF8F2;--sf2:#FFFFFF;--sf3:#ECE7DB;--line:#D6D0BF;--tx:#1B202B;--dim:#68718A;
 --canvas:#E9E5DA;--dot:#CFC8B4;--sel:#141821;--acc:#E89400;--accTx:#fff;--scrim:rgba(40,34,16,.35);
---shadow:0 16px 34px rgba(80,64,24,.2);
+--shadow:0 16px 34px rgba(80,64,24,.2);color-scheme:light;
 }
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 *::-webkit-scrollbar{width:10px;height:10px}
@@ -27,12 +27,14 @@
 html,body{height:100%}
 body{font:14px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:8px;padding:7px 10px;outline:none;width:100%}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--sf3);border:1px solid var(--line);border-radius:8px;padding:7px 10px;outline:none;width:100%;color-scheme:inherit}
+select option,select optgroup{background-color:var(--sf3);color:var(--tx)}
+[data-theme="light"] select option,[data-theme="light"] select optgroup{background-color:var(--sf3);color:var(--tx)}
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 [hidden]{display:none!important}
 .mono{font-family:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace}
 .spacer{flex:1}.row{display:flex;gap:7px;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:8px;background:var(--sf2);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:8px;background:var(--sf2);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;transition:background .12s,border-color .12s;flex:none}
 .btn:hover{border-color:var(--dim);background:var(--sf3)}
 .btn.primary{background:var(--acc);color:var(--accTx);border-color:var(--acc);font-weight:700}
 .btn.primary:hover{background:color-mix(in srgb,var(--acc),#fff 12%)}
@@ -102,7 +104,7 @@ svg.logo{width:26px;height:26px;flex:none}
 .tkids{margin-left:14px;border-left:1px solid var(--line);padding-left:5px}
 .qbadge{font-size:9.5px;padding:1px 6px;border-radius:6px;background:var(--sf3);color:var(--dim);flex:none}
 .tree-foot{padding:10px 12px;border-top:1px solid var(--line);display:flex;gap:7px}
-.tree-foot .btn{flex:1;justify-content:center;font-size:12px;padding:7px}
+.tree-foot .btn{flex:0 1 auto;justify-content:center;font-size:12px;padding:7px}
 .fic{width:14px;height:14px;flex:none;color:var(--dim)}
 .rootdrop{margin-top:6px;color:var(--dim);font-size:11.5px;border:1px dashed var(--line);border-radius:8px;padding:7px 9px;text-align:center}
 /* CANVAS */
@@ -235,6 +237,9 @@ calc(var(--b) + .7px) calc(100% - var(--th)),calc(var(--b) - 5.7px) 100%,calc(va
 .cswatch{width:34px;height:30px;border-radius:7px;border:1px solid var(--line);flex:none;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
 .cswatch:hover{border-color:var(--dim)}
 .chexin{width:92px;flex:none;font-family:ui-monospace,Consolas,monospace;font-size:12px;padding:6px 8px;text-transform:uppercase}
+.symsrow{font-size:11px;color:var(--dim);margin-top:6px;cursor:pointer;user-select:none}
+.symsrow input{width:auto;margin:0}
+.tsym{color:var(--dim);opacity:.72;font-weight:400;background:color-mix(in srgb,var(--dim) 14%,transparent);border-radius:3px;padding:0 1px}
 .cpicker{background:var(--sf2);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:9px;margin-top:6px}
 .cp-sv{position:relative;height:132px;border-radius:8px;cursor:crosshair;touch-action:none;border:1px solid var(--line)}
 .cp-knob{position:absolute;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 2px 6px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
@@ -305,8 +310,8 @@ pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;pad
 <input id="homeQ" placeholder="Поиск проекта…" data-inp="hq">
 <select data-inp="hsort"><option value="recent">Сначала недавние</option><option value="name">По имени</option><option value="quests">По числу квестов</option></select>
 <div class="spacer"></div>
-<button class="btn" data-act="registry">Реестр <span class="devtag">XML</span></button>
 <button class="ibtn" data-act="theme" title="Сменить тему">◐</button>
+<button class="btn" data-act="proj-import" title="Импортировать папку с квестами">⤓ Импорт проекта</button>
 <button class="btn primary" data-act="proj-new">＋ Новый проект</button>
 </div>
 <div id="projGrid"></div>
@@ -321,7 +326,6 @@ pre.xml{background:var(--sf2);border:1px solid var(--line);border-radius:9px;pad
 <button class="ibtn" id="undoBtn" data-act="undo" title="Отменить (Ctrl+Z)">↩</button>
 <button class="ibtn" id="redoBtn" data-act="redo" title="Повторить (Ctrl+Y)">↪</button>
 <button class="btn" data-act="rtab" data-tab="prob">Проверка <span class="badge zero" id="probBadge">0</span></button>
-<button class="btn" data-act="registry">Реестр <span class="devtag">XML</span></button>
 <button class="btn primary" data-act="export">⇩ Экспорт</button>
 <button class="ibtn" data-act="theme" title="Сменить тему">◐</button>
 </header>
@@ -380,7 +384,7 @@ const TAGS={};
 const doc=new DOMParser().parseFromString(REGISTRY_XML,"application/xml");
 doc.querySelectorAll("tag").forEach(t=>{
 const g=k=>t.getAttribute(k)||"";
-const attrs=[...t.querySelectorAll("attribute")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
+const attrs=[...t.querySelectorAll("attr,attribute")].map(a=>({k:a.getAttribute("key"),ru:a.getAttribute("ru")||a.getAttribute("key"),t:a.getAttribute("type")||"text",req:a.getAttribute("required")==="true",def:a.getAttribute("default")||"",ph:a.getAttribute("placeholder")||"",list:a.getAttribute("list")||"",opts:a.hasAttribute("options")?a.getAttribute("options").split("|"):null}));
 const al=t.querySelector("allowed");
 TAGS[g("name")]={ru:g("ru"),cat:g("category"),fam:g("family"),kind:g("kind"),text:t.getAttribute("text")==="true",condAttr:g("condition"),desc:(t.querySelector("description")?.textContent||"").trim(),attrs,allow:al?al.textContent.trim().split(/\s+/):[]};
 });
@@ -424,8 +428,9 @@ if(d.cat!==cat)continue;
 if(d.fam==="step"){
 if(!d.condAttr){
 P.push({tag:"step",ru:"Свой шаг",preset:{attrs:{id:"new_step"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
-P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"}}});
-P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"}}});
+P.push({tag:"step",ru:"Шаг #start",sys:true,preset:{attrs:{id:"#start"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+P.push({tag:"step",ru:"Шаг #end",sys:true,preset:{attrs:{id:"#end"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
+P.push({tag:"step",ru:"Шаг #end_dark_side",sys:true,preset:{attrs:{id:"#end_dark_side"},kids:[["desc",{},"Текст шага"],["option",{to:"#close",text:"Ок"}]]}});
 }else{
 P.push({tag:name,ru:d.ru,preset:{attrs:{id:"new_"+name},kids:[["intro",{},"Задание…"],["desc",{},"Ещё не выполнено…"],["finish",{},"Отлично!"],["__cond",{}],["__rewards",{}],["option",{to:"#end",text:"Ок"}]]}});
 }
@@ -444,6 +449,7 @@ P.push({tag:name});
 return P;
 }
 const PALETTE=buildPalette();
+const ALL_CATS=[...new Set(Object.values(TAGS).map(d=>d.cat))];
 /*QF-DATA-BEGIN*/
 const NPC=[];
 const MOBS=[];
@@ -467,19 +473,53 @@ if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c
 const to=n=>Math.round((n+m)*255).toString(16).padStart(2,"0");return("#"+to(r)+to(g)+to(b)).toUpperCase()}
 /* ══════════ STATE ══════════ */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let _u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
+let qfKeyBuf="",_u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escA=s=>esc(s).replace(/"/g,"&quot;");
-const paintText=s=>esc(s).replace(/\[([0-9a-fA-F]{6})\]([\s\S]*?)\[-\]/g,(m,c,t)=>`<span style="color:#${c}">${t}</span>`).replace(/\[-\]/g,"");
+function paintText(s){const raw=String(s??""),re=/\[([0-9a-fA-F]{6}|-)\]/g;let out="",last=0,colors=[],m;
+while((m=re.exec(raw))){const seg=raw.slice(last,m.index);if(seg){const c=colors[colors.length-1];out+=c?`<span style="color:#${c}">${esc(seg)}</span>`:esc(seg)}
+if(ui.syms)out+=`<span class="tsym">${esc(m[0])}</span>`;
+if(m[1]==="-")colors.pop();else colors.push(m[1].toUpperCase());last=re.lastIndex}
+const tail=raw.slice(last);if(tail){const c=colors[colors.length-1];out+=c?`<span style="color:#${c}">${esc(tail)}</span>`:esc(tail)}
+return out}
+const stripMarkers=s=>String(s??"").replace(/\[([0-9a-fA-F]{6}|-)\]/g,"");
+function textTokens(raw){const s=String(raw??""),tokens=[],re=/\[([0-9a-fA-F]{6}|-)\]/g;let last=0,vi=0,m;
+while((m=re.exec(s))){for(let i=last;i<m.index;i++)tokens.push({t:"c",ch:s[i],vi:vi++});tokens.push({t:"m",raw:m[0],col:m[1]==="-"?"-":m[1].toUpperCase()});last=re.lastIndex}
+for(let i=last;i<s.length;i++)tokens.push({t:"c",ch:s[i],vi:vi++});
+return{tokens,visLen:vi,vis:tokens.filter(x=>x.t==="c").map(x=>x.ch).join("")}}
+function tokensRaw(tokens){return tokens.map(x=>x.t==="c"?x.ch:x.raw).join("")}
+function stackAt(tokens,upto){const st=[];for(let i=0;i<upto;i++){const x=tokens[i];if(x.t==="m"){x.col==="-"?st.pop():st.push(x.col)}}return st}
+function stackDiff(from,to){let k=0;while(k<from.length&&k<to.length&&from[k]===to[k])k++;
+let out="";for(let i=from.length;i>k;i--)out+="[-]";for(let i=k;i<to.length;i++)out+=`[${to[i]}]`;return out}
+function insertTokenIdx(tokens,visLen,pos){if(pos<visLen){const i=tokens.findIndex(x=>x.t==="c"&&x.vi===pos);if(i>=0)return i}
+for(let i=tokens.length-1;i>=0;i--)if(tokens[i].t==="c")return i+1;return tokens.length}
+function replaceVisible(raw,s,e,insert){const {tokens,visLen}=textTokens(raw);s=Math.max(0,Math.min(s,visLen));e=Math.max(s,Math.min(e,visLen));
+const ins=insertTokenIdx(tokens,visLen,s),f=arr=>arr.filter(x=>!(x.t==="c"&&x.vi>=s&&x.vi<e));
+return tokensRaw(f(tokens.slice(0,ins)))+String(insert)+tokensRaw(f(tokens.slice(ins)))}
+function applyVisibleEdit(raw,oldVis,newVis){if(oldVis===newVis)return raw;
+let p=0;const lim=Math.min(oldVis.length,newVis.length);while(p<lim&&oldVis[p]===newVis[p])p++;
+let suf=0;while(suf<oldVis.length-p&&suf<newVis.length-p&&oldVis[oldVis.length-1-suf]===newVis[newVis.length-1-suf])suf++;
+return replaceVisible(raw,p,oldVis.length-suf,newVis.slice(p,newVis.length-suf))}
+function wrapVisibleColor(raw,s,e,hex){const {tokens,visLen}=textTokens(raw);s=Math.max(0,Math.min(s,visLen));e=Math.max(s,Math.min(e,visLen));
+if(s===e)return replaceVisible(raw,s,e,`[${hex}]текст[-]`);
+const first=tokens.findIndex(x=>x.t==="c"&&x.vi===s),last=tokens.findIndex(x=>x.t==="c"&&x.vi===e-1);
+if(first<0||last<first)return replaceVisible(raw,s,e,`[${hex}]текст[-]`);
+const prefix=tokens.slice(0,first),selected=tokens.slice(first,last+1),suffix=tokens.slice(last+1);
+const stackPre=stackAt(prefix,prefix.length),stackEnd=stackAt(tokens,last+1);
+const chars=selected.filter(x=>x.t==="c").map(x=>x.ch).join("");
+return tokensRaw(prefix)+`[${hex}]`+chars+`[-]`+stackDiff(stackPre,stackEnd)+tokensRaw(suffix)}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const B=(tag,attrs={},children=[],text="")=>({id:uid(),tag,attrs,children,text});
 const F=(name,children=[])=>({id:uid(),type:"folder",name,children});
 const Q=(file,title,npc,steps,x={})=>Object.assign({id:uid(),type:"quest",file,title,npc,daily:false,gate:null,steps},x);
 const LS="questforge_v5";
 let S,view="home",undoStack=[],redoStack=[],sel=null,selIds=new Set(),dragCtx=null,confirmFn=null,promptFn=null,toastN=0,saveT=null,hovEl=null,lastDeleted=null,renameQ=null,suppressClick=false,marquee=null,cpDrag=null;
-const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false};
+let _aqHas=false,_aqCache=null;
+const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],regTag:"kill",regTab:"tags",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
 function setSel(id){sel=id?{type:"block",id}:null;selIds=new Set(id?[id]:[])}
 function clearSel(){sel=null;selIds.clear()}
+function syncCanvasSel(){$$("#canvas .blk").forEach(b=>b.classList.toggle("sel",selIds.has(b.dataset.uid)));const hat=document.querySelector("#canvas .hat");if(hat)hat.classList.toggle("selected",!!(sel&&sel.type==="quest"))}
+function pruneSel(){const q=activeQuest();selIds=new Set([...selIds].filter(id=>q&&findBlk(q.steps,id)));if(sel&&sel.type==="block"&&!selIds.has(sel.id))sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
 function seed(){
 const q1=Q("MyQuest.xml","Основной Квест","Wizard",[
 B("step",{id:"#start"},[B("intro",{},[],"Привет, [FFAA00]как дела[-]?"),B("desc",{},[],"[FFAA00]Рад[-] тебя снова видеть! Как дела?"),B("option",{to:"bad_mood_step",text:"[FF0000]Плохо[-]"}),B("option",{to:"good_mood_step",text:"[00FF00]Норм[-]"},[B("journal")])]),
@@ -513,7 +553,7 @@ B("option",{auto:"after_battle_aragog_step"},[B("kill",{enemy:"GiantSpider",coun
 B("option",{auto:"battle_aragog_step",start:"3"},[B("delay",{sec:"3"}),B("existmobs",{name:"GiantSpider"},[B("inverse")])])]),
 B("step",{id:"after_battle_aragog_step"},[B("desc",{},[],"Да ты мне жизнь спас! Держи, ты заслужил"),B("rewards",{type:"Award"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("option",{to:"after_aragog_step",text:"Ок"},[B("reward",{mode:"exp",exp:"500"}),B("reward",{mode:"item",item:"Gold Coin",count:"30"})]),B("info",{},[B("label",{},[],"Скажи Аарону, что ты убил Арагога")])]),
 B("step",{id:"after_aragog_step"},[B("desc",{},[],"Пока, и ещё раз спасибо за помощь"),B("option",{to:"#close",text:"Ок"},[B("spawnmobs",{value:"true"}),B("attention")]),B("info",{},[B("label",{},[],"Иди к Волшебнику и проверь, есть ли у него задания")])]),
-B("step",{id:"#end"})
+B("step",{id:"#end"},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})])
 ],{gate:{quest:"Основной Квест",step:"go_to_warrior_step"}});
 const q3=Q("DailyViking.xml","Ежедневный квест: Тренировка","Viking",[
 B("step",{id:"#start"},[B("desc",{},[],"Хочешь стать сильнее, Наездник? Возвращайся каждый день — задания будут всё сложнее!"),
@@ -532,10 +572,8 @@ return {projects:[p1,p2],pid:p1.id,qid:q1.id,theme:"dark"};
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.projects&&d.projects.length)return d}catch(e){}return null}
 function snap(){return JSON.stringify({projects:S.projects,pid:S.pid,qid:S.qid})}
-function restore(s){const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;
-const q=activeQuest();selIds=new Set([...selIds].filter(id=>q&&findBlk(q.steps,id)));
-if(sel&&sel.type==="block"&&!selIds.has(sel.id))sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
-function commit(fn){undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
+function restore(s){_aqHas=false;const d=JSON.parse(s);S.projects=d.projects;S.pid=d.pid;S.qid=d.qid;pruneSel()}
+function commit(fn){_aqHas=false;undoStack.push(snap());if(undoStack.length>60)undoStack.shift();redoStack=[];fn();pruneSel();const p=proj();if(p)p.modified=Date.now();save();renderAll()}
 function undo(){if(!undoStack.length)return;redoStack.push(snap());restore(undoStack.pop());save();renderAll();toast("Отменено")}
 function redo(){if(!redoStack.length)return;undoStack.push(snap());restore(redoStack.pop());save();renderAll();toast("Повторено")}
 function save(){const ind=$("#saveInd");if(ind){ind.textContent="Сохранение…";ind.classList.add("busy")}clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}if(ind){ind.textContent="Сохранено";ind.classList.remove("busy")}},250)}
@@ -544,7 +582,7 @@ const kidsOf=n=>n.type==="folder"?n.children:n.type==="quest"?n.steps:(n.childre
 function findIn(arr,id,parent=null){for(let i=0;i<arr.length;i++){const n=arr[i];if(n.id===id)return{node:n,arr,idx:i,parent};const r=findIn(kidsOf(n),id,n);if(r)return r}return null}
 const findTree=id=>findIn(proj().tree,id);
 const findBlk=(arr,id)=>findIn(arr,id);
-function activeQuest(){const p=proj();if(!p||!S.qid)return null;const f=findIn(p.tree,S.qid);return f&&f.node.type==="quest"?f.node:null}
+function activeQuest(){if(_aqHas)return _aqCache;const p=proj();let q=null;if(p&&S.qid){const f=findIn(p.tree,S.qid);q=f&&f.node.type==="quest"?f.node:null}_aqCache=q;_aqHas=true;return q}
 function allQuests(tree,arr=[],path=[]){for(const n of tree){if(n.type==="folder")allQuests(n.children,arr,[...path,n.name]);else if(n.type==="quest")arr.push({q:n,path})}return arr}
 function questPath(qid){const f=allQuests(proj().tree).find(x=>x.q.id===qid);return f?f.path:[]}
 function isDesc(a,b){const f=findBlk(activeQuest().steps,a);return f?!!findBlk(kidsOf(f.node),b):false}
@@ -567,7 +605,8 @@ if(n.tag==="color"&&a.name&&(f.k==="r"||f.k==="g"||f.k==="b"||f.k==="a"))continu
 out.push(`${f.k}="${escA(v)}"`)}
 return out.length?" "+out.join(" "):""}
 function nodeXML(n,dep){const d=TAGS[n.tag],pad="  ".repeat(dep),at=attrStr(n);
-const kids=(n.children||[]).map(c=>nodeXML(c,dep+1)).join("\n");
+const sep=dep===1&&n.tag==="step"?"\n\n":"\n";
+const kids=(n.children||[]).map(c=>nodeXML(c,dep+1)).join(sep);
 const txt=n.text||"";const tf=["intro","desc","finish"].includes(n.tag);
 if(d.text){
 if(tf&&txt&&!kids)return`${pad}<${n.tag}${at}>${esc(txt)}</${n.tag}>`;
@@ -580,7 +619,7 @@ function questXML(q){let L=['<?xml version="1.0" encoding="UTF-8"?>',`<quest npc
 if(q.gate&&(q.gate.quest||q.gate.step))L.push(`  <complete${q.gate.quest?` quest="${escA(q.gate.quest)}"`:""}${q.gate.step?` step="${escA(q.gate.step)}"`:""}/>`);
 if(q.daily)L.push("  <daily/>");
 L.push("");
-L.push(q.steps.map(s=>nodeXML(s,1)).join("\n"));
+L.push(q.steps.map(s=>nodeXML(s,1)).join("\n\n"));
 L.push("</quest>");return L.join("\n")}
 function hlXML(src){let out="",i=0;
 while(i<src.length){
@@ -616,14 +655,154 @@ const eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.se
 return new Blob([...chunks,...central,new Uint8Array(eo.buffer)],{type:"application/zip"})}
 function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const safeName=s=>s.replace(/[\\/:*?"<>|]/g,"_").trim()||"project";
+/* ══════════ ИМПОРТ ПРОЕКТА ══════════ */
+function cleanWrappedXMLText(raw){
+ if(/^\s*\n/.test(raw)&&/\n[ \t]*$/.test(raw)){
+  let lines=raw.split("\n");
+  if(lines.length&&!lines[0].trim())lines.shift();
+  if(lines.length&&!lines[lines.length-1].trim())lines.pop();
+  let min=Infinity;for(const l of lines)if(l.trim()){const n=(l.match(/^[ \t]*/)||[""])[0].length;if(n<min)min=n}
+  if(!isFinite(min))min=0;
+  return lines.map(l=>l.trim()?l.slice(min):"").join("\n");
+ }
+ return raw;
+}
+function cleanMixedXMLText(raw){
+ if(!raw)return"";
+ let lines=raw.split("\n");
+ while(lines.length&&!lines[0].trim())lines.shift();
+ while(lines.length&&!lines[lines.length-1].trim())lines.pop();
+ let min=Infinity;for(const l of lines)if(l.trim()){const n=(l.match(/^[ \t]*/)||[""])[0].length;if(n<min)min=n}
+ if(!isFinite(min))min=0;
+ return lines.map(l=>l.trim()?l.slice(min):"").join("\n");
+}
+function parseQuestXML(text,file){
+ let doc;try{doc=new DOMParser().parseFromString(text,"application/xml")}catch(e){return null}
+ if(!doc||doc.querySelector("parsererror"))return null;
+ const root=doc.documentElement;
+ if(!root||root.localName!=="quest")return null;
+ const parseEl=el=>{
+  const tag=el.localName,attrs={};
+  for(const a of el.attributes)attrs[a.name]=a.value;
+  const children=[];for(const c of el.children)children.push(parseEl(c));
+  const d=TAGS[tag];let txt="";
+  if(d&&d.text){
+   if(el.children.length){
+    let dx="";for(const n of el.childNodes)if(n.nodeType===3)dx+=n.nodeValue;
+    txt=cleanMixedXMLText(dx);
+   }else txt=cleanWrappedXMLText(el.textContent??"");
+  }
+  return B(tag,attrs,children,txt);
+ };
+ const steps=[];let daily=false,gate=null;
+ for(const c of root.children){
+  const t=c.localName;
+  if(t==="daily"){daily=true;continue}
+  if(t==="complete"){const gq=c.getAttribute("quest")||"",gs=c.getAttribute("step")||"";if(gq||gs)gate={quest:gq,step:gs};continue}
+  steps.push(parseEl(c));
+ }
+ const fileName=String(file||"").split(/[\\/]/).pop()||"quest.xml";
+ const title=root.getAttribute("title")||fileName.replace(/\.xml$/i,"");
+ const npc=root.getAttribute("npc")||"Wizard";
+ return Q(fileName,title,npc,steps,{daily,gate});
+}
+function buildImportedProject(name,entries){
+ const tree=[],folders=new Map();let quests=0,skipped=0;
+ const list=[...entries].sort((a,b)=>a.segments.join("/").localeCompare(b.segments.join("/"),"ru"));
+ for(const ent of list){
+  const segs=ent.segments.slice(),fileName=segs.pop();
+  if(!fileName||!/\.xml$/i.test(fileName))continue;
+  let arr=tree,key="";
+  for(const seg of segs){
+   key+="/"+seg;
+   let f=folders.get(key);
+   if(!f){f=F(seg,[]);folders.set(key,f);arr.push(f)}
+   arr=f.children;
+  }
+  const q=parseQuestXML(ent.text,fileName);
+  if(!q){skipped++;continue}
+  arr.push(q);quests++;
+ }
+ return{tree,quests,skipped};
+}
+function finishImportProject(name,entries){
+ if(!entries||!entries.length){toast("В выбранной папке нет XML-квестов");return}
+ const res=buildImportedProject(name,entries);
+ if(!res.quests){toast("Не удалось прочитать XML-квесты в папке");return}
+ const p={id:uid(),name:name||"Импортированный проект",tree:res.tree,modified:Date.now()};
+ S.projects.push(p);S.pid=p.id;S.qid=allQuests(p.tree)[0]?.q.id||null;clearSel();undoStack=[];redoStack=[];view="editor";save();renderAll();
+ const skipped=res.skipped?` · пропущено файлов: ${res.skipped}`:"";
+ toast(`Импортировано: ${p.name} · ${res.quests} ${plural(res.quests,"квест","квеста","квестов")}${skipped}`);
+}
+function openImportInput(){
+ let inp=$("#qfImportDir");
+ if(!inp){
+  inp=document.createElement("input");inp.type="file";inp.id="qfImportDir";inp.multiple=true;inp.hidden=true;
+  inp.setAttribute("webkitdirectory","");inp.setAttribute("directory","");
+  inp.addEventListener("change",async()=>{
+   const files=[...inp.files];inp.value="";
+   if(!files.length)return;
+   let rootName="";const entries=[];
+   for(const f of files){
+    const rel=f.webkitRelativePath||f.name;
+    const segs=rel.split("/").filter(Boolean);
+    if(segs.length>1){
+     if(!rootName)rootName=segs.shift();
+     else if(segs[0]===rootName)segs.shift();
+    }
+    const fn=segs[segs.length-1]||"";
+    if(!/\.xml$/i.test(fn))continue;
+    try{entries.push({segments:segs,text:await f.text()})}catch(e){}
+   }
+   if(!rootName)rootName=((files[0].webkitRelativePath||"").split("/")[0])||"Импортированный проект";
+   finishImportProject(rootName,entries);
+  });
+  document.body.appendChild(inp);
+ }
+ inp.click();
+}
+async function importProjectFromFolder(){
+ if(window.QF&&typeof window.QF.pickImportFolder==="function"){
+  try{const r=await window.QF.pickImportFolder();if(r===null)return;if(r&&r.entries){finishImportProject(r.name,r.entries);return}}catch(e){}
+ }
+ const T=window.__TAURI__;
+ if(T?.dialog?.open&&T?.fs?.readDir&&T?.fs?.readTextFile){
+  try{
+   const selected=await T.dialog.open({directory:true,multiple:false,title:"Импорт проекта: выбери папку с квестами"});
+   if(selected===null||selected===undefined||selected==="")return;
+   const root=typeof selected==="string"?selected:(selected.path||selected.file||"");
+   if(!root)return;
+   const sep=root.includes("\\")?"\\":"/";
+   const name=root.replace(/[\\/]+$/,"").split(/[\\/]/).filter(Boolean).pop()||"Импортированный проект";
+   const entries=[];
+   const walk=async(abs,segs)=>{
+    const items=await T.fs.readDir(abs);
+    for(const it of items||[]){
+     const nm=it.name||String(it.path||"").split(/[\\/]/).filter(Boolean).pop();
+     if(!nm)continue;
+     const isDir=it.isDirectory===true||(it.isDirectory===undefined&&Array.isArray(it.children));
+     const child=abs.replace(/[\\/]+$/,"")+sep+nm;
+     if(isDir)await walk(child,[...segs,nm]);
+     else if(/\.xml$/i.test(nm)){try{entries.push({segments:[...segs,nm],text:await T.fs.readTextFile(child)})}catch(e){}}
+    }
+   };
+   await walk(root,[]);
+   finishImportProject(name,entries);
+   return;
+  }catch(e){}
+ }
+ openImportInput();
+}
 /* ══════════ ВАЛИДАТОР ══════════ */
-function validate(){const P=[];const qs=allQuests(proj().tree);const titles=new Set(qs.map(x=>x.q.title));
+let _valCache=null;
+function validate(){if(_valCache)return _valCache;const P=[];const qs=allQuests(proj().tree);const titles=new Set(qs.map(x=>x.q.title));
+const fileCounts=new Map();for(const{q}of qs)fileCounts.set(q.file,(fileCounts.get(q.file)||0)+1);
 const add=(sev,msg,q,u)=>P.push({sev,msg,q:q.id,file:q.file,uid:u});
 for(const{q}of qs){
 const ids=q.steps.map(s=>s.attrs.id);
 if(!q.title.trim())add("error","Пустой title квеста",q,null);
 if(!q.file.endsWith(".xml"))add("error","Имя файла должно заканчиваться на .xml",q,null);
-if(qs.filter(x=>x.q.file===q.file).length>1)add("error","Дубликат имени файла в проекте",q,null);
+if(fileCounts.get(q.file)>1)add("error","Дубликат имени файла в проекте",q,null);
 if(!ids.includes("#start"))add("error","Нет обязательного шага #start",q,null);
 if(!ids.includes("#end"))add("error","Нет обязательного шага #end",q,null);
 if(new Set(ids).size!==ids.length)add("error","Дубликаты id шагов",q,null);
@@ -676,7 +855,7 @@ else for(const c of[fr,to])for(const rq of["rotation","scale","position"])if(!c.
 if(n.tag==="reward"&&!a.mode)add("error","reward: не выбран тип награды",q,n.id);
 })}
 }
-return P}
+_valCache=P;return P}
 /* ══════════ РЕНДЕР БЛОКОВ ══════════ */
 function sum(n){const a=n.attrs,d=TAGS[n.tag];
 switch(n.tag){
@@ -746,7 +925,8 @@ ${d.text&&n.text?`<div class="btext">${paintText(n.text)}</div>`:""}</div></div>
 function renderCanvas(){const sc=$("#canvasScroll"),st=sc.scrollTop;const q=activeQuest();const cv=$("#canvas");
 cv.style.setProperty("--zoom",ui.zoom);$("#zoomLbl").textContent=Math.round(ui.zoom*100)+"%";
 if(!q){$("#crumb").innerHTML="";cv.innerHTML=`<div class="emptyBig"><h3>Квест не выбран</h3><p>Выбери квест в дереве проекта или создай новый — холст заполнится блоками.</p><button class="btn primary" data-act="new-quest">＋ Новый квест</button></div>`;return}
-$("#crumb").innerHTML=`<span>${esc(proj().name)}</span> ▸ ${questPath(q.id).map(esc).join(" ▸ ")}${questPath(q.id).length?" ▸":""} <b class="mono">${esc(q.file)}</b>`;
+const path=questPath(q.id);
+$("#crumb").innerHTML=`<span>${esc(proj().name)}</span> ▸ ${path.map(esc).join(" ▸ ")}${path.length?" ▸":""} <b class="mono">${esc(q.file)}</b>`;
 const chips=[`<span class="chip">${esc(npcRu(q.npc))}</span>`,`<span class="chip mono">${esc(q.file)}</span>`,`<span class="chip">${q.steps.length} шагов</span>`];
 if(q.daily)chips.push(`<span class="chip hot">daily</span>`);
 if(q.gate&&q.gate.quest)chips.push(`<span class="chip hot">после «${esc(q.gate.quest)}»</span>`);
@@ -760,20 +940,23 @@ $("#treeCount").textContent=qs.length+" "+plural(qs.length,"квест","кве�
 const tq=ui.tq.trim().toLowerCase();
 const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" draggable="true" data-drag-node="${q.id}" data-node="${q.id}" data-drop="node" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${esc(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
 if(tq){const hits=qs.filter(x=>(x.q.title+" "+x.q.file).toLowerCase().includes(tq));
-body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;return}
-const folderRow=f=>{const folded=ui.folded.includes(f.id);const cnt=allQuests([f]).length;
+body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;body.scrollTop=st;return}
+const counts=new Map();
+const countQ=n=>{if(n.type==="quest")return 1;if(n.type!=="folder")return 0;let c=0;for(const x of n.children)c+=countQ(x);counts.set(n.id,c);return c};
+p.tree.forEach(countQ);
+const folderRow=f=>{const folded=ui.folded.includes(f.id);const cnt=counts.get(f.id)||0;
 return`<div class="tnode" draggable="true" data-drag-node="${f.id}" data-node="${f.id}" data-drop="node" data-act="fold" data-id="${f.id}"><span class="caret">${folded?"▸":"▾"}</span>${folderIco}<span class="nm">${esc(f.name)}</span><span class="qbadge">${cnt}</span><span class="acts"><button data-act="node-rename" data-id="${f.id}" title="Переименовать">✎</button><button data-act="new-quest" data-id="${f.id}" title="Квест сюда">＋</button><button data-act="node-move" data-id="${f.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${f.id}" title="Удалить">✕</button></span></div>${folded?"":`<div class="tkids">${renderNodes(f.children)}</div>`}`};
 const renderNodes=arr=>{let a=[...arr];if(ui.tsort==="name")a.sort((x,y)=>(x.name||x.title||"").localeCompare(y.name||y.title||"","ru"));
 return a.map(n=>n.type==="folder"?folderRow(n):questRow(n)).join("")};
 body.innerHTML=(p.tree.length?renderNodes(p.tree):`<div class="emptyBig" style="margin:30px auto"><h3>Пустой проект</h3><p>Создай папку и первый квест — структура попадёт в экспорт как есть.</p></div>`)+`<div class="rootdrop" data-drop="root">⤓ Перетащи сюда, чтобы вынести в корень</div>`;
 body.scrollTop=st}
 /* PALETTE / INSPECTOR */
-function resolveTarget(tag){const q=activeQuest();if(!q)return null;
+function resolveTarget(tag,q=activeQuest(),sf=null){if(!q)return null;
 if(STEP_TAGS.includes(tag)){let idx=q.steps.findIndex(s=>s.attrs.id==="#end");if(idx<0)idx=q.steps.length;
-if(sel&&sel.type==="block"){const f=findBlk(q.steps,sel.id);if(f&&f.parent===null&&STEP_TAGS.includes(f.node.tag))idx=f.idx+1}
+if(sel&&sel.type==="block"){const f=sf||findBlk(q.steps,sel.id);if(f&&f.parent===null&&STEP_TAGS.includes(f.node.tag))idx=f.idx+1}
 return{arr:q.steps,idx,parentUid:null}}
 if(!sel||sel.type!=="block")return null;
-const f=findBlk(q.steps,sel.id);if(!f)return null;
+const f=sf||findBlk(q.steps,sel.id);if(!f)return null;
 const d=TAGS[f.node.tag];
 if(d.allow.includes(tag))return{arr:f.node.children,idx:f.node.children.length,parentUid:f.node.id};
 if(f.parent&&f.parent.type!=="quest"&&TAGS[f.parent.tag].allow.includes(tag))return{arr:f.parent.children,idx:f.idx+1,parentUid:f.parent.id};
@@ -783,21 +966,23 @@ step:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h7l3 3h8l3-3h
 node:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h5l2 3h6l2-3h17v13H16l-2 3H8l-2-3H1z" fill="var(--c-text)"/></svg>',
 cond:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h13l2 3h6l2-3h9v13H24l-2 3h-6l-2-3H1z" fill="var(--c-cond)"/><path d="M4 6h4l2 3.5L8 13H4L2 9.5z" fill="#fff" opacity=".75"/></svg>',
 param:'<svg width="34" height="22" viewBox="0 0 34 22"><path d="M1 2h17l2 3h6l2-3h5v13H28l-2 3h-6l-2-3H1z" fill="var(--c-fx)"/></svg>'};
-function shapeFor(d,color){if(d.fam==="step")return SHAPES.step;if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
-function renderPalette(){const q=ui.pq.trim().toLowerCase(),cat=ui.pcat;
-const allCats=[...new Set(Object.values(TAGS).map(d=>d.cat))];
-const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+allCats.map(k=>{const[ru,c]=catInfo(k);return`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`}).join("");
+function shapeFor(d,color){if(d.fam==="step")return SHAPES.step.replaceAll("var(--c-step)",color);if(d.fam==="cond")return SHAPES.cond;if(PARAM_TAGS.has(d.tag||"")||d.fam==="param")return SHAPES.param;return SHAPES.node.replaceAll("var(--c-text)",color)}
+function renderPalette(){const aq=activeQuest(),qs=aq?aq.steps:[],sf=sel&&sel.type==="block"?findBlk(qs,sel.id):null,srch=ui.pq.trim().toLowerCase(),cat=ui.pcat;
+const chips=[`<button data-act="pcat" data-cat="all" class="${cat==="all"?"on":""}">Все</button>`]+ALL_CATS.map(k=>{const[ru,c]=catInfo(k);return`<button data-act="pcat" data-cat="${k}" class="${cat===k?"on":""}" style="--ac:${c}">${ru}</button>`}).join("");
 let ctx="Выбери блок на холсте — палитра подскажет, куда вставится новый. Ctrl+клик или рамка ЛКМ по пустому месту — несколько блоков.";
 if(selIds.size>1)ctx=`Выбрано <b>${selIds.size}</b> блоков — перетащи любой из них, чтобы перенести все.`;
-else if(sel&&sel.type==="block"){const f=findBlk(activeQuest()?.steps||[],sel.id);if(f)ctx=`Контекст: <b>${esc(TAGS[f.node.tag].ru)}</b> ${esc(sum(f.node)).slice(0,40)}`}
+else if(sel&&sel.type==="block"){if(sf)ctx=`Контекст: <b>${esc(TAGS[sf.node.tag].ru)}</b> ${esc(sum(sf.node)).slice(0,40)}`}
 else if(sel&&sel.type==="quest")ctx="Контекст: <b>квест</b> — новые шаги встанут перед #end.";
 const cards=PALETTE.map((e,i)=>{const d=TAGS[e.tag];if(cat!=="all"&&d.cat!==cat)return"";
-const ru=e.ru||d.ru;if(q&&!(ru+" "+e.tag).toLowerCase().includes(q))return"";
-const ok=e.sys?!!activeQuest():!!resolveTarget(e.tag);
+const ru=e.ru||d.ru;if(srch&&!(ru+" "+e.tag).toLowerCase().includes(srch))return"";
+const ok=!!resolveTarget(e.tag,aq,sf)&&!(e.sys&&qs.some(s=>s.attrs.id===e.preset.attrs.id));
 const col=e.preset?.attrs?.auto!==undefined?"#6E5BFF":tagColor(e.tag);
 return`<div class="pcard${ok?"":" dim"}" draggable="true" data-pal="${i}" data-act="pal-ins" data-i="${i}" title="${escA(d.desc)}">${shapeFor({...d,tag:e.tag},col)}<span class="pt"><b>${esc(ru)}</b><span>&lt;${e.tag}&gt;</span></span><span class="plus">＋</span></div>`}).join("");
 const legend=`<div class="legend"><span>Паз = семейство:</span>${SHAPES.step}<span>шаг</span>${SHAPES.node}<span>стек</span>${SHAPES.cond}<span>условие</span>${SHAPES.param}<span>параметр</span></div>`;
-return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop">Нет блоков по запросу</div>`}</div>`}
+return`<div class="insp"><input placeholder="Поиск блоков…" data-inp="pq" value="${escA(ui.pq)}"><div class="catchips">${chips}</div>${legend}<div class="ctxhint">${ctx}</div>${cards||`<div class="rootdrop pal-empty">Нет блоков по запросу</div>`}</div>`}
+function filterPalette(box=$("#rightBody .insp")){if(!box)return;const srch=ui.pq.trim().toLowerCase();let shown=0;
+box.querySelectorAll(".pcard").forEach(el=>{const e=PALETTE[+el.dataset.i];const d=TAGS[e.tag];const ok=!srch||((e.ru||d.ru)+" "+e.tag).toLowerCase().includes(srch);el.style.display=ok?"":"none";if(ok)shown++});
+let em=box.querySelector(".pal-empty");if(shown)em?.remove();else if(!em){em=document.createElement("div");em.className="rootdrop pal-empty";em.textContent="Нет блоков по запросу";box.appendChild(em)}}
 function fieldHTML(f,n){const v=n.attrs[f.k]??"";const req=f.req?`<span class="req">*</span>`:"";
 let inp="";const base=`data-fkey="${f.k}" data-fuid="${n.id}"`;
 if(f.t==="select")inp=`<select ${base}>${f.opts.map(o=>`<option value="${escA(o)}"${String(v)===o?" selected":""}>${o===""?"— не указано —":esc(o)}</option>`).join("")}</select>`;
@@ -854,10 +1039,12 @@ else if(n.tag==="reward"){const m=n.attrs.mode||"exp";
 fields+=`<div class="seg">${["exp","item","recipe"].map(x=>`<button data-act="rew-mode" data-mode="${x}" class="${m===x?"on":""}">${x==="exp"?"Опыт":x==="item"?"Предмет":"Рецепт"}</button>`).join("")}</div>`;
 fields+=d.attrs.filter(a=>a.k==="mode"?false:m==="exp"?a.k==="exp":m==="item"?["item","count"].includes(a.k):["recipe","type"].includes(a.k)).map(a=>fieldHTML(a,n)).join("")}
 else fields=d.attrs.map(a=>{if(n.tag==="step"&&SYS_STEPS.includes(n.attrs.id)&&a.k==="id")return`<div class="field"><label>ID (системный)</label><input value="${escA(n.attrs.id)}" disabled></div>`;return fieldHTML(a,n)}).join("");
+if(!d.text&&!d.attrs.length)fields+=`<div class="fhint">У этого блока нет атрибутов — его настройки задаются вложенными блоками (вкладка «Блоки»).</div>`;
 let textEd="";
 if(d.text)textEd=`<div class="field"><label>Текст</label>
-<div class="tawrap"><div class="taback" data-taback="${n.id}">${paintText(n.text||"")}\n</div><textarea class="tafront" data-fkey="__text" data-fuid="${n.id}" data-tafront="${n.id}" spellcheck="false">${esc(n.text)}</textarea></div>
+<div class="tawrap"><div class="taback" data-taback="${n.id}">${paintText(n.text||"")}\n</div><textarea class="tafront" data-fkey="__text" data-fuid="${n.id}" data-tafront="${n.id}" data-raw="${escA(n.text||"")}" spellcheck="false">${esc(ui.syms?(n.text||""):stripMarkers(n.text||""))}</textarea></div>
 <div class="clrbar"><button class="cswatch" id="cp-swatch" data-act="cp-toggle" style="background:${ui.pick}" title="Открыть палитру"></button><input class="chexin" id="cp-barhex" data-cphex="bar" value="${ui.pick}" maxlength="7" spellcheck="false"><button class="btn" data-act="ins-color" data-id="${n.id}">[цвет]…[-]</button><button class="btn" data-act="ins-nl" data-id="${n.id}">↵ Перенос</button></div>
+<label class="row symsrow"><input type="checkbox" data-act="toggle-syms" ${ui.syms?"checked":""}> Служебные символы</label>
 ${ui.cpick?cpickerHTML(n.id):""}
 <div class="fhint">Цвет в игре: [RRGGBB]текст[-]. Выдели фрагмент и вставь цвет — превью на холсте и в поле покажет его сразу.</div></div>`;
 const sys=n.tag==="step"&&SYS_STEPS.includes(n.attrs.id);
@@ -878,30 +1065,31 @@ if(t==="ins"&&ui.cpick)refreshPicker()}
 function fmtDate(ts){if(!ts)return"—";const d=new Date(ts);return d.toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+" · "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})}
 function countFolders(tree){let n=0;for(const x of tree)if(x.type==="folder"){n++;n+=countFolders(x.children)}return n}
 function renderHome(){const g=$("#projGrid");const hq=ui.hq.trim().toLowerCase();
+const stats=new Map(S.projects.map(p=>[p.id,{q:allQuests(p.tree).length,f:countFolders(p.tree)}]));
 let list=[...S.projects];
 if(hq)list=list.filter(p=>p.name.toLowerCase().includes(hq));
 if(ui.hsort==="name")list.sort((a,b)=>a.name.localeCompare(b.name,"ru"));
-else if(ui.hsort==="quests")list.sort((a,b)=>allQuests(b.tree).length-allQuests(a.tree).length);
+else if(ui.hsort==="quests")list.sort((a,b)=>stats.get(b.id).q-stats.get(a.id).q);
 else list.sort((a,b)=>(b.modified||0)-(a.modified||0));
 $("#homeCount").textContent=S.projects.length+" "+plural(S.projects.length,"проект","проекта","проектов");
-$("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
+if($("#homeQ").value!==ui.hq)$("#homeQ").value=ui.hq;$('[data-inp="hsort"]').value=ui.hsort;
 const cards=list.map(p=>{
-const qs=allQuests(p.tree),fc=countFolders(p.tree);
+const st=stats.get(p.id),qcount=st.q,fc=st.f;
 const lines=[];(function walk(arr,dep){for(const n of arr){if(lines.length>=4)return;
 if(n.type==="folder"){lines.push(`<div class="trow" style="padding-left:${dep*10}px"><b>▾ ${esc(n.name)}</b></div>`);walk(n.children,dep+1)}
 else lines.push(`<div class="trow" style="padding-left:${dep*10}px">· ${esc(n.title)}</div>`)}})(p.tree,0);
 return`<div class="pcardP">
-<div class="pthumb">${lines.join("")+(qs.length+fc>4?'<div class="trow">…</div>':"")||'<div class="trow">Пустой проект</div>'}</div>
+<div class="pthumb">${lines.join("")+(qcount+fc>4?'<div class="trow">…</div>':"")||'<div class="trow">Пустой проект</div>'}</div>
 <div class="pbodyP"><h3>${esc(p.name)}</h3>
-<div class="pmeta">${qs.length} ${plural(qs.length,"квест","квеста","квестов")} · ${fc} ${plural(fc,"папка","папки","папок")}<br>Изменён: ${fmtDate(p.modified)}</div>
+<div class="pmeta">${qcount} ${plural(qcount,"квест","квеста","квестов")} · ${fc} ${plural(fc,"папка","папки","папок")}<br>Изменён: ${fmtDate(p.modified)}</div>
 <div class="pacts"><button class="btn primary" data-act="proj-open" data-id="${p.id}">Открыть</button><div class="spacer"></div>
 <button class="ibtn" data-act="proj-rename" data-id="${p.id}" title="Переименовать">✎</button>
 <button class="ibtn" data-act="proj-dup" data-id="${p.id}" title="Дублировать">⧉</button>
 <button class="ibtn" data-act="proj-del" data-id="${p.id}" title="Удалить">✕</button></div>
 </div></div>`}).join("");
-g.innerHTML=cards+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`;
-if(!list.length&&hq)g.innerHTML=`<div class="rootdrop" style="grid-column:1/-1">Ничего не найдено по «${esc(ui.hq)}»</div>`+`<button class="newCard" data-act="proj-new"><span class="plus">＋</span>Новый проект</button>`}
-function renderAll(){document.documentElement.dataset.theme=S.theme;
+g.innerHTML=cards+`<button class="newCard" data-act="proj-new-choice"><span class="plus">＋</span>Новый проект</button>`;
+if(!list.length&&hq)g.innerHTML=`<div class="rootdrop" style="grid-column:1/-1">Ничего не найдено по «${esc(ui.hq)}»</div>`+`<button class="newCard" data-act="proj-new-choice"><span class="plus">＋</span>Новый проект</button>`}
+function renderAll(){_valCache=null;_aqHas=false;document.documentElement.dataset.theme=S.theme;
 $("#home").hidden=view!=="home";$("#app").hidden=view!=="editor";
 if(view==="home"){renderHome();return}
 $("#projLabel").textContent=proj()?.name||"—";
@@ -946,9 +1134,11 @@ const GUIDE=`<h4>Как добавить новый тег</h4><ol>
 </tag>
 <!-- в allowed тега option дописать: bossfight -->`)}</pre>
 <p style="font-size:12.5px;color:var(--dim);margin-top:8px">Рендер рекурсивный: option → bossfight → phase → spawn/kill/reward отрисуется, вставится перетаскиванием, отредактируется в инспекторе и экспортируется в XML автоматически. Валидатор проверит required-атрибуты и allowed на каждом уровне.</p>`;
+function openNewProjectChoice(){openModal(`<h3>Новый проект</h3>
+<p style="font-size:12.5px;color:var(--dim);margin-bottom:14px">Создай пустой проект или импортируй папку с квестами</p>
+<div class="dfoot"><button class="btn" data-act="proj-import">⤓ Импорт проекта</button><button class="btn primary" data-act="proj-new">＋ Новый проект</button></div>`)}
 function openRegistry(){const t=ui.regTag;
-const allCats=[...new Set(Object.values(TAGS).map(d=>d.cat))];
-const groups=allCats.map(c=>{const[ru]=catInfo(c);return`<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);padding:7px 9px 3px">${ru.toUpperCase()}</div>`+Object.entries(TAGS).filter(([,x])=>x.cat===c).map(([k])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}">&lt;${k}&gt;</button>`).join("")}).join("");
+const groups=ALL_CATS.map(c=>{const[ru]=catInfo(c);return`<div style="font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);padding:7px 9px 3px">${ru.toUpperCase()}</div>`+Object.entries(TAGS).filter(([,x])=>x.cat===c).map(([k])=>`<button data-act="reg-sel" data-tag="${k}" class="${k===t?"on":""}">&lt;${k}&gt;</button>`).join("")}).join("");
 const body=ui.regTab==="tags"?`<div class="regwrap"><div class="reglist">${groups}</div><pre class="xml regjson">${hlXML(xmlOfTag(t))}</pre></div>`:GUIDE;
 openModal(`<h3>Реестр тегов <span class="devtag">XML · DEV</span></h3>
 <div class="regnote">Реестр — данные, не код. Конечные пользователи его не редактируют: он вшивается при сборке.</div>
@@ -956,9 +1146,9 @@ openModal(`<h3>Реестр тегов <span class="devtag">XML · DEV</span></h
 ${body}<div class="dfoot"><button class="btn" data-act="reg-dl">⇩ registry.xml</button></div>`,true)}
 /* МУТАЦИИ */
 function newQuestNode(folderId){const used=new Set(allQuests(proj().tree).map(x=>x.q.file));let i=1,f="NewQuest.xml";while(used.has(f))f="NewQuest"+(++i)+".xml";
-const nq=Q(f,"Новый квест","Wizard",[B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона!"),B("option",{to:"#close",text:"Ок"})]),B("step",{id:"#end"})]);
-commit(()=>{const dest=folderId?findTree(folderId):null;if(dest&&dest.node.type==="folder")dest.node.children.push(nq);else proj().tree.push(nq);S.qid=nq.id});
-sel={type:"quest"};selIds.clear();ui.rtab="ins";renderAll();toast("Квест создан: "+f)}
+const nq=Q(f,"Новый квест","Wizard",[B("step",{id:"#start"},[B("desc",{},[],"Привет, Наездник Дракона!"),B("option",{to:"#close",text:"Ок"})]),B("step",{id:"#end"},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})])]);
+commit(()=>{const dest=folderId?findTree(folderId):null;if(dest&&dest.node.type==="folder")dest.node.children.push(nq);else proj().tree.push(nq);S.qid=nq.id;sel={type:"quest"};selIds.clear();ui.rtab="ins"});
+toast("Квест создан: "+f)}
 function makePresetNode(entry,q){const preset=entry.preset||{};const attrs=clone(preset.attrs||{});
 const kids=(preset.kids||[]).map(k=>{
 if(k[0]==="__cond"){const ct=TPL_COND[entry.tag];const cd=TAGS[ct];const ca={};
@@ -976,17 +1166,11 @@ if(STEP_TAGS.includes(entry.tag)&&!String(attrs.id||"").startsWith("#"))attrs.id
 return B(entry.tag,attrs,kids,preset.text||"")}
 function insertPal(i){const e=PALETTE[i];const q=activeQuest();
 if(!q){toast("Открой квест");return}
-if(e.sys){const id=e.preset.attrs.id;
-if(q.steps.some(s=>s.attrs.id===id)){toast(`Шаг ${id} уже есть в квесте`);return}
-const node=B("step",{id});
-commit(()=>{q.steps.push(node)});setSel(node.id);ui.rtab="ins";renderAll();
-requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
-toast("Добавлено: "+e.ru);return}
+if(e.sys&&q.steps.some(s=>s.attrs.id===e.preset.attrs.id)){toast(`Шаг ${e.preset.attrs.id} уже есть в квесте`);return}
 const t=resolveTarget(e.tag);
 if(!t){toast(STEP_TAGS.includes(e.tag)?"Открой квест":"Сначала выбери контейнер (шаг, опцию, info…) на холсте");return}
 const node=makePresetNode(e,q);
-commit(()=>{t.arr.splice(t.idx,0,node)});
-setSel(node.id);ui.rtab="ins";renderAll();
+commit(()=>{t.arr.splice(t.idx,0,node);setSel(node.id);ui.rtab="ins"});
 requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));
 toast("Добавлено: "+(e.ru||TAGS[e.tag].ru))}
 function delBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;
@@ -1000,12 +1184,13 @@ commit(()=>{for(const id of tops){const f=findBlk(q.steps,id);if(f)f.arr.splice(
 toast(`Удалено блоков: ${n}`,"Отменить",undo)}
 function dupBlk(id){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;
 const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");
-commit(()=>{f.arr.splice(f.idx+1,0,c)});setSel(c.id);renderAll();toast("Дубликат создан")}
+commit(()=>{f.arr.splice(f.idx+1,0,c);setSel(c.id)});toast("Дубликат создан")}
 function duplicateSelected(){const q=activeQuest();if(!q)return;const tops=topSelected().filter(id=>{const f=findBlk(q.steps,id);return!(f.node.tag==="step"&&SYS_STEPS.includes(f.node.attrs.id))});
 if(!tops.length){toast("Системные шаги нельзя дублировать");return}
 const newIds=[];
-commit(()=>{for(let i=tops.length-1;i>=0;i--){const f=findBlk(q.steps,tops[i]);if(!f)continue;const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");f.arr.splice(f.idx+1,0,c);newIds.unshift(c.id)}});
-selIds=new Set(newIds);sel={type:"block",id:newIds[newIds.length-1]};renderAll();toast(`Дублировано: ${newIds.length}`)}
+commit(()=>{for(let i=tops.length-1;i>=0;i--){const f=findBlk(q.steps,tops[i]);if(!f)continue;const c=cloneIds(f.node);if(STEP_TAGS.includes(c.tag))c.attrs.id=uniqStepId(q,(c.attrs.id||"step")+"_copy");f.arr.splice(f.idx+1,0,c);newIds.unshift(c.id)}
+if(newIds.length){selIds=new Set(newIds);sel={type:"block",id:newIds[newIds.length-1]}}});
+toast(`Дублировано: ${newIds.length}`)}
 function shiftBlk(id,dir){const q=activeQuest();const f=findBlk(q.steps,id);if(!f)return;const j=f.idx+dir;if(j<0||j>=f.arr.length)return;
 commit(()=>{f.arr.splice(f.idx,1);f.arr.splice(j,0,f.node)})}
 function openMoveTree(id){const f=findTree(id);if(!f)return;const n=f.node;const opts=[{id:"root",label:"Корень проекта",depth:0}];
@@ -1032,18 +1217,19 @@ case"pcat":ui.pcat=d.cat;renderRight();break;
 case"pal-ins":insertPal(+d.i);break;
 case"open-quest":S.qid=d.id;clearSel();save();renderAll();break;
 case"fold":{const i=ui.folded.indexOf(d.id);i<0?ui.folded.push(d.id):ui.folded.splice(i,1);renderTree();break}
-case"quest-props":sel={type:"quest"};selIds.clear();ui.rtab="ins";renderAll();break;
+case"quest-props":sel={type:"quest"};selIds.clear();ui.rtab="ins";syncCanvasSel();renderRight();break;
 case"add-step":{const q=activeQuest();if(!q){toast("Сначала создай квест");break}
 const node=B("step",{id:uniqStepId(q,"new_step")},[B("desc",{},[],"Текст шага"),B("option",{to:"#close",text:"Ок"})]);
-commit(()=>{let i=q.steps.findIndex(s=>s.attrs.id==="#end");if(i<0)i=q.steps.length;q.steps.splice(i,0,node)});
-setSel(node.id);ui.rtab="ins";renderAll();requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));toast("Шаг добавлен");break}
+commit(()=>{let i=q.steps.findIndex(s=>s.attrs.id==="#end");if(i<0)i=q.steps.length;q.steps.splice(i,0,node);setSel(node.id);ui.rtab="ins"});
+requestAnimationFrame(()=>document.querySelector(`#canvas [data-uid="${node.id}"]`)?.scrollIntoView({block:"center",behavior:"smooth"}));toast("Шаг добавлен");break}
 case"b-up":shiftBlk(d.id,-1);break;case"b-down":shiftBlk(d.id,1);break;
 case"b-dup":dupBlk(d.id);break;case"b-del":delBlk(d.id);break;
 case"sel-dup":duplicateSelected();break;
 case"sel-del":deleteSelected();break;
-case"sel-clear":clearSel();renderAll();break;
+case"sel-clear":clearSel();syncCanvasSel();renderRight();break;
 case"b-col":{const i=ui.colB.indexOf(d.id);i<0?ui.colB.push(d.id):ui.colB.splice(i,1);renderCanvas();break}
 case"cp-toggle":ui.cpick=!ui.cpick;renderRight();break;
+case"toggle-syms":ui.syms=!!el.checked;renderCanvas();renderRight();break;
 case"cp-pre":setPick(d.hex);break;
 case"zoom-in":ui.zoom=Math.min(1.4,+(ui.zoom+0.1).toFixed(2));renderCanvas();break;
 case"zoom-out":ui.zoom=Math.max(0.7,+(ui.zoom-0.1).toFixed(2));renderCanvas();break;
@@ -1069,11 +1255,12 @@ commit(()=>{if(toAuto){delete n.attrs.to;delete n.attrs.text;n.attrs.auto=n.attr
 case"rew-mode":{const q=activeQuest();const f=findBlk(q.steps,sel.id);if(!f)break;
 commit(()=>{f.node.attrs.mode=d.mode;if(d.mode==="exp"&&!f.node.attrs.exp)f.node.attrs.exp="100"});break}
 case"ins-color":{const wrap=el.closest(".insp");const ta=wrap?.querySelector(".tafront");if(!ta)break;
-const hex=ui.pick.slice(1).toUpperCase();const s=ta.selectionStart,e2=ta.selectionEnd;const piece=ta.value.slice(s,e2)||"текст";
-const nv=ta.value.slice(0,s)+`[${hex}]${piece}[-]`+ta.value.slice(e2);
+const hex=ui.pick.slice(1).toUpperCase();const s=ta.selectionStart,e2=ta.selectionEnd;const raw=ta.dataset.raw??ta.value;
+const nv=ui.syms?raw.slice(0,s)+`[${hex}]`+(raw.slice(s,e2)||"текст")+`[-]`+raw.slice(e2):wrapVisibleColor(raw,s,e2,hex);
 const f=findBlk(activeQuest().steps,d.id);commit(()=>{f.node.text=nv});break}
-case"ins-nl":{const wrap=el.closest(".insp");const ta=wrap.querySelector(".tafront");if(!ta)break;const s=ta.selectionStart;
-const nv=ta.value.slice(0,s)+"\n"+ta.value.slice(ta.selectionEnd);const f=findBlk(activeQuest().steps,d.id);commit(()=>{f.node.text=nv});break}
+case"ins-nl":{const wrap=el.closest(".insp");const ta=wrap.querySelector(".tafront");if(!ta)break;const s=ta.selectionStart,e2=ta.selectionEnd;
+const raw=ta.dataset.raw??ta.value;const nv=ui.syms?raw.slice(0,s)+"\n"+raw.slice(e2):replaceVisible(raw,s,e2,"\n");
+const f=findBlk(activeQuest().steps,d.id);commit(()=>{f.node.text=nv});break}
 case"copy-xml":{const q=activeQuest();if(!q)break;const x=questXML(q);
 (navigator.clipboard?navigator.clipboard.writeText(x):Promise.reject()).then(()=>toast("XML скопирован")).catch(()=>{const t=document.createElement("textarea");t.value=x;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("XML скопирован")});break}
 case"export":openExport();break;
@@ -1083,6 +1270,8 @@ case"export-xml":{const q=activeQuest();if(!q)break;download(q.file,new Blob([qu
 case"prob-goto":{S.qid=d.q;d.uid?setSel(d.uid):(sel={type:"quest"},selIds.clear());ui.rtab="ins";save();renderAll();
 requestAnimationFrame(()=>{const t=d.uid?document.querySelector(`#canvas [data-uid="${d.uid}"]`):document.querySelector(".hat");t?.scrollIntoView({block:"center",behavior:"smooth"})});break}
 case"proj-open":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;S.pid=p.id;const qs=allQuests(p.tree);S.qid=qs[0]?.q.id||null;clearSel();undoStack=[];redoStack=[];view="editor";save();renderAll();break}
+case"proj-import":closeModal();importProjectFromFolder();break;
+case"proj-new-choice":openNewProjectChoice();break;
 case"proj-new":openPrompt("Название проекта","Мой набор квестов","Создать",v=>{if(!v.trim())return;
 const p={id:uid(),name:v.trim(),tree:[],modified:Date.now()};S.projects.push(p);S.pid=p.id;S.qid=null;clearSel();undoStack=[];redoStack=[];view="editor";save();renderAll();toast("Проект создан — добавь первый квест")});break;
 case"proj-rename":{const p=S.projects.find(x=>x.id===d.id);if(!p)break;openPrompt("Имя проекта",p.name,"Сохранить",v=>{if(v.trim()){p.name=v.trim();p.modified=Date.now();save();renderAll()}});break}
@@ -1095,7 +1284,6 @@ const idx=S.projects.indexOf(p);lastDeleted={p,idx};S.projects.splice(idx,1);
 if(!S.projects.length)S.projects.push({id:uid(),name:"Мой проект",tree:[],modified:Date.now()});
 if(S.pid===p.id){S.pid=S.projects[0].id;S.qid=allQuests(proj().tree)[0]?.q.id||null}
 save();renderAll();toast("Проект удалён","Отменить",()=>{if(lastDeleted){S.projects.splice(Math.min(lastDeleted.idx,S.projects.length),0,lastDeleted.p);lastDeleted=null;save();renderAll()}})});break}
-case"registry":openRegistry();break;
 case"reg-sel":ui.regTag=d.tag;openRegistry();break;
 case"reg-tab":ui.regTab=d.t;openRegistry();break;
 case"reg-dl":download("registry.xml",new Blob([REGISTRY_XML],{type:"application/xml"}));toast("registry.xml скачан");break;
@@ -1119,7 +1307,7 @@ if(allQuests(proj().tree).some(x=>x.q!==q&&x.q.file===f)){toast("Файл с т�
 commit(()=>{q.file=f});return}
 commit(()=>{if(k.startsWith("gate.")){q.gate=q.gate||{quest:"",step:""};q.gate[k.split(".")[1]]=v;if(!q.gate.quest&&!q.gate.step)q.gate=null}else q[k]=v});return}
 if(t.dataset.fkey){const q=activeQuest();if(!q)return;const f=findBlk(q.steps,t.dataset.fuid);if(!f)return;const n=f.node,k=t.dataset.fkey,v=t.value;
-if(k==="__text"){commit(()=>{n.text=v});return}
+if(k==="__text"){commit(()=>{n.text=t.dataset.raw??v});return}
 if(n.tag==="step"&&k==="id"){const old=n.attrs.id;
 if(!v.trim()||(SYS_STEPS.includes(v)&&!SYS_STEPS.includes(old))){toast("Недопустимый id");renderAll();return}
 if(q.steps.some(s=>s!==n&&s.attrs.id===v)){toast("Такой id уже есть в квесте");renderAll();return}
@@ -1127,16 +1315,20 @@ commit(()=>{n.attrs.id=v;walkBlk(q.steps,x=>{if(x.tag==="option"){if(x.attrs.to=
 commit(()=>{n.attrs[k]=v;if(n.tag==="image"&&k==="atlas")n.attrs.sprite=(SPRITES[v]||[""])[0]});return}
 });
 document.addEventListener("input",e=>{const t=e.target;
-if(t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.innerHTML=paintText(t.value)+"\n";back.scrollTop=t.scrollTop}return}
-if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome();const i=$("#homeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
-if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree();const i=$("#treeQ");i.focus();i.setSelectionRange(i.value.length,i.value.length)}
-if(t.dataset.inp==="pq"){ui.pq=t.value;const b=$("#rightBody");const st=b.scrollTop;b.innerHTML=renderPalette();b.scrollTop=st;const i=b.querySelector('[data-inp="pq"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
+if(t.dataset.tafront){let raw=t.dataset.raw??t.value;
+if(ui.syms){raw=t.value;t.dataset.raw=raw}
+else{raw=applyVisibleEdit(raw,stripMarkers(raw),t.value);t.dataset.raw=raw;const shown=stripMarkers(raw);if(shown!==t.value){const pos=Math.min(t.selectionStart,shown.length);t.value=shown;t.setSelectionRange(pos,pos)}}
+const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.innerHTML=paintText(raw)+"\n";back.scrollTop=t.scrollTop}return}
+if(t.dataset.inp==="hq"){ui.hq=t.value;renderHome()}
+if(t.dataset.inp==="tq"){ui.tq=t.value;renderTree()}
+if(t.dataset.inp==="pq"){ui.pq=t.value;filterPalette()}
 });
 document.addEventListener("scroll",e=>{const t=e.target;
 if(t.dataset&&t.dataset.tafront){const back=document.querySelector(`[data-taback="${t.dataset.tafront}"]`);if(back){back.scrollTop=t.scrollTop;back.scrollLeft=t.scrollLeft}}
 },true);
 document.addEventListener("keydown",e=>{
-if(e.key==="Escape"){if(!$("#modalRoot").hidden)closeModal();else{clearSel();renderAll()}return}
+const kfField=e.target&&(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)||!!e.target.isContentEditable);if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!kfField){qfKeyBuf=(qfKeyBuf+e.key.toLowerCase()).slice(-5);if(qfKeyBuf==="iddqd"){qfKeyBuf="";openRegistry();return}}
+if(e.key==="Escape"){if(!$("#modalRoot").hidden)closeModal();else{clearSel();if(view==="editor"){syncCanvasSel();renderRight()}else renderAll()}return}
 if(e.target.id==="modalInput"&&e.key==="Enter"){const fn=promptFn;const v=e.target.value;closeModal();fn&&fn(v);return}
 if((e.target.id==="ri-title"||e.target.id==="ri-file")&&e.key==="Enter"){document.querySelector('[data-act="qrename-ok"]')?.click();return}
 const inField=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"");
@@ -1170,8 +1362,8 @@ if(e.ctrlKey||e.metaKey){
 if(selIds.has(id)){selIds.delete(id);sel=selIds.size?{type:"block",id:[...selIds].pop()}:null}
 else{selIds.add(id);sel={type:"block",id}}
 }else setSel(id);
-ui.rtab="ins";renderCanvas();renderRight()}
-else{clearSel();renderAll()}
+ui.rtab="ins";syncCanvasSel();renderRight()}
+else{clearSel();syncCanvasSel();renderRight()}
 });
 $("#canvas").addEventListener("pointermove",e=>{
 const b=e.target.closest(".blk");
@@ -1212,10 +1404,10 @@ if(m.moved){
 selIds=m.hits||new Set();
 sel=selIds.size?{type:"block",id:[...selIds].pop()}:null;
 suppressClick=true;setTimeout(()=>suppressClick=false,0);
-ui.rtab="ins";renderCanvas();renderRight();
+ui.rtab="ins";syncCanvasSel();renderRight();
 }
 });
-scEl.addEventListener("click",e=>{if(e.target===scEl&&!suppressClick){clearSel();renderAll()}});
+scEl.addEventListener("click",e=>{if(e.target===scEl&&!suppressClick){clearSel();syncCanvasSel();renderRight()}});
 /* ══════════ DND + автопрокрутка ══════════ */
 const dropLine=document.createElement("div");dropLine.id="dropLine";dropLine.hidden=true;scEl.appendChild(dropLine);
 function hideLine(){dropLine.hidden=true}
@@ -1226,7 +1418,7 @@ dropLine.style.top=(y-r.top+scEl.scrollTop-1.5)+"px";
 dropLine.hidden=false}
 function clearHints(){$$(".drop-inside,.dragging,.drop-hint").forEach(x=>x.classList.remove("drop-inside","dragging","drop-hint"));hideLine()}
 function payloadSteps(ctx){const q=activeQuest();if(!q)return false;
-if(ctx.type==="pal"){const e=PALETTE[ctx.i];return!e.sys&&STEP_TAGS.includes(e.tag)}
+if(ctx.type==="pal"){const e=PALETTE[ctx.i];return STEP_TAGS.includes(e.tag)}
 const ids=ctx.type==="multi"?ctx.uids:[ctx.uid];
 return ids.length>0&&ids.every(id=>{const f=findBlk(q.steps,id);return f&&STEP_TAGS.includes(f.node.tag)})}
 /* единый расчёт цели: шаги (включая #end/#end_dark_side) ставятся между шагами в любом месте */
@@ -1311,19 +1503,19 @@ if(STEP_TAGS.includes(tag))return parentUid===null;
 if(parentUid===null)return false;
 const pf=findBlk(q.steps,parentUid);return pf&&TAGS[pf.node.tag].allow.includes(tag)};
 if(ctx.type==="pal"){const entry=PALETTE[ctx.i];
-if(entry.sys){toast("Системные шаги добавляются кликом в палитре");return}
+if(entry.sys&&q.steps.some(s=>s.attrs.id===entry.preset.attrs.id)){toast(`Шаг ${entry.preset.attrs.id} уже есть в квесте`);return}
 if(!check(entry.tag)){toast(parentUid===null&&STEP_TAGS.includes(entry.tag)?"Шаги живут на верхнем уровне квеста":`Нельзя вложить <${entry.tag}> сюда`);return}
 const node=makePresetNode(entry,q);
-commit(()=>{arr.splice(Math.min(idx,arr.length),0,node)});setSel(node.id);ui.rtab="ins";renderAll();toast("Добавлено: "+(entry.ru||TAGS[entry.tag].ru));return}
+commit(()=>{arr.splice(Math.min(idx,arr.length),0,node);setSel(node.id);ui.rtab="ins"});toast("Добавлено: "+(entry.ru||TAGS[entry.tag].ru));return}
 const uids=ctx.type==="multi"?ctx.uids:[ctx.uid];
 for(const id of uids){const f=findBlk(q.steps,id);if(!f)return;
 if(parentUid&&(parentUid===id||isDesc(id,parentUid))){toast("Нельзя вложить блок в самого себя");return}
 if(!check(f.node.tag)){toast(`Нельзя вложить <${f.node.tag}> сюда`);return}}
 if(uids.length===1){const f0=findBlk(q.steps,uids[0]);if(arr===f0.arr&&(idx===f0.idx||idx===f0.idx+1))return}
-const nodes=uids.map(id=>findBlk(q.steps,id).node);
+const nodes=[],before=uids.reduce((c,id)=>{const f=findBlk(q.steps,id);if(!f)return c;if(f.arr===arr&&f.idx<idx)c++;nodes.push(f.node);return c},0);
 commit(()=>{for(const id of uids){const f=findBlk(q.steps,id);if(f)f.arr.splice(f.idx,1)}
-let ins=Math.min(idx,arr.length);for(const n of nodes){arr.splice(ins,0,n);ins++}});
-selIds=new Set(nodes.map(n=>n.id));sel={type:"block",id:nodes[nodes.length-1].id};renderAll();
+let ins=Math.min(Math.max(0,idx-before),arr.length);for(const n of nodes){arr.splice(ins,0,n);ins++}
+selIds=new Set(nodes.map(n=>n.id));sel={type:"block",id:nodes[nodes.length-1].id}});
 if(nodes.length>1)toast(`Перемещено блоков: ${nodes.length}`);
 });
 window.addEventListener("beforeunload",()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}});
