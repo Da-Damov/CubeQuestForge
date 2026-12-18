@@ -476,25 +476,26 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let qfKeyBuf="",_u=0;const uid=()=>"n"+(++_u).toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const escA=s=>esc(s).replace(/"/g,"&quot;");
-function paintText(s){const raw=String(s??""),re=/\[([0-9a-fA-F]{6}|-)\]/g;let out="",last=0,colors=[],m;
+function paintText(s){const raw=String(s??""),re=/\\n|\[([0-9a-fA-F]{6}|-)\]/g;let out="",last=0,colors=[],m;
 while((m=re.exec(raw))){const seg=raw.slice(last,m.index);if(seg){const c=colors[colors.length-1];out+=c?`<span style="color:#${c}">${esc(seg)}</span>`:esc(seg)}
+if(m[0]==="\\n"){out+=ui.syms?`<span class="tsym">\\n</span>`:"\n";last=re.lastIndex;continue}
 if(ui.syms)out+=`<span class="tsym">${esc(m[0])}</span>`;
 if(m[1]==="-")colors.pop();else colors.push(m[1].toUpperCase());last=re.lastIndex}
 const tail=raw.slice(last);if(tail){const c=colors[colors.length-1];out+=c?`<span style="color:#${c}">${esc(tail)}</span>`:esc(tail)}
 return out}
-const stripMarkers=s=>String(s??"").replace(/\[([0-9a-fA-F]{6}|-)\]/g,"");
-function textTokens(raw){const s=String(raw??""),tokens=[],re=/\[([0-9a-fA-F]{6}|-)\]/g;let last=0,vi=0,m;
-while((m=re.exec(s))){for(let i=last;i<m.index;i++)tokens.push({t:"c",ch:s[i],vi:vi++});tokens.push({t:"m",raw:m[0],col:m[1]==="-"?"-":m[1].toUpperCase()});last=re.lastIndex}
+const stripMarkers=s=>String(s??"").replace(/\\n|\[([0-9a-fA-F]{6}|-)\]/g,m=>m==="\\n"?"\n":"");
+function textTokens(raw){const s=String(raw??""),tokens=[],re=/\\n|\[([0-9a-fA-F]{6}|-)\]/g;let last=0,vi=0,m;
+while((m=re.exec(s))){for(let i=last;i<m.index;i++)tokens.push({t:"c",ch:s[i],vi:vi++});if(m[0]==="\\n")tokens.push({t:"n",raw:"\\n",ch:"\n",vi:vi++});else tokens.push({t:"m",raw:m[0],col:m[1]==="-"?"-":m[1].toUpperCase()});last=re.lastIndex}
 for(let i=last;i<s.length;i++)tokens.push({t:"c",ch:s[i],vi:vi++});
-return{tokens,visLen:vi,vis:tokens.filter(x=>x.t==="c").map(x=>x.ch).join("")}}
+return{tokens,visLen:vi,vis:tokens.filter(x=>x.t==="c"||x.t==="n").map(x=>x.ch).join("")}}
 function tokensRaw(tokens){return tokens.map(x=>x.t==="c"?x.ch:x.raw).join("")}
 function stackAt(tokens,upto){const st=[];for(let i=0;i<upto;i++){const x=tokens[i];if(x.t==="m"){x.col==="-"?st.pop():st.push(x.col)}}return st}
 function stackDiff(from,to){let k=0;while(k<from.length&&k<to.length&&from[k]===to[k])k++;
 let out="";for(let i=from.length;i>k;i--)out+="[-]";for(let i=k;i<to.length;i++)out+=`[${to[i]}]`;return out}
-function insertTokenIdx(tokens,visLen,pos){if(pos<visLen){const i=tokens.findIndex(x=>x.t==="c"&&x.vi===pos);if(i>=0)return i}
-for(let i=tokens.length-1;i>=0;i--)if(tokens[i].t==="c")return i+1;return tokens.length}
+function insertTokenIdx(tokens,visLen,pos){if(pos<visLen){const i=tokens.findIndex(x=>(x.t==="c"||x.t==="n")&&x.vi===pos);if(i>=0)return i}
+for(let i=tokens.length-1;i>=0;i--)if(tokens[i].t==="c"||tokens[i].t==="n")return i+1;return tokens.length}
 function replaceVisible(raw,s,e,insert){const {tokens,visLen}=textTokens(raw);s=Math.max(0,Math.min(s,visLen));e=Math.max(s,Math.min(e,visLen));
-const ins=insertTokenIdx(tokens,visLen,s),f=arr=>arr.filter(x=>!(x.t==="c"&&x.vi>=s&&x.vi<e));
+const ins=insertTokenIdx(tokens,visLen,s),f=arr=>arr.filter(x=>!((x.t==="c"||x.t==="n")&&x.vi>=s&&x.vi<e));
 return tokensRaw(f(tokens.slice(0,ins)))+String(insert)+tokensRaw(f(tokens.slice(ins)))}
 function applyVisibleEdit(raw,oldVis,newVis){if(oldVis===newVis)return raw;
 let p=0;const lim=Math.min(oldVis.length,newVis.length);while(p<lim&&oldVis[p]===newVis[p])p++;
@@ -502,11 +503,11 @@ let suf=0;while(suf<oldVis.length-p&&suf<newVis.length-p&&oldVis[oldVis.length-1
 return replaceVisible(raw,p,oldVis.length-suf,newVis.slice(p,newVis.length-suf))}
 function wrapVisibleColor(raw,s,e,hex){const {tokens,visLen}=textTokens(raw);s=Math.max(0,Math.min(s,visLen));e=Math.max(s,Math.min(e,visLen));
 if(s===e)return replaceVisible(raw,s,e,`[${hex}]текст[-]`);
-const first=tokens.findIndex(x=>x.t==="c"&&x.vi===s),last=tokens.findIndex(x=>x.t==="c"&&x.vi===e-1);
+const first=tokens.findIndex(x=>(x.t==="c"||x.t==="n")&&x.vi===s),last=tokens.findIndex(x=>(x.t==="c"||x.t==="n")&&x.vi===e-1);
 if(first<0||last<first)return replaceVisible(raw,s,e,`[${hex}]текст[-]`);
 const prefix=tokens.slice(0,first),selected=tokens.slice(first,last+1),suffix=tokens.slice(last+1);
 const stackPre=stackAt(prefix,prefix.length),stackEnd=stackAt(tokens,last+1);
-const chars=selected.filter(x=>x.t==="c").map(x=>x.ch).join("");
+const chars=selected.filter(x=>x.t==="c"||x.t==="n").map(x=>x.ch).join("");
 return tokensRaw(prefix)+`[${hex}]`+chars+`[-]`+stackDiff(stackPre,stackEnd)+tokensRaw(suffix)}
 const clone=o=>JSON.parse(JSON.stringify(o));
 const B=(tag,attrs={},children=[],text="")=>({id:uid(),tag,attrs,children,text});
@@ -515,7 +516,7 @@ const Q=(file,title,npc,steps,x={})=>Object.assign({id:uid(),type:"quest",file,t
 const LS="questforge_v5";
 let S,view="home",undoStack=[],redoStack=[],sel=null,selIds=new Set(),dragCtx=null,confirmFn=null,promptFn=null,toastN=0,saveT=null,hovEl=null,lastDeleted=null,renameQ=null,suppressClick=false,marquee=null,cpDrag=null;
 let _aqHas=false,_aqCache=null;
-const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],regTag:"kill",regTab:"tags",exportDst:"pc",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
+const ui={rtab:"pal",pcat:"all",pq:"",tq:"",tsort:"manual",hq:"",hsort:"recent",zoom:1,folded:[],colB:[],expB:[],regTag:"kill",regTab:"tags",exportDst:"pc",pick:"#FFAA00",hsv:hexToHsv("#FFAA00"),cpick:false,syms:false};
 function setSel(id){sel=id?{type:"block",id}:null;selIds=new Set(id?[id]:[])}
 function clearSel(){sel=null;selIds.clear()}
 function syncCanvasSel(){$$("#canvas .blk").forEach(b=>b.classList.toggle("sel",selIds.has(b.dataset.uid)));const hat=document.querySelector("#canvas .hat");if(hat)hat.classList.toggle("selected",!!(sel&&sel.type==="quest"))}
@@ -893,7 +894,9 @@ function blkHTML(n,flatTop=false){const d=TAGS[n.tag];if(!d)return"";
 const kids=n.children||[];
 const isStep=STEP_TAGS.includes(n.tag);
 const soft=d.text&&kids.length>0;
-const isC=!soft&&!ui.colB.includes(n.id)&&(d.kind==="c"||(kids.length>0&&d.allow.length>0));
+const isBtnOpt=n.tag==="option"&&n.attrs.auto===undefined;
+const opened=isBtnOpt?ui.expB.includes(n.id):!ui.colB.includes(n.id);
+const isC=!soft&&opened&&(d.kind==="c"||(kids.length>0&&d.allow.length>0));
 const s=selIds.has(n.id)?" sel":"";
 const fam=PARAM_TAGS.has(n.tag)?" fam-param":"";
 const auto=n.tag==="option"&&n.attrs.auto!==undefined?" auto-opt":"";
@@ -932,7 +935,7 @@ $("#crumb").innerHTML=`<span>${esc(proj().name)}</span> ▸ ${path.map(esc).join
 const chips=[`<span class="chip">${esc(npcRu(q.npc))}</span>`,`<span class="chip mono">${esc(q.file)}</span>`,`<span class="chip">${q.steps.length} шагов</span>`];
 if(q.daily)chips.push(`<span class="chip hot">daily</span>`);
 if(q.gate&&q.gate.quest)chips.push(`<span class="chip hot">после «${esc(q.gate.quest)}»</span>`);
-cv.innerHTML=`<div class="hat${sel&&sel.type==="quest"?" selected":""}" data-act="quest-props"><h2>${esc(q.title)}</h2><div class="meta">${chips.join("")}</div></div>`
+cv.innerHTML=`<div class="hat${sel&&sel.type==="quest"?" selected":""}" data-act="quest-props"><h2>${paintText(q.title)}</h2><div class="meta">${chips.join("")}</div></div>`
 +q.steps.map(s=>blkHTML(s)).join("")
 +`<div class="canvas-tail"></div>`;
 sc.scrollTop=st;hovEl=null}
@@ -940,7 +943,7 @@ sc.scrollTop=st;hovEl=null}
 function renderTree(){const body=$("#treeBody"),st=body.scrollTop;const p=proj();const qs=allQuests(p.tree);
 $("#treeCount").textContent=qs.length+" "+plural(qs.length,"квест","квеста","квестов");
 const tq=ui.tq.trim().toLowerCase();
-const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" draggable="true" data-drag-node="${q.id}" data-node="${q.id}" data-drop="node" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${esc(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
+const questRow=(q,path)=>`<div class="tnode${q.id===S.qid?" on":""}" draggable="true" data-drag-node="${q.id}" data-node="${q.id}" data-drop="node" data-act="open-quest" data-id="${q.id}"><span class="caret">${fileIco}</span><span class="nm">${paintText(q.title)}<span class="sub mono">${path?esc(path)+" · ":""}${esc(q.file)}</span></span><span class="acts"><button data-act="node-rename" data-id="${q.id}" title="Переименовать">✎</button><button data-act="node-move" data-id="${q.id}" title="Переместить">⤴</button><button data-act="node-del" data-id="${q.id}" title="Удалить">✕</button></span></div>`;
 if(tq){const hits=qs.filter(x=>(x.q.title+" "+x.q.file).toLowerCase().includes(tq));
 body.innerHTML=hits.length?hits.map(x=>questRow(x.q,x.path.join(" / "))).join(""):`<div class="rootdrop">Ничего не найдено по «${esc(ui.tq)}»</div>`;body.scrollTop=st;return}
 const counts=new Map();
@@ -1079,7 +1082,7 @@ const cards=list.map(p=>{
 const st=stats.get(p.id),qcount=st.q,fc=st.f;
 const lines=[];(function walk(arr,dep){for(const n of arr){if(lines.length>=4)return;
 if(n.type==="folder"){lines.push(`<div class="trow" style="padding-left:${dep*10}px"><b>▾ ${esc(n.name)}</b></div>`);walk(n.children,dep+1)}
-else lines.push(`<div class="trow" style="padding-left:${dep*10}px">· ${esc(n.title)}</div>`)}})(p.tree,0);
+else lines.push(`<div class="trow" style="padding-left:${dep*10}px">· ${paintText(n.title)}</div>`)}})(p.tree,0);
 return`<div class="pcardP">
 <div class="pthumb">${lines.join("")+(qcount+fc>4?'<div class="trow">…</div>':"")||'<div class="trow">Пустой проект</div>'}</div>
 <div class="pbodyP"><h3>${esc(p.name)}</h3>
@@ -1232,7 +1235,10 @@ case"b-dup":dupBlk(d.id);break;case"b-del":delBlk(d.id);break;
 case"sel-dup":duplicateSelected();break;
 case"sel-del":deleteSelected();break;
 case"sel-clear":clearSel();syncCanvasSel();renderRight();break;
-case"b-col":{const i=ui.colB.indexOf(d.id);i<0?ui.colB.push(d.id):ui.colB.splice(i,1);renderCanvas();break}
+case"b-col":{const q=activeQuest(),n=q&&findBlk(q.steps,d.id)?.node;
+if(n&&n.tag==="option"&&n.attrs.auto===undefined){const i=ui.expB.indexOf(d.id);i<0?ui.expB.push(d.id):ui.expB.splice(i,1)}
+else{const i=ui.colB.indexOf(d.id);i<0?ui.colB.push(d.id):ui.colB.splice(i,1)}
+renderCanvas();break}
 case"cp-toggle":ui.cpick=!ui.cpick;renderRight();break;
 case"toggle-syms":ui.syms=!!el.checked;renderCanvas();renderRight();break;
 case"cp-pre":setPick(d.hex);break;

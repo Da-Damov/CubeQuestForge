@@ -71,7 +71,7 @@
   </tag>
   <tag name="row" ru="Группировка в строку" category="text" family="node" kind="c">
     <description>Иконки/рецепты/label в одну строку. Только диалог; в info ломает вывод.</description>
-    <allowed>item recipe label image</allowed>
+    <allowed>item recipe label image reward</allowed>
   </tag>
   <tag name="image" ru="Спрайт" category="text" family="node" kind="s">
     <description>Картинка из атласа. GUI: Hand, RadarArrowGreen, SqareEmpty, Button400x70; Moga: Pro.</description>
@@ -86,6 +86,7 @@
   </tag>
   <tag name="journal" ru="Запись в Журнал" category="journal" family="node" kind="s">
     <description>Создаёт запись квеста в Журнале. Ставь в кнопку/авто-опцию перед началом задания.</description>
+    <allowed>label</allowed>
   </tag>
   <tag name="replace" ru="Заменить цели" category="journal" family="node" kind="c">
     <description>Заменяет строки задания в Журнале. Внутри intro/desc/finish шаблонных шагов.</description>
